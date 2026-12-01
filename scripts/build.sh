@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Builds Dinbox 2.6.1-fix2 from the original Dinbox 2.6.1 APK (tv.dinboxtv.stb, versionCode 2060100).
+#
+# Usage:
+#   KS_PASS=... scripts/build.sh <original-dinbox-2.6.1.apk> <keystore.jks> <key-alias> [out.apk]
+#
+# Needs: Java 11+, GNU patch, sha256sum, and two jars (downloaded to tools/ on first run):
+#   apktool 2.10.0            https://github.com/iBotPeaches/Apktool
+#   uber-apk-signer 1.3.0     https://github.com/patrickfav/uber-apk-signer  (zipalign + apksigner)
+#
+# Use your own keystore. An APK signed with a different key will not install over a build
+# signed with another key (Android will ask you to uninstall first).
+set -euo pipefail
+
+ORIG_SHA256=301f8f5a23287a5d40c51f3c3f774768b437ceb307913f0e8f4182a739fdb0b9
+VERSION_CODE=2060102
+VERSION_NAME=2.6.1-fix2
+
+[ $# -ge 3 ] || { sed -n '2,12p' "$0"; exit 2; }
+IN=$(realpath "$1"); KS=$(realpath "$2"); ALIAS=$3
+OUT=$(realpath -m "${4:-Dinbox-$VERSION_NAME.apk}")
+: "${KS_PASS:?set KS_PASS to the keystore password (KEY_PASS too if the key password differs)}"
+KEY_PASS=${KEY_PASS:-$KS_PASS}
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+TOOLS=$ROOT/tools; mkdir -p "$TOOLS"
+APKTOOL=$TOOLS/apktool_2.10.0.jar
+SIGNER=$TOOLS/uber-apk-signer-1.3.0.jar
+[ -f "$APKTOOL" ] || curl -fsSL -o "$APKTOOL" https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
+[ -f "$SIGNER" ]  || curl -fsSL -o "$SIGNER"  https://github.com/patrickfav/uber-apk-signer/releases/download/v1.3.0/uber-apk-signer-1.3.0.jar
+
+echo "== 1/6 check input"
+got=$(sha256sum "$IN" | cut -d' ' -f1)
+if [ "$got" != "$ORIG_SHA256" ]; then
+  echo "WARNING: input SHA-256 is $got, expected the original Dinbox 2.6.1 ($ORIG_SHA256)."
+  echo "         The patches were written for that exact build and may not apply."
+fi
+
+WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
+echo "== 2/6 decode"
+java -jar "$APKTOOL" d -f -o "$WORK/src" "$IN" >/dev/null
+
+echo "== 3/6 apply patches"
+patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0001-exoplayer-default.diff"
+patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0002-autoreconnect.smali.diff"
+
+echo "== 4/6 set version $VERSION_NAME ($VERSION_CODE)"
+sed -i "s/^  versionCode: .*/  versionCode: $VERSION_CODE/; s/^  versionName: .*/  versionName: $VERSION_NAME/" "$WORK/src/apktool.yml"
+
+echo "== 5/6 build"
+java -jar "$APKTOOL" b -o "$WORK/unsigned.apk" "$WORK/src" >/dev/null
+
+echo "== 6/6 zipalign + sign (v1 + v2 + v3)"
+java -jar "$SIGNER" -a "$WORK/unsigned.apk" -o "$WORK/signed" \
+     --ks "$KS" --ksAlias "$ALIAS" --ksPass "$KS_PASS" --ksKeyPass "$KEY_PASS" >/dev/null
+mv "$WORK"/signed/*.apk "$OUT"
+echo "Built: $OUT"
+sha256sum "$OUT"

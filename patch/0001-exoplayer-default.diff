@@ -1,0 +1,24 @@
+diff -ruN a/res/values/bools.xml b/res/values/bools.xml
+--- a/res/values/bools.xml	2026-12-01 04:49:48.664236944 +0000
++++ b/res/values/bools.xml	2026-12-01 04:49:48.668918306 +0000
+@@ -11,7 +11,7 @@
+     <bool name="isPlayerSelectionAllowed">false</bool>
+     <bool name="isVlcDeinterlacingEnabled">true</bool>
+     <bool name="mtrl_btn_textappearance_all_caps">true</bool>
+-    <bool name="overrideActivePlayer">false</bool>
++    <bool name="overrideActivePlayer">true</bool>
+     <bool name="sentryEnabled">false</bool>
+     <bool name="showConnectionErrorDialogs">true</bool>
+     <bool name="useVLC">true</bool>
+diff -ruN a/res/values/strings.xml b/res/values/strings.xml
+--- a/res/values/strings.xml	2026-12-01 04:49:48.664189772 +0000
++++ b/res/values/strings.xml	2026-12-01 04:49:48.667164188 +0000
+@@ -74,7 +74,7 @@
+     <string name="debugTagKeyPressed">Key pressed=</string>
+     <string name="debugTagMediaPlayerError">MPlayer Error</string>
+     <string name="debugTagPause">"Activity(main)Pause, "</string>
+-    <string name="defaultActivePlayer">native</string>
++    <string name="defaultActivePlayer">exoplayer</string>
+     <string name="errorMessagePortalParamNotDefined">Portal param not defined, using default</string>
+     <string name="errorNotDefinedPortalUrl">Portal url not defined</string>
+     <string name="errorReceivedByWebView">WebViewClient.onReceivedError</string>

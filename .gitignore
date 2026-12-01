@@ -1,0 +1,12 @@
+# Never commit signing keys, adb backups (they contain logins) or the vendor's original APK
+*.jks
+*.keystore
+*.p12
+*.ab
+*original*.apk
+# Downloaded build tools / local outputs
+tools/
+installer/platform-tools/
+installer/logs/
+*.idsig
+/Dinbox-*.apk
