@@ -8,6 +8,7 @@ playback problems on Amazon Fire TV devices.
 | Version | Download (click to save the APK) | |
 |---|---|---|
 | **2.6.1-fix5: latest** | [**⬇ Dinbox-2.6.1-fix5.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk) | VLC player; the TV follows each channel's frame rate (50 Hz for European channels); **surround passthrough** (Dolby Digital, Dolby Digital Plus incl. Atmos, DTS, TrueHD); plus all earlier fixes |
+| **2.6.1-fix6: test build** | [**⬇ Dinbox-2.6.1-fix6.apk**](https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix6.apk) | fix5 plus **automatic 5.1 track**: when a channel has a stereo and a 5.1 track in the same language, the 5.1 one is played. Not yet tested on a device. |
 | 2.6.1-fix4 | [⬇ Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk) | Same as fix5 but without passthrough (surround is decoded, often to stereo on soundbars) |
 | 2.6.1-fix3 | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: the frame-rate switch did not work on live channels (the TV stayed at 60 Hz) |
 | 2.6.1-fix2: fallback | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix; no frame-rate matching, no passthrough |
@@ -61,6 +62,23 @@ channels of uncompressed audio), and Atmos was always lost. fix5 switches passth
 * To check: the soundbar or receiver shows *Dolby Digital* / *DD+* / *Atmos* instead of *PCM*.
   `adb logcat -s DinboxFix` shows `audio passthrough enabled: true`.
 
+### fix6 (test build): play the 5.1 track automatically
+
+Many channels (e.g. ProTV, HBO) carry a **stereo track first and a 5.1 Dolby track second**. Like
+most players, VLC starts with the first one, so the soundbar stayed on *PCM* / stereo even with
+passthrough on. Dinbox itself never picks the surround track.
+
+* fix6 looks at the channel's audio tracks a few seconds after it starts. If another track **in
+  the same language** has more channels, it switches to that one. At equal channels it prefers
+  Dolby Digital Plus, then Dolby Digital, then DTS.
+* **It never changes the language.** If, say, only the English original is 5.1 and the Romanian
+  track is stereo, it stays on Romanian. You can still pick the English track in Dinbox's audio
+  menu.
+* Every track (codec, channels, language) and the formats your TV or soundbar accepts are written
+  to the log: `adb logcat -s DinboxFix`.
+* Limit: **AAC 5.1 cannot be passed through.** Only Dolby and DTS can. AAC 5.1 is decoded to
+  multichannel audio, which reaches a soundbar as 5.1 over HDMI or eARC, but only as stereo over
+  plain ARC. This VLC version cannot convert it to Dolby Digital on the fly.
 ### fix3 / fix4: VLC player and frame-rate matching
 
 * **VLC is the default player.** Dinbox already ships libVLC 3.0.15 (with FFmpeg, dav1d AV1,

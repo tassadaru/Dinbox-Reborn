@@ -163,3 +163,32 @@ Verified against fix4 with androguard: 1 method added (`zu1.dfxEnablePassthrough
 (`zu1.n`), same signing certificate.
 
 Released as v2.6.1-fix5 on 1 Dec 2026, before any device test.
+
+## 7. fix6: automatic surround track (`patch/0006-surround-track.diff`)
+
+libVLC selects the first or default audio ES. Dinbox only forwards the track list to its portal
+(`zu1.q()` → `StbPlayer` → `gz0.r()`); it never selects one itself.
+
+fix6 adds `dinboxfix.AudioTracks.start(SurfaceView, MediaPlayer)`, called from
+`zu1.dfxMatchFrameRate()` (the libVLC `Vout` event) right after `FrameRate.start`. At +1.5, 3, 5
+and 8 s it does the following:
+1. Stops if a newer playback has started (generation counter) or the player has been released.
+2. Clears `Media.mNativeTracks` and collects the `IMedia.AudioTrack` entries: id, codec,
+   channels, rate, language.
+3. Finds the playing track with `MediaPlayer.getAudioTrack()`.
+4. Among tracks with the **same language** (`null`, empty and `und` count as one "unknown"
+   language), picks the one with the most channels. At equal channels above 2 it scores
+   E-AC-3 > AC-3 > DTS > other.
+5. Calls `setAudioTrack(id)` only if that track has more channels than the one playing.
+
+On the first start it also logs every output from `AudioManager.getDevices(GET_DEVICES_OUTPUTS)`,
+with type, name, `getEncodings()` and `getChannelCounts()`, plus Fire OS's
+`Settings.Global external_surround_sound_enabled`.
+
+Encoding numbers: 5 = AC-3, 6 = E-AC-3, 7 = DTS, 8 = DTS-HD, 14 = TrueHD, 17 = AC-4, 18 = E-AC-3 JOC.
+
+libVLC 3.0.15 in Dinbox has no `display` stream-out module, so playback cannot transcode
+(e.g. AAC 5.1 → AC-3). AAC multichannel is decoded to PCM only.
+
+Verified against fix5 with androguard: 11 methods added (AudioTracks), 1 changed
+(`zu1.dfxMatchFrameRate`), same signing certificate. Not yet tested on a device.
