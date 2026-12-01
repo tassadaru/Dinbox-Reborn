@@ -8,6 +8,7 @@ playback problems on Amazon Fire TV devices.
 | Version | Download (click to save the APK) | |
 |---|---|---|
 | **2.6.1-fix4: latest** | [**⬇ Dinbox-2.6.1-fix4.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk) | VLC player; the TV follows each channel's real frame rate (50 Hz for European channels); plus all earlier fixes |
+| **2.6.1-fix5: test build** | [**⬇ Dinbox-2.6.1-fix5.apk**](https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix5.apk) | fix4 plus **surround passthrough**: Dolby Digital, Dolby Digital Plus (incl. Atmos), DTS and TrueHD go untouched to your TV, soundbar or AV receiver. Not yet tested on a device. |
 | 2.6.1-fix3 | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: the frame-rate switch did not work on live channels (the TV stayed at 60 Hz) |
 | 2.6.1-fix2: fallback | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix; no frame-rate matching |
 
@@ -36,6 +37,26 @@ https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-
 HTTP status errors (for example **402** when a stream link expires) are deliberately **not**
 retried. The Dinbox portal already handles them by fetching a fresh link, and the picture comes
 back in about 9 seconds.
+
+### fix5 (test build): surround sound passthrough
+
+Dinbox's VLC player can send Dolby and DTS audio untouched over HDMI, but Dinbox never switched
+this on. Channels with 5.1 therefore arrived as stereo on most soundbars (ARC carries only 2
+channels of uncompressed audio), and Atmos was always lost. fix5 switches passthrough on:
+
+* **Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3, including Atmos), DTS, DTS-HD and Dolby
+  TrueHD** go untouched to the TV, soundbar or AV receiver, which decodes them. This works over
+  HDMI, ARC and eARC.
+* Formats your device doesn't accept are decoded by VLC to up to 8 channels, as before.
+* **Your device's own surround setting decides.** On Fire TV: *Settings > Display & Sounds > Audio
+  > Surround Sound*. On Google TV: *Surround sound formats*. Set it to *Stereo* or *Never* and the
+  app decodes to stereo as before.
+* Limits:
+  * Most Fire TVs don't pass DTS through; it is decoded to multichannel instead.
+  * With passthrough, the volume is controlled by the TV, soundbar or receiver.
+  * Dolby AC-4 is not supported by this VLC version, so it plays neither way.
+* To check: the soundbar or receiver shows *Dolby Digital* / *DD+* / *Atmos* instead of *PCM*.
+  `adb logcat -s DinboxFix` shows `audio passthrough enabled: true`.
 
 ### fix3 / fix4: VLC player and frame-rate matching
 

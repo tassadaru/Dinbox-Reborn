@@ -1,0 +1,66 @@
+diff -ruN a/smali/zu1.smali b/smali/zu1.smali
+--- a/smali/zu1.smali	2026-12-01 19:17:25.516712556 +0000
++++ b/smali/zu1.smali	2026-12-01 19:17:25.518536079 +0000
+@@ -359,6 +359,9 @@
+ 
+     invoke-virtual {v2, p0}, Lorg/videolan/libvlc/MediaPlayer;->setEventListener(Lorg/videolan/libvlc/MediaPlayer$EventListener;)V
+ 
++    # DinboxFix: allow audio passthrough (AC-3, E-AC-3/Atmos, DTS, TrueHD) when the HDMI device supports it
++    invoke-static {v2}, Lzu1;->dfxEnablePassthrough(Lorg/videolan/libvlc/MediaPlayer;)V
++
+     sget-object v1, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+ 
+     invoke-static {v1}, Lwc0;->c(Ljava/lang/Object;)V
+@@ -2366,3 +2369,52 @@
+ 
+     return-void
+ .end method
++
++# DinboxFix: let libVLC send Dolby/DTS bitstreams untouched to the TV / soundbar / AV receiver.
++# libVLC then picks its "encoded:<flags>" audio device from the formats the HDMI sink reports
++# (AudioDeviceInfo.getEncodings / HDMI_AUDIO_PLUG); formats the sink doesn't take are decoded
++# (up to 8 channels). The device's own surround setting (Fire TV "Surround Sound", Google TV
++# "Surround sound formats") decides what is reported, so "Stereo"/"Never" turns passthrough off.
++.method private static dfxEnablePassthrough(Lorg/videolan/libvlc/MediaPlayer;)V
++    .locals 3
++
++    :try_start
++    const/4 v0, 0x1
++
++    invoke-virtual {p0, v0}, Lorg/videolan/libvlc/MediaPlayer;->setAudioDigitalOutputEnabled(Z)Z
++
++    move-result v0
++
++    const-string v1, "DinboxFix"
++
++    new-instance v2, Ljava/lang/StringBuilder;
++
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string p0, "audio passthrough enabled: "
++
++    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    :try_end
++    .catch Ljava/lang/Throwable; {:try_start .. :try_end} :caught
++
++    return-void
++
++    :caught
++    move-exception v0
++
++    const-string v1, "DinboxFix"
++
++    const-string v2, "audio passthrough could not be enabled"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    return-void
++.end method

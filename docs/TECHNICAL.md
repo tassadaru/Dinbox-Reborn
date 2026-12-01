@@ -130,3 +130,34 @@ Logs (tag `DinboxFix`): `frame rate X fps (stream info|measured)`, `measured X f
 `setFrameRate(X)` or `display mode -> WxH @ R Hz`, and `frame rate unknown`.
 
 Released as v2.6.1-fix4 on 1 Dec 2026, before any device test.
+
+## 6. fix5: audio passthrough (`patch/0005-audio-passthrough.diff`)
+
+libVLC 3.0.15's Android audio output (`android_audiotrack`) has three devices:
+* `stereo`: up to 2 channels, compat mode.
+* `pcm`: up to 8 channels.
+* `encoded:<flags>`: up to 8 channels, with passthrough of AC-3, E-AC-3, DTS, DTS-HD and TrueHD.
+
+How the Java `MediaPlayer` chooses:
+* It listens for the HDMI sink's encodings: `AudioDeviceCallback` and
+  `AudioDeviceInfo.getEncodings()` on API 23+, `ACTION_HDMI_AUDIO_PLUG` with `EXTRA_ENCODINGS` on
+  API 21–22.
+* With no encodings reported it uses `stereo`; otherwise `pcm`.
+* Only if `setAudioDigitalOutputEnabled(true)` has been called does it use
+  `encoded:<flags>` instead.
+
+Dinbox never called it. fix5 adds `zu1.dfxEnablePassthrough(MediaPlayer)`, called in `zu1.n()` right
+after the player is created and its event listener set. It calls
+`setAudioDigitalOutputEnabled(true)` and logs `audio passthrough enabled: <result>` (tag `DinboxFix`).
+The result is `false` if libVLC chose OpenSL ES instead of AudioTrack (a short list of old devices).
+
+Whether a format is passed through depends on what the device reports, which follows its surround
+setting:
+* Fire TV: *Surround Sound*.
+* Android TV / Google TV: *Surround sound* / *Surround sound formats*.
+
+AC-4 (`ENCODING_AC4`) is not among libVLC 3.0.15's passthrough encodings, and libVLC 3.0.15 cannot
+decode it.
+
+Verified against fix4 with androguard: 1 method added (`zu1.dfxEnablePassthrough`), 1 changed
+(`zu1.n`), same signing certificate. Not yet tested on a device.
