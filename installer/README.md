@@ -8,7 +8,7 @@ There are two ways to do it. Pick one:
 
 | | Way A: on the TV only | Way B: with a Windows PC |
 |---|---|---|
-| You need | Just the TV remote | A Windows PC on the same Wi-Fi/network as the TV |
+| You need | Just the TV remote | A Windows PC on the same Wi-Fi/network as the TV (the installer downloads everything else it needs) |
 | Difficulty | Easy | Easy, with a few more steps |
 | Time | About 10 minutes | About 15 minutes |
 | Best for | One TV | Several TVs, or if you like typing more than using the remote |
@@ -101,13 +101,28 @@ The PC talks to the TV over your home network and does the installing for you.
    You now have a folder **Dinbox-Reborn-main** containing `installer`, `releases` and so on.
    The app itself is in `releases`; the installer finds it automatically.
 
-### B2. Download adb (the tool the installer uses to talk to the TV)
+### B2. adb: nothing to do, the installer fetches it
+
+The installer needs a small free tool from Google called **adb** to talk to the TV. Most PCs
+don't have it. **The first time you run the installer, it asks:**
+
+```
+adb (the tool that talks to the TV) is not on this PC yet.
+Download it now? (Y/n)
+```
+
+Just press **Enter**. It downloads Google's official *platform-tools* (about 8 MB) into the
+`installer` folder and checks that `adb.exe` is genuinely signed by Google. Next time it is
+already there.
+
+<details>
+<summary>No internet on the PC, or the download fails? Do it by hand</summary>
 
 1. Download **SDK Platform-Tools for Windows** from Google:
    https://dl.google.com/android/repository/platform-tools-latest-windows.zip
-2. Right-click the downloaded ZIP and choose **Extract All...**. This gives you a folder named
+2. Right-click the ZIP and choose **Extract All...**. This gives you a folder named
    **platform-tools**.
-3. **Move the `platform-tools` folder into the `installer` folder**, so that you have:
+3. Move the `platform-tools` folder into the `installer` folder, so that you have:
 
    ```
    Dinbox-Reborn-main\
@@ -118,6 +133,7 @@ The PC talks to the TV over your home network and does the installing for you.
      releases\
        Dinbox-2.6.1-fix2.apk
    ```
+</details>
 
 ### B3. Turn on ADB debugging on the TV
 
@@ -135,8 +151,9 @@ The PC talks to the TV over your home network and does the installing for you.
 1. In the `installer` folder, double-click **Install-Dinbox.bat**.
    * If Windows shows *"Windows protected your PC"*, click **More info**, then **Run anyway**.
      This happens because the file was downloaded from the internet.
-2. A blue or black window opens and asks:
-   `Fire TV / Fire Stick IP address`. Type the IP from step B4 and press **Enter**.
+2. A blue or black window opens. **The first time only**, it offers to download adb (see B2):
+   press **Enter**. Then it asks `Fire TV / Fire Stick IP address`. Type the IP from step B4
+   and press **Enter**.
 3. **Look at the TV.** A box appears: *"Allow USB debugging?"*. Tick **Always allow from this
    computer** and choose **OK**. (Even though it says USB, this is the network connection.)
 4. The window shows your TV model and Fire OS version, then starts installing. This takes
@@ -173,7 +190,8 @@ Repeat B4 and B5 for each extra TV; you only need the new TV's IP address.
 | What you see | What to do |
 |---|---|
 | **Could not connect** (PC installer) | Check that ADB debugging is **ON** (B3), the IP is right (B4), and the PC and TV are on the same network. Run the installer again and **watch the TV** for the *Allow USB debugging* box. If you missed it, the installer waits about 30 seconds and gives up; just run it again. |
-| **adb.exe not found** | The `platform-tools` folder is not inside `installer` (see the picture in B2). |
+| **Download failed** (adb) | The PC is offline, or a firewall or antivirus blocked `dl.google.com`. Do the manual steps under B2 (*Do it by hand*). |
+| **adb.exe is not validly signed by Google** | The download was damaged or tampered with, so the installer refused it. Run the installer again. If it repeats, do the manual steps under B2. |
 | **Not found: ...Dinbox-2.6.1-fix2.apk** | Keep the `installer` and `releases` folders together, as they came in the ZIP. Or put `Dinbox-2.6.1-fix2.apk` right next to `Install-Dinbox.bat`. |
 | **App not installed** (Downloader) or **INSTALL_FAILED_UPDATE_INCOMPATIBLE** | The official Dinbox is still installed. Uninstall it (A4), then try again. The PC installer offers to do this for you. |
 | **There was a problem parsing the package** (Downloader) | The download was incomplete. Delete it and download again; check the link is typed exactly. |

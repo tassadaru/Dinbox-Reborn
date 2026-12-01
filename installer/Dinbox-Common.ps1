@@ -9,6 +9,42 @@ $Original= Find-Apk 'Dinbox-2.6.1-original.apk'   # not in the repository: put t
 $Adb     = Join-Path $Here 'platform-tools\adb.exe'
 if (-not (Test-Path $Adb)) { $c = Get-Command adb.exe -ErrorAction SilentlyContinue; if ($c) { $Adb = $c.Source } }
 New-Item -ItemType Directory -Force (Join-Path $Here 'logs') | Out-Null
+
+# adb (Android Debug Bridge) is needed to talk to the TV. Most PCs don't have it, so if it isn't
+# next to these scripts or on the PATH, offer to download Google's official platform-tools.
+$AdbUrl = 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip'
+function Get-Adb {
+    if (Test-Path $script:Adb) { return $true }
+    Write-Host ''
+    Write-Host 'adb (the tool that talks to the TV) is not on this PC yet.' -ForegroundColor Yellow
+    Write-Host "It can be downloaded now from Google (about 8 MB): $AdbUrl" -ForegroundColor Yellow
+    $a = Read-Host 'Download it now? (Y/n)'
+    if ($a -match '^[nN]') { Write-Host "Download it yourself and unzip it here, so that this file exists:`n  $script:Adb" -ForegroundColor Yellow; return $false }
+    $zip = Join-Path $env:TEMP ('platform-tools-{0}.zip' -f (Get-Random))
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        Write-Host 'Downloading ...' -ForegroundColor Cyan
+        $ProgressPreference = 'SilentlyContinue'    # the progress bar makes Invoke-WebRequest very slow on PowerShell 5
+        Invoke-WebRequest -Uri $AdbUrl -OutFile $zip -UseBasicParsing
+        Write-Host 'Unpacking ...' -ForegroundColor Cyan
+        if (Get-Command Expand-Archive -ErrorAction SilentlyContinue) { Expand-Archive -Path $zip -DestinationPath $Here -Force }
+        else { Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory($zip, $Here) }
+    } catch {
+        Write-Host "Download failed: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "Download it in a browser from $AdbUrl and unzip it here, so that this file exists:`n  $script:Adb" -ForegroundColor Yellow
+        return $false
+    } finally { Remove-Item $zip -ErrorAction SilentlyContinue }
+    if (-not (Test-Path $script:Adb)) { Write-Host "adb.exe not found after unpacking: $script:Adb" -ForegroundColor Red; return $false }
+    # Only use it if it really is Google's signed adb.exe
+    $sig = Get-AuthenticodeSignature $script:Adb
+    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Google LLC') {
+        Write-Host "adb.exe is not validly signed by Google (status: $($sig.Status)). Not using it." -ForegroundColor Red
+        Remove-Item (Join-Path $Here 'platform-tools') -Recurse -Force -ErrorAction SilentlyContinue
+        return $false
+    }
+    Write-Host "adb ready: $script:Adb (signed by Google)" -ForegroundColor Green
+    return $true
+}
 $script:Log = $null
 
 function Log([string]$t, [string]$color = 'Gray') {
@@ -20,7 +56,7 @@ function A([string[]]$a) { ((& $Adb @a 2>&1 | ForEach-Object { "$_" }) -join "`n
 function Sh([string]$serial, [string]$c) { A @('-s', $serial, 'shell', $c) }
 
 function Connect-Device([string]$label) {
-    if (-not (Test-Path $Adb)) { Write-Host 'adb.exe not found (platform-tools folder missing).' -ForegroundColor Red; return $null }
+    if (-not (Get-Adb)) { return $null }
     $ip = Read-Host 'Fire TV / Fire Stick IP address (Settings > My Fire TV > About > Network)'
     $ip = $ip.Trim(); if ($ip -notmatch '^[\d.]+(:\d+)?$') { Write-Host 'Not an IP address.' -ForegroundColor Red; return $null }
     $serial = if ($ip -match ':') { $ip } else { "${ip}:5555" }
