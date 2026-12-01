@@ -13,7 +13,7 @@ and stereo-only sound.
 3. If the **official** Dinbox is installed, uninstall it (you will log in again afterwards).
 4. In Downloader, type this link and press **Go**, then **Install**:
    ```
-   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk
+   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk
    ```
    Typing is slow? Type just `github.com/tassadaru/Dinbox-Reborn` and click the download link on
    the page that opens.
@@ -30,7 +30,8 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 
 | Version | Download (click to save the APK) | What's in it |
 |---|---|---|
-| **2.6.1-fix8: latest** | [**⬇ Dinbox-2.6.1-fix8.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | ExoPlayer is the main player, VLC takes over on channels ExoPlayer can't play; picks the audio track with the most channels your TV / soundbar can actually play; frame-rate matching (50 Hz for European channels); Dolby passthrough; plus all earlier fixes |
+| **2.6.1-fix9: latest** | [**⬇ Dinbox-2.6.1-fix9.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | All audio tracks in the sound menu again; channels ExoPlayer can't play (e.g. Eurosport 4K, MP2 audio) switch to VLC and have sound; plus everything from fix8: ExoPlayer first, best audio track for your speakers, frame-rate matching, Dolby passthrough |
+| 2.6.1-fix8 | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Superseded: the switch to VLC never happened (no sound on Eurosport 4K), and HLS channels showed only one audio track |
 | 2.6.1-fix7 | [⬇ Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk) | VLC only; frame-rate switch and surround passthrough on Fire TV |
 | 2.6.1-fix6 | [⬇ Dinbox-2.6.1-fix6.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk) | VLC; on Fire OS 8 the TV can stay at 60 Hz, and on Fire TV the sound is stereo only |
 | 2.6.1-fix5 | [⬇ Dinbox-2.6.1-fix5.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk) | Same as fix6, but channels with a stereo and a 5.1 track play the stereo one |
@@ -38,7 +39,7 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 | 2.6.1-fix3 | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: the frame-rate switch did not work on live channels (the TV stayed at 60 Hz) |
 | 2.6.1-fix2: fallback | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix; no frame-rate matching, no passthrough |
 
-**Which one should I install?** The latest (**fix8**). It is brand new and still being tested: if
+**Which one should I install?** The latest (**fix9**). It is brand new and still being tested: if
 it gives you trouble, uninstall it and install **fix2**, the long-tested fallback (you will log in
 again, because Android doesn't allow going back to a lower version without uninstalling).
 
@@ -70,13 +71,31 @@ The exact menu names vary a little between models. *Stereo* / *Never* for surrou
 | TV stayed at **60 Hz** on live channels | fix4, and on Fire OS 8: fix7 |
 | **Dolby / DTS** arrived as stereo PCM | fix5, effective on Fire TV from fix7 |
 | Stereo track played although a **5.1 track** exists | fix6 (VLC), fix8 (by what your speakers can play) |
-| Codecs or streams one player can't handle | fix8 (ExoPlayer first, VLC as automatic fallback) |
+| Codecs or streams one player can't handle | fix8 (ExoPlayer first, VLC as automatic fallback), working from fix9 |
+| **No sound** on channels with MP2 audio (e.g. Eurosport 4K) | fix9 |
+| Only one audio track in the **sound menu** on HLS channels | fix9 |
 
 ## Version history
 
 Newest first. Each version contains everything from the versions below it.
 
-### fix8 (latest): ExoPlayer first, VLC as fallback, best audio track for your speakers
+### fix9 (latest): every audio track in the menu, and sound on Eurosport 4K
+
+* **The sound menu has all audio tracks again.** On HLS channels (links ending in `.m3u8`), this
+  ExoPlayer version kept only one audio track per format, so a channel with, say, Romanian and
+  English AAC showed one track and the menu had nothing to choose. fix9 makes ExoPlayer keep every
+  audio track. The automatic choice (most channels your speakers can play) still happens, and you
+  can always pick another track in the menu.
+* **Sound on Eurosport 4K and other channels ExoPlayer can't play.** Eurosport 4K sends its audio
+  as MPEG Layer II (MP2), which ExoPlayer can't decode on Fire TV: the picture played without
+  sound. fix8 was meant to switch such channels to VLC, but its trigger listened on a code path
+  Dinbox only uses for the old built-in player, so the switch never happened. fix9 hooks the path
+  ExoPlayer and VLC really use. Tested on a Fire TV Stick 4K: Eurosport 4K switches to VLC, plays
+  the English MP2 track (Romanian selectable), and the TV runs at 4K 50 Hz.
+* The log (`adb logcat -s DinboxFix`) now lists every track ExoPlayer finds, each player state and
+  every ExoPlayer error.
+
+### fix8: ExoPlayer first, VLC as fallback, best audio track for your speakers
 
 * **ExoPlayer is the main player again** (it was in fix1/fix2). If ExoPlayer can't play a channel
   (it can't decode or read the stream, or none of its audio or video tracks is playable), that
@@ -97,6 +116,8 @@ Newest first. Each version contains everything from the versions below it.
   Tested on a Fire TV Stick 4K: a 25 fps channel switched the TV to 4K at 50 Hz.
 * Everything is logged: `adb logcat -s DinboxFix` shows every audio track, what the output
   accepts, the track chosen and any switch to VLC.
+* Later found: the automatic switch to VLC didn't trigger, and HLS channels showed only one audio
+  track. Both fixed in fix9.
 
 ### fix7: frame-rate switch and surround sound that really work on Fire TV
 

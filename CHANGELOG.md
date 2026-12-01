@@ -9,7 +9,8 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Date | Status | Main player |
 |---|---|---|---|---|
-| fix8 | 2060108 | 1 Dec 2026 | **latest**, being tested | ExoPlayer, VLC fallback |
+| fix9 | 2060109 | 1 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix8 | 2060108 | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
 | fix7 | 2060107 | 1 Dec 2026 | tested on Fire OS 8 | VLC |
 | fix6 | 2060106 | 1 Dec 2026 | superseded by fix7 | VLC |
 | fix5 | 2060105 | 1 Dec 2026 | superseded | VLC |
@@ -18,7 +19,25 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix8 (versionCode 2060108) - 1 Dec 2026 - latest release
+## 2.6.1-fix9 (versionCode 2060109) - 1 Dec 2026 - latest release
+Download: [Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk)
+Also contains everything from fix1 to fix8 (below).
+
+* **All audio tracks of HLS streams reach the player.** ExoPlayer 2.14's TS reader identified HLS
+  elementary streams by stream type (one AAC track survived, the lowest PID), and
+  HlsSampleStreamWrapper (`j90`) mapped audio by type to one sample queue. fix9 gives audio streams
+  a PID-based track ID in HLS mode (`xk1$b`, `HlsTracks.tsTrackId`) and an own sample queue for every
+  extra audio track before the wrapper is prepared (`j90.o`, `HlsTracks.track`); the first audio
+  track keeps the type-mapped queue, so variant switching works as before. Dinbox's audio menu lists
+  all of them again; the automatic best-track choice of fix8 still applies.
+* **VLC fallback now triggers.** fix8 learned the channel link in `rx0$c.b`, which only the native
+  player path uses; ExoPlayer and VLC start through `rx0.D(url)`. `ExoPlay.onPlay` is now also called
+  from `rx0.D`. Tested: Eurosport 4K (HEVC + two MP2 tracks, `support=1` in ExoPlayer) switches to
+  VLC, which plays the English MP2 track; 4K @ 50 Hz.
+* Log: every track found (type, MIME, channels, language, support level), every ExoPlayer state and
+  every ExoPlayer error.
+
+## 2.6.1-fix8 (versionCode 2060108) - 1 Dec 2026 - superseded by fix9
 Download: [Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk)
 Also contains everything from fix1 to fix7 (below).
 
@@ -37,6 +56,8 @@ Also contains everything from fix1 to fix7 (below).
 * **ExoPlayer's own `Surface.setFrameRate` hint disabled**; `dinboxfix.FrameRate` handles both
   players (stream frame rate, or measured from ExoPlayer's decoder counters).
 * Tested on a Fire TV Stick 4K (Fire OS 8): ExoPlayer starts, 25 fps channel -> 4K @ 50 Hz.
+* Known problems (fixed in fix9): the VLC fallback never triggered; HLS channels exposed only one
+  audio track to ExoPlayer, so Dinbox's audio menu had nothing to choose.
 
 ## 2.6.1-fix7 (versionCode 2060107) - 1 Dec 2026 - last VLC-only version
 Download: [Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk)

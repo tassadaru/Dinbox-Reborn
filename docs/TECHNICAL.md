@@ -273,4 +273,43 @@ Java patches that use these classes are compiled against stubs in a placeholder 
 (Java can't import the default package), then `Ldfxroot/` is removed from the smali.
 
 Released as v2.6.1-fix8 on 1 Dec 2026. Device-tested so far: ExoPlayer start, frame rate (4K @ 50 Hz),
-single-track channel; HBO 3 / ProTV / Eurosport 4K track choice still being tested.
+single-track channel. The VLC fallback did not trigger in fix8 (see section 10).
+
+## 10. fix9: every HLS audio track, working VLC fallback (`patch/0009-hls-audio-tracks-vlc-fallback-fix.diff`)
+
+**HLS audio tracks.** ExoPlayer 2.14 keeps one audio track per HLS stream:
+* the TS reader's PMT parser (`xk1$b`) uses `trackId = (mode == HLS) ? streamType : PID`, and for
+  several streams of one type keeps the lowest PID;
+* `HlsSampleStreamWrapper` (`j90`) maps the "mappable" types `{audio, video, metadata}` (`j90.d0`)
+  by type to one sample queue (`L()`); a second audio track ID gets a dummy output.
+
+New class `dinboxfix.HlsTracks` (source `patch/HlsTracks.java`):
+* `tsTrackId(typeId, streamType, pid)`, called in `xk1$b` in the HLS branch: for audio stream types
+  (3, 4, 15, 17, 129, 130, 135, 138, 172) the track ID becomes `0x10000 + PID`; other types keep the
+  stream type, so video, ID3 and captions are unchanged.
+* `track(wrapper, id, type)`, called at the start of `j90.o(id, type)` (`track()`): for audio, returns
+  the existing queue with that ID; if the type-mapped audio queue belongs to another ID and the
+  wrapper is not yet prepared (`j90.Z`), creates a new queue with `j90.D(id, type)` and restores the
+  type mapping (`j90.D` SparseIntArray) to the first audio queue. Otherwise returns null and
+  ExoPlayer's own code runs. The first audio track therefore keeps the per-chunk type mapping that
+  variant switching relies on (`j90.C` is cleared per chunk).
+
+Each extra queue becomes its own TrackGroup, so Dinbox's audio menu (`w10.C()`, tracks with support 4)
+lists all tracks; `ExoPlay`'s automatic choice runs as in fix8 and an explicit menu choice wins.
+
+**VLC fallback trigger.** `rx0.D(url)` is Dinbox's play entry for ExoPlayer and VLC (`rx0$c.b`, the
+queue, only feeds the native player). fix8 hooked only `rx0$c.b`, so `ExoPlay.lastRx0/lastUrl` stayed
+null and `toVlc()` returned false without logging. fix9 calls `ExoPlay.onPlay(rx0, url)` at the start
+of `rx0.D` too.
+
+**Logging.** `ExoPlay.onState` logs every state; on READY every audio/video/text track with MIME,
+channels, rate, language and support level (`c$a.f()`, 4 = handled); `onError` logs every ExoPlayer
+error with its type.
+
+Tested on a Fire TV Stick 4K (Fire OS 8), Eurosport 4K: HLS, `video/hevc` plus two `audio/mpeg-L2`
+tracks (en, ro) with support 1 (no MP2 decoder on Fire TV; the FFmpeg extension doesn't take it
+either). With fix8: picture without sound, no audio menu. With fix9: both MP2 tracks exposed
+("extra audio track 100de"), "no playable audio track - switching to VLC", VLC plays track 1 (eng),
+track 2 (rum) selectable, one active AudioTrack, display 3840x2160 @ 50 Hz.
+
+Released as v2.6.1-fix9 on 1 Dec 2026.

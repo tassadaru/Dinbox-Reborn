@@ -45,13 +45,19 @@ V={
    short="**Works on Fire TV / Fire OS 8:** the TV really switches refresh rate (display mode), and Dolby / 5.1 really reach the soundbar (VLC used stereo-only output on Amazon devices).",
    new=["**Refresh-rate switch on Fire OS 8:** Fire OS ignored the frame-rate hint; fix7 asks for the matching display mode directly (Amazon's method). Tested: 25 fps channel -> 4K at 50 Hz.",
         "**Surround on Fire TV:** VLC used stereo-only OpenSL ES on every Amazon device, so passthrough and 5.1 never reached the soundbar. fix7 uses Android's normal audio output (AudioTrack). Tested on a Fire TV Stick 4K."]),
-8:dict(title="ExoPlayer first, VLC fallback, best audio track", date="1 Dec 2026", code=2060108, status="latest; being tested",
+8:dict(title="ExoPlayer first, VLC fallback, best audio track", date="1 Dec 2026", code=2060108, status="superseded by fix9 (the VLC fallback never triggered)",
    short="**ExoPlayer first, VLC as automatic fallback**, and the audio track with the most channels your speakers can actually play.",
    new=["**ExoPlayer is the main player; VLC takes over by itself** on a channel ExoPlayer can't play (decoder or stream-format error, or no playable audio/video track). The next channel starts with ExoPlayer again.",
         "**Best audio track for what is connected:** reads what the TV / soundbar / receiver accepts over HDMI (Dolby passthrough formats, number of PCM channels) and plays the track with the most channels that actually reaches the speakers; a real stereo track on stereo outputs. Never changes the language; your own pick in Dinbox's audio menu wins.",
         "**Dolby passthrough with ExoPlayer:** the device's decoders and HDMI passthrough come first, FFmpeg only as backup (it turned Dolby into PCM).",
         "**Frame-rate matching with both players;** ExoPlayer's own wrong hint (23.976 Hz) is switched off. Tested: 25 fps channel -> 4K at 50 Hz.",
-        "Dinbox's own player setting is no longer used (the portal kept restoring its saved choice)."]),
+        "Dinbox's own player setting is no longer used (the portal kept restoring its saved choice).",
+        "Known problems: the switch to VLC never happened (no sound on Eurosport 4K), and HLS channels showed only one audio track (both fixed in fix9)."]),
+9:dict(title="All audio tracks in the menu, sound on Eurosport 4K", date="1 Dec 2026", code=2060109, status="latest; tested on Fire OS 8",
+   short="**All audio tracks in the sound menu** on HLS channels, and the **switch to VLC really works** (sound on Eurosport 4K and other channels ExoPlayer can't play).",
+   new=["**The sound menu has every audio track again.** On HLS channels ExoPlayer kept only one audio track per format, so the menu had nothing to choose. Now every track is there; the automatic best choice still happens, and you can always pick another.",
+        "**Sound on Eurosport 4K** (MP2 audio, which ExoPlayer can't decode on Fire TV): the automatic switch to VLC from fix8 never triggered; it does now. Tested: Eurosport 4K plays with sound through VLC (English, Romanian selectable) at 4K 50 Hz.",
+        "The log lists every track, player state and error: `adb logcat -s DinboxFix`."]),
 }
 LATEST=max(k for k in V if k in sums)
 def body(n):

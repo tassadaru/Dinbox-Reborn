@@ -81,6 +81,7 @@ public final class ExoPlay {
 
     /** w10$b.S: ExoPlayer playback state changed (main thread). 3 = ready. */
     public static void onState(w10 w, int state) {
+        Log.i(TAG, "ExoPlayer state " + state + " (1 idle, 2 buffering, 3 ready, 4 ended)");
         if (state != 3) return;
         try {
             PlayerView pv = (PlayerView) field(w, "a");
@@ -94,6 +95,7 @@ public final class ExoPlay {
             c.a info = ts.g();
             if (info != null && info != lastMapped) {
                 lastMapped = info;
+                logTracks(info);
                 if (unplayable(info)) return;
                 new Audio(pv.getContext(), x, ts, info, FrameRate.generation).run();
             }
@@ -110,6 +112,7 @@ public final class ExoPlay {
     /** w10$b.A: ExoPlayer error. Returns true if the channel is being replayed with VLC. */
     public static boolean onError(w10 w, e00 e) {
         try {
+            Log.w(TAG, "ExoPlayer error type " + e.g + ": " + e.getMessage(), e);
             String why = formatProblem(e);
             if (why == null) return false;
             return toVlc(why);
@@ -162,6 +165,24 @@ public final class ExoPlay {
             }
         });
         return true;
+    }
+
+    /** Logs every audio, video and text track ExoPlayer found, with its support level (4 = playable). */
+    private static void logTracks(c.a info) {
+        for (int r = 0; r < info.c(); r++) {
+            int type = info.d(r);
+            if (type < 1 || type > 3) continue;
+            TrackGroupArray ga = info.e(r);
+            for (int g = 0; g < ga.g; g++) {
+                TrackGroup tg = ga.b(g);
+                for (int t = 0; t < tg.g; t++) {
+                    Format f = tg.b(t);
+                    Log.i(TAG, "track " + (type == 1 ? "audio" : type == 2 ? "video" : "text") + " r" + r + "/g" + g + "/t" + t
+                            + ": " + f.r + (type == 1 ? ", " + f.E + " ch, " + f.F + " Hz" : "") + ", lang=" + f.i
+                            + ", support=" + info.f(r, g, t));
+                }
+            }
+        }
     }
 
     /** True (and VLC takes over) if the stream has audio or video that ExoPlayer can't play at all. */
