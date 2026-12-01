@@ -1,0 +1,624 @@
+diff -ruN a/res/values/strings.xml b/res/values/strings.xml
+--- a/res/values/strings.xml	2026-12-01 09:59:18.906978007 +0000
++++ b/res/values/strings.xml	2026-12-01 09:59:18.908722726 +0000
+@@ -74,7 +74,7 @@
+     <string name="debugTagKeyPressed">Key pressed=</string>
+     <string name="debugTagMediaPlayerError">MPlayer Error</string>
+     <string name="debugTagPause">"Activity(main)Pause, "</string>
+-    <string name="defaultActivePlayer">exoplayer</string>
++    <string name="defaultActivePlayer">libvlc_mediacodec</string>
+     <string name="errorMessagePortalParamNotDefined">Portal param not defined, using default</string>
+     <string name="errorNotDefinedPortalUrl">Portal url not defined</string>
+     <string name="errorReceivedByWebView">WebViewClient.onReceivedError</string>
+diff -ruN a/smali/bp1.smali b/smali/bp1.smali
+--- a/smali/bp1.smali	2026-12-01 09:59:18.897566482 +0000
++++ b/smali/bp1.smali	2026-12-01 09:59:18.899123261 +0000
+@@ -298,6 +298,9 @@
+ .method private static q(Landroid/view/Surface;F)V
+     .locals 1
+ 
++    # DinboxFix: frame-rate hints disabled for ExoPlayer (VLC handles frame-rate matching)
++    return-void
++
+     const/4 v0, 0x0
+ 
+     cmpl-float v0, p1, v0
+diff -ruN a/smali/dinboxfix/FrameRate.smali b/smali/dinboxfix/FrameRate.smali
+--- a/smali/dinboxfix/FrameRate.smali	1970-01-01 00:00:00.000000000 +0000
++++ b/smali/dinboxfix/FrameRate.smali	2026-12-01 09:59:44.745100314 +0000
+@@ -0,0 +1,542 @@
++.class public final Ldinboxfix/FrameRate;
++.super Ljava/lang/Object;
++.source "FrameRate.java"
++
++
++# static fields
++.field private static final TAG:Ljava/lang/String; = "DinboxFix"
++
++
++# direct methods
++.method private constructor <init>()V
++    .locals 0
++
++    .prologue
++    .line 27
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method private static activity(Landroid/content/Context;)Landroid/app/Activity;
++    .locals 4
++
++    .prologue
++    const/4 v1, 0x0
++
++    .line 78
++    const/4 v2, 0x0
++
++    move-object v0, p0
++
++    :goto_0
++    const/16 v3, 0xa
++
++    if-ge v2, v3, :cond_2
++
++    if-eqz v0, :cond_2
++
++    .line 79
++    instance-of v3, v0, Landroid/app/Activity;
++
++    if-eqz v3, :cond_0
++
++    check-cast v0, Landroid/app/Activity;
++
++    .line 83
++    :goto_1
++    return-object v0
++
++    .line 80
++    :cond_0
++    instance-of v3, v0, Landroid/content/ContextWrapper;
++
++    if-nez v3, :cond_1
++
++    move-object v0, v1
++
++    goto :goto_1
++
++    .line 81
++    :cond_1
++    check-cast v0, Landroid/content/ContextWrapper;
++
++    invoke-virtual {v0}, Landroid/content/ContextWrapper;->getBaseContext()Landroid/content/Context;
++
++    move-result-object v0
++
++    .line 78
++    add-int/lit8 v2, v2, 0x1
++
++    goto :goto_0
++
++    :cond_2
++    move-object v0, v1
++
++    .line 83
++    goto :goto_1
++.end method
++
++.method public static apply(Landroid/view/SurfaceView;Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;)V
++    .locals 13
++
++    .prologue
++    .line 31
++    if-eqz p0, :cond_0
++
++    if-nez p1, :cond_1
++
++    .line 75
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 32
++    :cond_1
++    :try_start_0
++    iget v0, p1, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->frameRateNum:I
++
++    if-lez v0, :cond_0
++
++    iget v0, p1, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->frameRateDen:I
++
++    if-lez v0, :cond_0
++
++    .line 33
++    iget v0, p1, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->frameRateNum:I
++
++    int-to-float v0, v0
++
++    iget v1, p1, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->frameRateDen:I
++
++    int-to-float v1, v1
++
++    div-float v5, v0, v1
++
++    .line 34
++    const/high16 v0, 0x41200000    # 10.0f
++
++    cmpg-float v0, v5, v0
++
++    if-ltz v0, :cond_0
++
++    const/high16 v0, 0x42fa0000    # 125.0f
++
++    cmpl-float v0, v5, v0
++
++    if-gtz v0, :cond_0
++
++    .line 35
++    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
++
++    .line 36
++    const-string v1, "DinboxFix"
++
++    new-instance v2, Ljava/lang/StringBuilder;
++
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "content frame rate "
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v3, " fps ("
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    iget v3, p1, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->frameRateNum:I
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v3, "/"
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    iget v3, p1, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->frameRateDen:I
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v3, ")"
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 38
++    const/16 v1, 0x1e
++
++    if-lt v0, v1, :cond_3
++
++    .line 39
++    invoke-virtual {p0}, Landroid/view/SurfaceView;->getHolder()Landroid/view/SurfaceHolder;
++
++    move-result-object v1
++
++    invoke-interface {v1}, Landroid/view/SurfaceHolder;->getSurface()Landroid/view/Surface;
++
++    move-result-object v1
++
++    .line 40
++    if-eqz v1, :cond_0
++
++    invoke-virtual {v1}, Landroid/view/Surface;->isValid()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_0
++
++    .line 41
++    const/16 v2, 0x1f
++
++    if-lt v0, v2, :cond_2
++
++    const/4 v0, 0x1
++
++    const/4 v2, 0x1
++
++    invoke-virtual {v1, v5, v0, v2}, Landroid/view/Surface;->setFrameRate(FII)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    .line 72
++    :catch_0
++    move-exception v0
++
++    .line 73
++    const-string v1, "DinboxFix"
++
++    const-string v2, "frame rate matching failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto :goto_0
++
++    .line 42
++    :cond_2
++    const/4 v0, 0x1
++
++    :try_start_1
++    invoke-virtual {v1, v5, v0}, Landroid/view/Surface;->setFrameRate(FI)V
++
++    goto :goto_0
++
++    .line 45
++    :cond_3
++    const/16 v1, 0x17
++
++    if-lt v0, v1, :cond_0
++
++    .line 47
++    invoke-virtual {p0}, Landroid/view/SurfaceView;->getContext()Landroid/content/Context;
++
++    move-result-object v0
++
++    invoke-static {v0}, Ldinboxfix/FrameRate;->activity(Landroid/content/Context;)Landroid/app/Activity;
++
++    move-result-object v0
++
++    .line 48
++    if-eqz v0, :cond_0
++
++    .line 49
++    invoke-virtual {v0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
++
++    move-result-object v6
++
++    .line 50
++    invoke-virtual {v0}, Landroid/app/Activity;->getWindowManager()Landroid/view/WindowManager;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Landroid/view/WindowManager;->getDefaultDisplay()Landroid/view/Display;
++
++    move-result-object v1
++
++    .line 51
++    if-eqz v6, :cond_0
++
++    if-eqz v1, :cond_0
++
++    .line 52
++    invoke-virtual {v1}, Landroid/view/Display;->getMode()Landroid/view/Display$Mode;
++
++    move-result-object v7
++
++    .line 53
++    const/4 v2, 0x0
++
++    .line 54
++    const v0, 0x7f7fffff    # Float.MAX_VALUE
++
++    .line 55
++    invoke-virtual {v1}, Landroid/view/Display;->getSupportedModes()[Landroid/view/Display$Mode;
++
++    move-result-object v8
++
++    array-length v9, v8
++
++    const/4 v1, 0x0
++
++    move v4, v1
++
++    :goto_1
++    if-ge v4, v9, :cond_7
++
++    aget-object v3, v8, v4
++
++    .line 56
++    invoke-virtual {v3}, Landroid/view/Display$Mode;->getPhysicalWidth()I
++
++    move-result v1
++
++    invoke-virtual {v7}, Landroid/view/Display$Mode;->getPhysicalWidth()I
++
++    move-result v10
++
++    if-ne v1, v10, :cond_4
++
++    invoke-virtual {v3}, Landroid/view/Display$Mode;->getPhysicalHeight()I
++
++    move-result v1
++
++    invoke-virtual {v7}, Landroid/view/Display$Mode;->getPhysicalHeight()I
++
++    move-result v10
++
++    if-eq v1, v10, :cond_5
++
++    .line 55
++    :cond_4
++    :goto_2
++    add-int/lit8 v1, v4, 0x1
++
++    move v4, v1
++
++    goto :goto_1
++
++    .line 57
++    :cond_5
++    invoke-virtual {v3}, Landroid/view/Display$Mode;->getRefreshRate()F
++
++    move-result v1
++
++    .line 58
++    div-float v10, v1, v5
++
++    .line 59
++    invoke-static {v10}, Ljava/lang/Math;->round(F)I
++
++    move-result v11
++
++    .line 60
++    const/4 v12, 0x1
++
++    if-lt v11, v12, :cond_4
++
++    const/4 v12, 0x4
++
++    if-gt v11, v12, :cond_4
++
++    .line 61
++    int-to-float v12, v11
++
++    sub-float/2addr v10, v12
++
++    invoke-static {v10}, Ljava/lang/Math;->abs(F)F
++
++    move-result v10
++
++    int-to-float v12, v11
++
++    div-float/2addr v10, v12
++
++    .line 62
++    const v12, 0x3a9d4952    # 0.0012f
++
++    cmpl-float v12, v10, v12
++
++    if-gtz v12, :cond_4
++
++    .line 63
++    const/high16 v12, 0x423c0000    # 47.0f
++
++    cmpl-float v1, v1, v12
++
++    if-ltz v1, :cond_6
++
++    const/4 v1, 0x0
++
++    :goto_3
++    int-to-float v11, v11
++
++    add-float/2addr v1, v11
++
++    const/high16 v11, 0x42c80000    # 100.0f
++
++    mul-float/2addr v10, v11
++
++    add-float/2addr v1, v10
++
++    .line 64
++    cmpg-float v10, v1, v0
++
++    if-gez v10, :cond_4
++
++    move v0, v1
++
++    move-object v2, v3
++
++    goto :goto_2
++
++    .line 63
++    :cond_6
++    const/high16 v1, 0x41200000    # 10.0f
++
++    goto :goto_3
++
++    .line 66
++    :cond_7
++    if-nez v2, :cond_8
++
++    const-string v0, "DinboxFix"
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "no display mode matches "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, " fps"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto/16 :goto_0
++
++    .line 67
++    :cond_8
++    invoke-virtual {v6}, Landroid/view/Window;->getAttributes()Landroid/view/WindowManager$LayoutParams;
++
++    move-result-object v0
++
++    .line 68
++    iget v1, v0, Landroid/view/WindowManager$LayoutParams;->preferredDisplayModeId:I
++
++    invoke-virtual {v2}, Landroid/view/Display$Mode;->getModeId()I
++
++    move-result v3
++
++    if-eq v1, v3, :cond_0
++
++    .line 69
++    invoke-virtual {v2}, Landroid/view/Display$Mode;->getModeId()I
++
++    move-result v1
++
++    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->preferredDisplayModeId:I
++
++    .line 70
++    invoke-virtual {v6, v0}, Landroid/view/Window;->setAttributes(Landroid/view/WindowManager$LayoutParams;)V
++
++    .line 71
++    const-string v0, "DinboxFix"
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "display mode -> "
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v2}, Landroid/view/Display$Mode;->getPhysicalWidth()I
++
++    move-result v3
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v3, "x"
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v2}, Landroid/view/Display$Mode;->getPhysicalHeight()I
++
++    move-result v3
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v3, " @ "
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v2}, Landroid/view/Display$Mode;->getRefreshRate()F
++
++    move-result v2
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, " Hz"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    :try_end_1
++    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
++
++    goto/16 :goto_0
++.end method
+diff -ruN a/smali/zu1.smali b/smali/zu1.smali
+--- a/smali/zu1.smali	2026-12-01 09:59:18.889296794 +0000
++++ b/smali/zu1.smali	2026-12-01 09:59:18.891000777 +0000
+@@ -2209,6 +2209,9 @@
+ 
+     if-ne v3, v5, :cond_d
+ 
++    # DinboxFix: match the TV refresh rate to the stream (Vout event)
++    invoke-direct {p0}, Lzu1;->dfxMatchFrameRate()V
++
+     goto :goto_b
+ 
+     :cond_d
+@@ -2334,3 +2337,39 @@
+ 
+     return-void
+ .end method
++
++# DinboxFix: read the playing video track's frame rate from libVLC and match the display to it
++.method private dfxMatchFrameRate()V
++    .locals 2
++
++    :try_start
++    sget-object v0, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
++
++    if-eqz v0, :done
++
++    invoke-virtual {v0}, Lorg/videolan/libvlc/MediaPlayer;->getCurrentVideoTrack()Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;
++
++    move-result-object v0
++
++    iget-object v1, p0, Lzu1;->a:Landroid/view/SurfaceView;
++
++    invoke-static {v1, v0}, Ldinboxfix/FrameRate;->apply(Landroid/view/SurfaceView;Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;)V
++    :try_end
++    .catch Ljava/lang/Throwable; {:try_start .. :try_end} :caught
++
++    :done
++    return-void
++
++    :caught
++    move-exception v0
++
++    const-string v1, "DinboxFix"
++
++    invoke-virtual {v0}, Ljava/lang/Throwable;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
++
++    return-void
++.end method

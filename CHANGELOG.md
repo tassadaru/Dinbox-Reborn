@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.1-fix3 (versionCode 2060103) - 1 Dec 2026 - TESTING, not released yet
+* **VLC is the default player** (`libvlc_mediacodec`): Dinbox's built-in libVLC 3.0.15 with hardware
+  decoding (MediaCodec) and VLC's own software decoders as fallback (FFmpeg, dav1d AV1, AC-3/E-AC-3,
+  DTS, ...). Existing installs switch on first start (`overrideActivePlayer`).
+* **Frame-rate matching**: when the video starts, the stream's real frame rate (from libVLC) is sent
+  to the display: 25/50 fps (PAL/SECAM) -> 50 Hz, 29.97/59.94 (NTSC) -> 59.94 Hz, 23.976/24 -> 24 Hz.
+  Android 11+: `Surface.setFrameRate`; Android 6-10 (Fire OS 6/7): best matching display mode.
+* ExoPlayer (fallback only) no longer sends frame-rate hints (it requested 23.976 Hz for PAL streams).
+
 ## 2.6.1-fix2 (versionCode 2060102) - 30 Nov 2026
 * **Auto-reconnect.** When a live stream fails (network, IO, behind live window, decoder), the
   app reconnects to the same channel by itself: up to 8 tries in 5 min, waiting 2/4/8/16/30 s

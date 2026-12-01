@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Dinbox 2.6.1-fix2 from the original Dinbox 2.6.1 APK (tv.dinboxtv.stb, versionCode 2060100).
+# Builds Dinbox 2.6.1-fix3 from the original Dinbox 2.6.1 APK (tv.dinboxtv.stb, versionCode 2060100).
 #
 # Usage:
 #   KS_PASS=... scripts/build.sh <original-dinbox-2.6.1.apk> <keystore.jks> <key-alias> [out.apk]
@@ -13,8 +13,8 @@
 set -euo pipefail
 
 ORIG_SHA256=301f8f5a23287a5d40c51f3c3f774768b437ceb307913f0e8f4182a739fdb0b9
-VERSION_CODE=2060102
-VERSION_NAME=2.6.1-fix2
+VERSION_CODE=2060103
+VERSION_NAME=2.6.1-fix3
 
 [ $# -ge 3 ] || { sed -n '2,12p' "$0"; exit 2; }
 IN=$(realpath "$1"); KS=$(realpath "$2"); ALIAS=$3
@@ -43,6 +43,7 @@ java -jar "$APKTOOL" d -f -o "$WORK/src" "$IN" >/dev/null
 echo "== 3/6 apply patches"
 patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0001-exoplayer-default.diff"
 patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0002-autoreconnect.smali.diff"
+patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0003-vlc-framerate.diff"
 
 echo "== 4/6 set version $VERSION_NAME ($VERSION_CODE)"
 sed -i "s/^  versionCode: .*/  versionCode: $VERSION_CODE/; s/^  versionName: .*/  versionName: $VERSION_NAME/" "$WORK/src/apktool.yml"
