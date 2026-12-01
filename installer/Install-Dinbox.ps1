@@ -23,7 +23,7 @@ if ($o -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures do not match|INSTAL
     $o = Install-Apk $s $Patched
 }
 if ($o -notmatch 'Success') { Log 'Install failed - see the message above. Nothing else was changed.' Red; Read-Host 'Press Enter to close'; exit 1 }
-Log "Installed: Dinbox $(Get-InstalledVersion $s) (ExoPlayer fix)." Green
+Log "Installed: Dinbox $(Get-InstalledVersion $s) (Dinbox Reborn)." Green
 Sh $s "am start -n $Launch" | Out-Null
 Log 'Dinbox started on the TV. Log in (if asked), answer the photos/media prompt with Deny, and start a live channel.' Cyan
 

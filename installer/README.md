@@ -1,6 +1,6 @@
 # How to install Dinbox Reborn: a step-by-step guide for beginners
 
-This guide installs **Dinbox Reborn** (Dinbox 2.6.1-fix2) on an Amazon **Fire TV Stick**,
+This guide installs **Dinbox Reborn** (Dinbox 2.6.1-fix3, the latest version) on an Amazon **Fire TV Stick**,
 **Fire TV Cube** or **Fire TV smart TV** (Toshiba, Insignia, Omni, ...).
 No technical knowledge is needed; just follow the steps in order.
 
@@ -67,13 +67,13 @@ Skip this step if you already have Dinbox Reborn, or don't have Dinbox at all.
 2. In the address box, type this link exactly:
 
    ```
-   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk
+   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk
    ```
 
    Tip: the on-screen keyboard is slow. Type carefully, then press **Go**.
 
-   For the *test* build fix3 (VLC player and frame-rate matching), use this link instead:
-   `https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix3.apk`
+   If fix3 gives you trouble, use the previous version fix2 instead (uninstall fix3 first):
+   `https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk`
 3. Wait for the download to finish (about 81 MB). An install screen appears. Choose **Install**.
 4. When it says *App installed*, choose **Done**. Downloader may offer to **Delete** the
    downloaded file; say **Delete** to free up space. The app stays installed.
@@ -134,7 +134,7 @@ already there.
        platform-tools\
          adb.exe        <- this must be here
      releases\
-       Dinbox-2.6.1-fix2.apk
+       Dinbox-2.6.1-fix3.apk
    ```
 </details>
 
@@ -181,8 +181,9 @@ Repeat B4 and B5 for each extra TV; you only need the new TV's IP address.
 
 * Dinbox opens and plays channels as before.
 * Version check: **Settings > Applications > Manage Installed Applications > Dinbox** shows
-  version **2.6.1-fix2**.
-* What's different: no more slowdowns or crashes after long viewing. If the stream drops, the
+  version **2.6.1-fix3**.
+* What's different: no more slowdowns or crashes after long viewing, and the TV switches to the
+  channel's own refresh rate (50 Hz for European channels) if its *Match frame rate* setting is on. If the stream drops, the
   picture comes back by itself within a few seconds to half a minute, instead of staying black
   until you change channel.
 
@@ -195,7 +196,7 @@ Repeat B4 and B5 for each extra TV; you only need the new TV's IP address.
 | **Could not connect** (PC installer) | Check that ADB debugging is **ON** (B3), the IP is right (B4), and the PC and TV are on the same network. Run the installer again and **watch the TV** for the *Allow USB debugging* box. If you missed it, the installer waits about 30 seconds and gives up; just run it again. |
 | **Download failed** (adb) | The PC is offline, or a firewall or antivirus blocked `dl.google.com`. Do the manual steps under B2 (*Do it by hand*). |
 | **adb.exe is not validly signed by Google** | The download was damaged or tampered with, so the installer refused it. Run the installer again. If it repeats, do the manual steps under B2. |
-| **Not found: ...Dinbox-2.6.1-fix2.apk** | Keep the `installer` and `releases` folders together, as they came in the ZIP. Or put `Dinbox-2.6.1-fix2.apk` right next to `Install-Dinbox.bat`. |
+| **Not found: ...Dinbox-2.6.1-fix3.apk** | Keep the `installer` and `releases` folders together, as they came in the ZIP. Or put `Dinbox-2.6.1-fix3.apk` right next to `Install-Dinbox.bat`. |
 | **App not installed** (Downloader) or **INSTALL_FAILED_UPDATE_INCOMPATIBLE** | The official Dinbox is still installed. Uninstall it (A4), then try again. The PC installer offers to do this for you. |
 | **There was a problem parsing the package** (Downloader) | The download was incomplete. Delete it and download again; check the link is typed exactly. |
 | Downloader says it **can't install apps** | Step A3: turn on *Install unknown apps* for Downloader. |

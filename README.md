@@ -1,4 +1,4 @@
-# Dinbox Reborn: Dinbox 2.6.1-fix2 for Fire TV / Fire Stick
+# Dinbox Reborn: Dinbox for Fire TV / Fire Stick
 
 An unofficial patched build of the **Dinbox** IPTV app (`tv.dinboxtv.stb` 2.6.1) that fixes
 playback problems on Amazon Fire TV devices.
@@ -7,17 +7,20 @@ playback problems on Amazon Fire TV devices.
 
 | Version | Download (click to save the APK) | |
 |---|---|---|
-| **2.6.1-fix2: stable** | [**⬇ Dinbox-2.6.1-fix2.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix |
-| **2.6.1-fix3: test build** | [**⬇ Dinbox-2.6.1-fix3.apk**](https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix3.apk) | VLC player and frame-rate matching. **Not yet tested on a device.** |
+| **2.6.1-fix3: latest** | [**⬇ Dinbox-2.6.1-fix3.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | VLC player, the TV follows each stream's frame rate (PAL/NTSC/film), plus everything in fix2 |
+| 2.6.1-fix2: previous | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix |
 
-**On the TV, with the Downloader app,** type one of these links:
-* fix2 (stable): `https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk`
-* fix3 (test): `https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix3.apk`
+**On the TV, with the Downloader app,** type:
+```
+https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk
+```
 
-fix3 installs over fix2 and keeps the login. To go back from fix3 to fix2, uninstall first.
-
-SHA-256 checksums are in [`releases/SHA256SUMS`](releases/SHA256SUMS). The full install guide for
-beginners is [here](installer/README.md).
+* fix3 is brand new and still being tested. If it gives you trouble, uninstall it
+  and install fix2 (link above). You will log in again.
+* Updating fix2 → fix3 installs on top and keeps the login.
+* All releases are on the [Releases page](https://github.com/tassadaru/Dinbox-Reborn/releases).
+  SHA-256 checksums are in [`releases/SHA256SUMS`](releases/SHA256SUMS).
+* The full install guide for beginners is [here](installer/README.md).
 
 ## What it fixes
 
@@ -31,7 +34,7 @@ HTTP status errors (for example **402** when a stream link expires) are delibera
 retried. The Dinbox portal already handles them by fetching a fresh link, and the picture comes
 back in about 9 seconds.
 
-### fix3 (test build): VLC player and frame-rate matching
+### fix3: VLC player and frame-rate matching
 
 * **VLC is the default player.** Dinbox already ships libVLC 3.0.15 (with FFmpeg, dav1d AV1,
   AC-3/E-AC-3, DTS, ...) but leaves it switched off. fix3 turns it on, with hardware decoding and

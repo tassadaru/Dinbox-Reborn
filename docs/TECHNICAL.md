@@ -107,4 +107,4 @@ What fix3 changes:
 disassembled with apktool into `smali/dinboxfix/FrameRate.smali`.
 
 Verified against fix2 with androguard: 4 methods added, 2 changed, same signing certificate.
-**Not yet tested on a device.**
+Released as v2.6.1-fix3 on 1 Dec 2026, before any device test.

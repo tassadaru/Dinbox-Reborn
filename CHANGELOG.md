@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.6.1-fix3 (versionCode 2060103) - 1 Dec 2026 - TESTING, not released yet
+## 2.6.1-fix3 (versionCode 2060103) - 1 Dec 2026 - latest release
 * **VLC is the default player** (`libvlc_mediacodec`): Dinbox's built-in libVLC 3.0.15 with hardware
   decoding (MediaCodec) and VLC's own software decoders as fallback (FFmpeg, dav1d AV1, AC-3/E-AC-3,
   DTS, ...). Existing installs switch on first start (`overrideActivePlayer`).
