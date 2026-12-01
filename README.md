@@ -3,8 +3,15 @@
 An unofficial patched build of the **Dinbox** IPTV app (`tv.dinboxtv.stb` 2.6.1) that fixes
 playback problems on Amazon Fire TV devices.
 
-**Download:** [`releases/Dinbox-2.6.1-fix2.apk`](releases/Dinbox-2.6.1-fix2.apk)
+**Download (stable):** [`releases/Dinbox-2.6.1-fix2.apk`](releases/Dinbox-2.6.1-fix2.apk)
 (SHA-256 `91617b2cae0b304fc2d6230dd5d09b78fcbebbab1c9349427c60d78a1e94fab7`)
+
+**Test build:** [`releases/Dinbox-2.6.1-fix3.apk`](releases/Dinbox-2.6.1-fix3.apk)
+(SHA-256 `54ccbbbf68b2160cd4dab10124e0b1d570825ef5f8ce62d38ca1f4a1847a5958`). It switches to the
+**VLC player** and **matches the TV's refresh rate to each stream** (see below). **It has not been
+tested on a device yet.** It installs over fix2 and keeps the login; to go back to fix2 you must
+uninstall first. Downloader link:
+`https://github.com/tassadaru/Dinbox-Reborn/raw/main/releases/Dinbox-2.6.1-fix3.apk`
 
 ## What it fixes
 
@@ -17,6 +24,35 @@ playback problems on Amazon Fire TV devices.
 HTTP status errors (for example **402** when a stream link expires) are deliberately **not**
 retried. The Dinbox portal already handles them by fetching a fresh link, and the picture comes
 back in about 9 seconds.
+
+### fix3 (test build): VLC player and frame-rate matching
+
+* **VLC is the default player.** Dinbox already ships libVLC 3.0.15 (with FFmpeg, dav1d AV1,
+  AC-3/E-AC-3, DTS, ...) but leaves it switched off. fix3 turns it on, with hardware decoding and
+  VLC's software decoders as a fallback.
+* **The TV follows the stream's real frame rate:**
+
+  | Stream | TV refresh rate |
+  |---|---|
+  | 25 or 50 fps (PAL and SECAM) | 50 Hz |
+  | 29.97 or 59.94 fps (NTSC) | 59.94 Hz |
+  | 23.976 or 24 fps (film) | 24 Hz |
+
+  The frame rate is read from the video VLC is actually decoding, so the TV follows the stream
+  whatever the region.
+  * Android 11+ (Fire OS 8, Google TV) uses `Surface.setFrameRate`. The TV's own setting decides
+    whether it switches: on Fire TV, *Match Original Frame Rate*; on Google TV, *Match content
+    frame rate*.
+  * Fire OS 6/7 picks the matching display mode directly.
+* Fixes the switch to **23.976 Hz on PAL channels**. That came from the ExoPlayer used by fix1/fix2,
+  which now sends no frame-rate hints.
+* Known limits:
+  * HDR (HLG) passthrough with this VLC version depends on the device.
+  * 4K AV1 on devices without AV1 hardware (e.g. Nvidia Shield) is decoded in software and is too
+    slow.
+  * Dolby AC-4 audio is not supported.
+  * fix2's auto-reconnect covers the ExoPlayer path only. With VLC, VLC's own reconnect and
+    Dinbox's retries apply.
 
 Nothing else is changed. Compared with the original, only 6 methods changed and one small class
 was added (`dinboxfix.AutoRecover`), plus the two resource values and the version number. See

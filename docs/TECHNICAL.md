@@ -75,3 +75,36 @@ same key. It also triggers the `overrideActivePlayer` migration again.
   * Dinbox memory was steady to slightly falling.
 * An HTTP 402 on a live stream caused a 9 s black screen, then the portal recovered by itself.
   This is why HTTP status errors are excluded from auto-reconnect.
+
+## 4. fix3: VLC as default player, frame-rate matching (`patch/0003-vlc-framerate.diff`)
+
+Dinbox 2.6.1 contains libVLC 3.0.15 "Vetinari" (`lib/*/libvlc.so`) and a libVLC player class
+`zu1`. The `activePlayer` values are `exoplayer`, `libvlc`, `libvlc_mediacodec` and `native`.
+
+`libvlc_mediacodec` makes `zu1` use `:codec=mediacodec_ndk,all`: hardware decoding first, then
+every libVLC decoder.
+
+What fix3 changes:
+
+| Change | Where |
+|---|---|
+| `defaultActivePlayer` = `libvlc_mediacodec` (applied once to existing installs via `overrideActivePlayer`) | `res/values/strings.xml` |
+| On the libVLC `Vout` event (0x112), call the new `zu1.dfxMatchFrameRate()` | `zu1.u(MediaPlayer$Event)` |
+| `dfxMatchFrameRate()` passes `MediaPlayer.getCurrentVideoTrack()` (`frameRateNum`/`frameRateDen`) to `dinboxfix.FrameRate.apply()` | `zu1` |
+| ExoPlayer's `VideoFrameReleaseHelper.setSurfaceFrameRate` becomes a no-op | `bp1.q(Surface, float)` |
+
+`dinboxfix.FrameRate` (source: `patch/FrameRate.java`):
+* Ignores frame rates outside 10–125 fps.
+* **Android 12+:** `Surface.setFrameRate(fps, FIXED_SOURCE, CHANGE_FRAME_RATE_ALWAYS)`.
+* **Android 11:** `Surface.setFrameRate(fps, FIXED_SOURCE)`.
+* **Android 6–10:** among display modes with the current resolution, takes those whose refresh rate
+  is an exact multiple of the frame rate (within 0.12%; at most 4×). It prefers ≥ 47 Hz, then the
+  lowest multiple, and sets the window's `preferredDisplayModeId`.
+* **Older:** does nothing.
+* Logs with the tag `DinboxFix`.
+
+`FrameRate.java` is compiled against stub classes, converted with dex2jar's `jar2dex`, and
+disassembled with apktool into `smali/dinboxfix/FrameRate.smali`.
+
+Verified against fix2 with androguard: 4 methods added, 2 changed, same signing certificate.
+**Not yet tested on a device.**
