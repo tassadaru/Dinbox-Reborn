@@ -46,3 +46,19 @@ diff -ruN a b > patch/0003-my-change.diff                    # add a patch line 
 ```
 
 Bump `VERSION_CODE` and `VERSION_NAME` in `scripts/build.sh` for every release.
+
+## Release notes
+
+The GitHub release texts are generated, so every release lists what is new in it **and**
+everything it includes from the earlier versions:
+
+```
+python3 scripts/release-notes.py        # writes docs/RELEASE-NOTES.md and docs/release-notes/fixN.md
+```
+
+To add a release, add its entry to the list `V` in `scripts/release-notes.py`, put the APK in
+`releases/` and its checksum in `releases/SHA256SUMS`, and run the script. Then, on Windows, run
+`scripts\Update-Release-Notes.bat`: it uses the GitHub CLI (`gh`) with your own login, shows the
+releases it will update and asks before changing anything. Without `gh`: open each release on
+GitHub, click **Edit**, and paste the matching `docs/release-notes/fixN.md`.
+

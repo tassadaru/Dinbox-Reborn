@@ -20,6 +20,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 ## 2.6.1-fix8 (versionCode 2060108) - 1 Dec 2026 - latest release
 Download: [Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk)
+Also contains everything from fix1 to fix7 (below).
 
 * **ExoPlayer is the main player, VLC the fallback.** `no1.d()` always returns `exoplayer` (the
   portal re-applies its saved player via `_settingsset` at every start). On an ExoPlayer renderer
@@ -39,6 +40,7 @@ Download: [Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/rel
 
 ## 2.6.1-fix7 (versionCode 2060107) - 1 Dec 2026 - last VLC-only version
 Download: [Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk)
+Also contains everything from fix1 to fix6 (below).
 
 * **Frame-rate switch works on Fire OS 8.** Fire OS ignores `Surface.setFrameRate`, so the TV
   stayed at 59.94/60 Hz with fix3 to fix6 on Android 11+ Fire TVs. fix7 also sets the window's
@@ -52,6 +54,7 @@ Download: [Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/rel
 
 ## 2.6.1-fix6 (versionCode 2060106) - 1 Dec 2026 - superseded by fix7 (stereo only and 60 Hz on Fire OS 8)
 Download: [Dinbox-2.6.1-fix6.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk)
+Also contains everything from fix1 to fix5 (below).
 
 * **Automatic surround track:** a few seconds after a channel starts, if another audio track in the
   same language has more channels (5.1 vs stereo), it is selected. At equal channels, E-AC-3 >
@@ -62,6 +65,7 @@ Download: [Dinbox-2.6.1-fix6.apk](https://github.com/tassadaru/Dinbox-Reborn/rel
 
 ## 2.6.1-fix5 (versionCode 2060105) - 1 Dec 2026
 Download: [Dinbox-2.6.1-fix5.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk)
+Also contains everything from fix1 to fix4 (below).
 
 * **Surround sound passthrough:** VLC now sends Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3,
   including Atmos), DTS, DTS-HD and Dolby TrueHD untouched to the TV, soundbar or AV receiver, when
@@ -72,6 +76,7 @@ Download: [Dinbox-2.6.1-fix5.apk](https://github.com/tassadaru/Dinbox-Reborn/rel
 
 ## 2.6.1-fix4 (versionCode 2060104) - 1 Dec 2026
 Download: [Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk)
+Also contains everything from fix1 to fix3 (below).
 
 * Frame-rate matching now works on live channels. fix3 left the TV at 60 Hz: it read libVLC's track
   info once, at video start, before libVLC knew the frame rate, and libVLC's Java side cached that
@@ -83,6 +88,7 @@ Download: [Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/rel
 
 ## 2.6.1-fix3 (versionCode 2060103) - 1 Dec 2026 - superseded by fix4 (frame-rate switch did not work on live channels)
 Download: [Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk)
+Also contains everything from fix1 to fix2 (below).
 
 * **VLC is the default player** (`libvlc_mediacodec`): Dinbox's built-in libVLC 3.0.15 with hardware
   decoding (MediaCodec) and VLC's own software decoders as fallback (FFmpeg, dav1d AV1, AC-3/E-AC-3,
@@ -94,6 +100,7 @@ Download: [Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/rel
 
 ## 2.6.1-fix2 (versionCode 2060102) - 30 Nov 2026 - long-tested fallback
 Download: [Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk)
+Also contains fix1 (below).
 
 * **Auto-reconnect.** When a live stream fails (network, IO, behind live window, decoder), the
   app reconnects to the same channel by itself: up to 8 tries in 5 min, waiting 2/4/8/16/30 s

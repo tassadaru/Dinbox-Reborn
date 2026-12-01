@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Generates the GitHub release texts. Every release lists what is new in it AND everything it
+includes from the earlier versions, so the notes add up. Writes docs/RELEASE-NOTES.md and one
+file per release (fixN.md) into the folder given as the first argument (default: docs/release-notes).
+To add a release: add an entry to V, put its APK in releases/ and its checksum in SHA256SUMS, run this."""
+import os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'docs', 'release-notes')
+os.makedirs(OUT, exist_ok=True)
+R='https://github.com/tassadaru/Dinbox-Reborn'
+D=R+'/releases/download/v2.6.1-fix%d/Dinbox-2.6.1-fix%d.apk'
+sums={}
+for l in open(os.path.join(ROOT,'releases','SHA256SUMS')):
+    h,f=l.split(); sums[int(re.search(r'fix(\d)',f).group(1))]=h
+V={
+1:dict(title="Memory-leak fix", date="30 Nov 2026", code=2060100, status="not published",
+   short="**Memory-leak fix:** ExoPlayer instead of Android's built-in player, which made Fire OS's `mediaserver` grow ~9 MB/min until Dinbox was killed.",
+   new=["ExoPlayer is the default player, instead of Android's built-in player that made Fire OS's `mediaserver` grow ~9 MB a minute until Dinbox was killed. Measured over 2 hours on 3 devices: no leak."]),
+2:dict(title="Auto-reconnect", date="30 Nov 2026", code=2060102, status="long-tested fallback",
+   short="**Auto-reconnect:** after a network hiccup the picture comes back by itself instead of staying black; thread-leak fix while buffering.",
+   new=["**Auto-reconnect:** when a stream fails (network drop, stalled server, \"behind live window\"), the app reconnects to the same channel by itself: up to 8 tries in 5 minutes (2, 4, 8, 16, 30 s apart). Before, the picture stayed black until you changed channel.",
+        "HTTP errors (e.g. 402 when a stream link expires) still go to the Dinbox portal, which fetches a fresh link in about 9 seconds.",
+        "Fixed a timer-thread leak during buffering."]),
+3:dict(title="VLC player and frame-rate matching", date="1 Dec 2026", code=2060103, status="superseded by fix4 (the TV stayed at 60 Hz)",
+   short="**VLC player and frame-rate matching:** the TV follows the channel (25/50 fps -> 50 Hz, NTSC -> 59.94 Hz, film -> 24 Hz); no more 23.976 Hz on PAL channels.",
+   new=["**VLC is the default player** (Dinbox's built-in libVLC 3.0.15 with hardware decoding; VLC's own decoders as backup).",
+        "**Frame-rate matching:** 25/50 fps (PAL, SECAM) -> 50 Hz, 29.97/59.94 fps (NTSC) -> 59.94 Hz, 23.976/24 fps -> 24 Hz.",
+        "No more 23.976 Hz on PAL channels (that came from ExoPlayer's hint in fix1/fix2).",
+        "Known problem: on live channels the switch didn't happen (fixed in fix4)."]),
+4:dict(title="Frame-rate matching on live channels", date="1 Dec 2026", code=2060104, status="superseded",
+   short="**Frame-rate matching that works on live channels:** retries until the stream's frame rate is known, or measures it.",
+   new=["fix3 asked VLC for the frame rate once, too early, so the TV stayed at 60 Hz on live channels. fix4 asks again for about 12 s and, if the stream states none, **measures** the frame rate (about 3 s) and snaps it to 23.976 / 25 / 29.97 / 50 / 59.94.",
+        "Detailed log: `adb logcat -s DinboxFix`."]),
+5:dict(title="Surround sound passthrough", date="1 Dec 2026", code=2060105, status="superseded",
+   short="**Surround passthrough:** Dolby Digital, Dolby Digital Plus (Atmos), DTS, DTS-HD and TrueHD go untouched to the TV / soundbar / receiver.",
+   new=["**Surround passthrough** with VLC: Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3, incl. Atmos), DTS, DTS-HD and Dolby TrueHD go untouched to the TV, soundbar or receiver; other formats are decoded to up to 8 channels.",
+        "The device's own surround setting decides (*Stereo* / *Never* = stereo).",
+        "Known problem: on Fire TV the sound was still stereo (fixed in fix7)."]),
+6:dict(title="5.1 track chosen automatically", date="1 Dec 2026", code=2060106, status="superseded by fix7",
+   short="**5.1 track chosen automatically** when a channel also has a stereo track in the same language.",
+   new=["A few seconds after a channel starts, if another audio track **in the same language** has more channels (5.1 vs stereo), it is played instead. Dolby Digital Plus > Dolby Digital > DTS at equal channels. The language never changes.",
+        "Every audio track and what the TV / soundbar accepts is logged.",
+        "Known problems: on Fire TV still stereo only, and on Fire OS 8 the TV can stay at 60 Hz (both fixed in fix7)."]),
+7:dict(title="Frame rate and surround that work on Fire TV", date="1 Dec 2026", code=2060107, status="last VLC-only version; tested on Fire OS 8",
+   short="**Works on Fire TV / Fire OS 8:** the TV really switches refresh rate (display mode), and Dolby / 5.1 really reach the soundbar (VLC used stereo-only output on Amazon devices).",
+   new=["**Refresh-rate switch on Fire OS 8:** Fire OS ignored the frame-rate hint; fix7 asks for the matching display mode directly (Amazon's method). Tested: 25 fps channel -> 4K at 50 Hz.",
+        "**Surround on Fire TV:** VLC used stereo-only OpenSL ES on every Amazon device, so passthrough and 5.1 never reached the soundbar. fix7 uses Android's normal audio output (AudioTrack). Tested on a Fire TV Stick 4K."]),
+8:dict(title="ExoPlayer first, VLC fallback, best audio track", date="1 Dec 2026", code=2060108, status="latest; being tested",
+   short="**ExoPlayer first, VLC as automatic fallback**, and the audio track with the most channels your speakers can actually play.",
+   new=["**ExoPlayer is the main player; VLC takes over by itself** on a channel ExoPlayer can't play (decoder or stream-format error, or no playable audio/video track). The next channel starts with ExoPlayer again.",
+        "**Best audio track for what is connected:** reads what the TV / soundbar / receiver accepts over HDMI (Dolby passthrough formats, number of PCM channels) and plays the track with the most channels that actually reaches the speakers; a real stereo track on stereo outputs. Never changes the language; your own pick in Dinbox's audio menu wins.",
+        "**Dolby passthrough with ExoPlayer:** the device's decoders and HDMI passthrough come first, FFmpeg only as backup (it turned Dolby into PCM).",
+        "**Frame-rate matching with both players;** ExoPlayer's own wrong hint (23.976 Hz) is switched off. Tested: 25 fps channel -> 4K at 50 Hz.",
+        "Dinbox's own player setting is no longer used (the portal kept restoring its saved choice)."]),
+}
+LATEST=max(k for k in V if k in sums)
+def body(n):
+    v=V[n]; out=[]
+    if n!=LATEST:
+        out.append("> A newer version is available: **[latest release](%s/releases/latest)**. This page is kept so every version stays downloadable.\n"%R)
+    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · versionCode %d · %s · status: %s\n"%(n,v['title'],v['code'],v['date'],v['status']))
+    out.append("### New in fix%d"%n)
+    out+=["* "+b for b in v['new']]
+    prev=[k for k in sorted(V,reverse=True) if k<n]
+    if prev:
+        out.append("\n### Also included (everything from the earlier versions)")
+        out+=["* fix%d: %s"%(k,V[k]['short']) for k in prev]
+    out.append("\n### Install")
+    out.append("* **New to this?** Follow the [step-by-step guide for beginners](%s/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC)."%R)
+    out.append("* On the TV, in the **Downloader** app, type:\n  ```\n  %s\n  ```"%(D%(n,n)))
+    out.append("* Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.")
+    out.append("* Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](%s#settings-on-your-tv-for-the-best-picture-and-sound)."%R)
+    out.append("\nSHA-256 of `Dinbox-2.6.1-fix%d.apk`: `%s`\n"%(n,sums[n]))
+    out.append("Full history: [CHANGELOG](%s/blob/main/CHANGELOG.md)"%R)
+    return "\n".join(out)+"\n"
+md=["# Release notes\n",
+    "The text of every GitHub release, newest first. Each release lists **what is new in it and everything it includes from the earlier versions**, so the notes add up: the latest release describes the whole app.",
+    "Generated from one list by `scripts/release-notes.py`; one file per release is in [`docs/release-notes/`](release-notes/). To put them on the GitHub release pages, run [`scripts/Update-Release-Notes.bat`](../scripts/Update-Release-Notes.bat) (uses your own GitHub login), or open each release, click **Edit** and paste the text.\n"]
+for n in sorted(sums,reverse=True):
+    md.append("---\n\n## v2.6.1-fix%d\n\n"%n+body(n))
+    open(os.path.join(OUT,'fix%d.md'%n),'w').write(body(n))
+md.append("---\n\n## fix1 (not published as a release)\n\n* "+"\n* ".join(V[1]['new'])+"\n")
+open(os.path.join(ROOT,'docs','RELEASE-NOTES.md'),'w').write("\n".join(md))
+print("ok", sorted(sums))

@@ -10,3 +10,4 @@ installer/platform-tools/
 installer/logs/
 *.idsig
 /Dinbox-*.apk
+build/
