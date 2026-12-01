@@ -160,4 +160,6 @@ AC-4 (`ENCODING_AC4`) is not among libVLC 3.0.15's passthrough encodings, and li
 decode it.
 
 Verified against fix4 with androguard: 1 method added (`zu1.dfxEnablePassthrough`), 1 changed
-(`zu1.n`), same signing certificate. Not yet tested on a device.
+(`zu1.n`), same signing certificate.
+
+Released as v2.6.1-fix5 on 1 Dec 2026, before any device test.

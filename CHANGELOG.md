@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.6.1-fix5 (versionCode 2060105) - 1 Dec 2026 - test build
+## 2.6.1-fix5 (versionCode 2060105) - 1 Dec 2026 - latest release
 * **Surround sound passthrough:** VLC now sends Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3,
   including Atmos), DTS, DTS-HD and Dolby TrueHD untouched to the TV, soundbar or AV receiver, when
   the HDMI device supports them (`MediaPlayer.setAudioDigitalOutputEnabled(true)`). Other formats
@@ -8,7 +8,7 @@
 * The device's surround setting (Fire TV *Surround Sound*, Google TV *Surround sound formats*)
   decides; *Stereo* / *Never* turns passthrough off.
 
-## 2.6.1-fix4 (versionCode 2060104) - 1 Dec 2026 - latest release
+## 2.6.1-fix4 (versionCode 2060104) - 1 Dec 2026
 * Frame-rate matching now works on live channels. fix3 left the TV at 60 Hz: it read libVLC's track
   info once, at video start, before libVLC knew the frame rate, and libVLC's Java side cached that
   empty answer.

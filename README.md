@@ -7,21 +7,24 @@ playback problems on Amazon Fire TV devices.
 
 | Version | Download (click to save the APK) | |
 |---|---|---|
-| **2.6.1-fix4: latest** | [**⬇ Dinbox-2.6.1-fix4.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk) | VLC player; the TV follows each channel's real frame rate (50 Hz for European channels); plus all earlier fixes |
-| **2.6.1-fix5: test build** | [**⬇ Dinbox-2.6.1-fix5.apk**](https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix5.apk) | fix4 plus **surround passthrough**: Dolby Digital, Dolby Digital Plus (incl. Atmos), DTS and TrueHD go untouched to your TV, soundbar or AV receiver. Not yet tested on a device. |
+| **2.6.1-fix5: latest** | [**⬇ Dinbox-2.6.1-fix5.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk) | VLC player; the TV follows each channel's frame rate (50 Hz for European channels); **surround passthrough** (Dolby Digital, Dolby Digital Plus incl. Atmos, DTS, TrueHD); plus all earlier fixes |
+| 2.6.1-fix4 | [⬇ Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk) | Same as fix5 but without passthrough (surround is decoded, often to stereo on soundbars) |
 | 2.6.1-fix3 | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: the frame-rate switch did not work on live channels (the TV stayed at 60 Hz) |
-| 2.6.1-fix2: fallback | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix; no frame-rate matching |
+| 2.6.1-fix2: fallback | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix; no frame-rate matching, no passthrough |
 
 **On the TV, with the Downloader app,** type:
 ```
-https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk
+https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk
 ```
 
-* fix4 installs over fix2 or fix3 and keeps the login.
-* fix4 is brand new and still being tested. If it gives you trouble, uninstall it and install fix2
+* fix5 installs over fix2, fix3 or fix4 and keeps the login.
+* fix5 is brand new and still being tested. If it gives you trouble, uninstall it and install fix2
   (link above). You will log in again.
 * For the TV to switch refresh rate, turn on its frame-rate setting: Fire TV *Settings > Display &
   Sounds > Display > Match Original Frame Rate*; Google TV *Match content frame rate*.
+* For surround passthrough, set the device's surround option: Fire TV *Settings > Display & Sounds >
+  Audio > Surround Sound* (*Best Available*); Google TV *Surround sound formats* (*Automatic*).
+  *Stereo* or *Never* turns passthrough off.
 * All releases are on the [Releases page](https://github.com/tassadaru/Dinbox-Reborn/releases).
   SHA-256 checksums are in [`releases/SHA256SUMS`](releases/SHA256SUMS).
 * The full install guide for beginners is [here](installer/README.md).
@@ -38,7 +41,7 @@ HTTP status errors (for example **402** when a stream link expires) are delibera
 retried. The Dinbox portal already handles them by fetching a fresh link, and the picture comes
 back in about 9 seconds.
 
-### fix5 (test build): surround sound passthrough
+### fix5: surround sound passthrough
 
 Dinbox's VLC player can send Dolby and DTS audio untouched over HDMI, but Dinbox never switched
 this on. Channels with 5.1 therefore arrived as stereo on most soundbars (ARC carries only 2
