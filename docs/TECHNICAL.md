@@ -194,3 +194,33 @@ Verified against fix5 with androguard: 11 methods added (AudioTracks), 1 changed
 (`zu1.dfxMatchFrameRate`), same signing certificate.
 
 Released as v2.6.1-fix6 on 1 Dec 2026, before any device test.
+
+## 8. fix7: AudioTrack output and display-mode switch (`patch/0007-audiotrack-displaymode.diff`)
+
+Found while testing fix6 on a Fire TV Stick 4K 2nd gen (Fire OS 8, API 30) through adb.
+
+**Audio output.** libVLC's `HWDecoderUtil.getAudioOutputFromDevice()` returns OpenSL ES for any
+device whose `Build.BRAND` or `Build.MANUFACTURER` is `Amazon`, and `LibVLC` then adds
+`--aout=opensles` unless the option list already contains an `--aout=` entry. OpenSL ES is stereo
+only and has no passthrough, so `setAudioDigitalOutputEnabled(true)` (fix5) had no effect on Fire
+TV. `dumpsys audio` showed `type:OpenSL ES AudioPlayer`. fix7 adds `--aout=android_audiotrack` to
+the options built in `zu1.n()`, right after the `UTF-8` option. `dumpsys audio` now shows
+`type:android.media.AudioTrack`. The android_audiotrack module chooses stereo, PCM (up to 8
+channels) or `encoded:` passthrough from what the HDMI sink reports. The Amazon rule was most likely
+added for A/V sync problems on early Fire TVs; sync is still being checked.
+
+**Frame rate.** Fire OS 8 accepts `Surface.setFrameRate()` but does not change the HDMI mode
+(`dumpsys display` stayed at 59.94 Hz). `FrameRate.apply()` now:
+1. On API 30+, calls `setFrameRate(fps, FIXED_SOURCE)` (plus `CHANGE_FRAME_RATE_ALWAYS` on API 31+)
+   when the surface is valid, then **continues** instead of returning.
+2. On API 23+, looks through `Display.getSupportedModes()` for the mode with the current resolution
+   whose refresh rate is a multiple (1 to 4) of the frame rate within 0.12%, preferring 47 Hz or
+   more, and sets it as the window's `preferredDisplayModeId`.
+
+Tested on Fire OS 8 with a 25 fps live channel: `display mode -> 3840x2160 @ 50.0 Hz`,
+`mActiveModeId=5`.
+
+Verified against fix6 with androguard: 2 methods changed (`dinboxfix.FrameRate.apply`, `zu1.n`), same
+signing certificate.
+
+Released as v2.6.1-fix7 on 1 Dec 2026.

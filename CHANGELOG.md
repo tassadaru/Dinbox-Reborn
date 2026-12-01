@@ -1,6 +1,17 @@
 # Changelog
 
-## 2.6.1-fix6 (versionCode 2060106) - 1 Dec 2026 - latest release
+## 2.6.1-fix7 (versionCode 2060107) - 1 Dec 2026 - latest release
+* **Frame-rate switch works on Fire OS 8.** Fire OS ignores `Surface.setFrameRate`, so the TV
+  stayed at 59.94/60 Hz with fix3 to fix6 on Android 11+ Fire TVs. fix7 also sets the window's
+  `preferredDisplayModeId` to the same-resolution mode whose refresh rate is an exact multiple of
+  the stream's frame rate (Amazon's documented method), on every Android 6+ device. Tested on a Fire
+  TV Stick 4K (Fire OS 8): 25 fps channel -> 3840x2160 @ 50 Hz.
+* **Surround audio on Fire TV.** libVLC forces OpenSL ES (stereo, no passthrough) on any device whose
+  brand or manufacturer is Amazon, so fix5's passthrough and fix6's 5.1 track never reached the
+  soundbar on Fire TV. fix7 passes `--aout=android_audiotrack`. Tested: the player now runs through
+  `android.media.AudioTrack`.
+
+## 2.6.1-fix6 (versionCode 2060106) - 1 Dec 2026
 * **Automatic surround track:** a few seconds after a channel starts, if another audio track in the
   same language has more channels (5.1 vs stereo), it is selected. At equal channels, E-AC-3 >
   AC-3 > DTS. The language is never changed. Fixes channels such as ProTV / HBO playing their

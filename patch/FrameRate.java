@@ -26,8 +26,9 @@ import org.videolan.libvlc.interfaces.IMedia;
  *     doesn't state one,
  *  2. measures it: decoded video frames over >= 2.5 s, snapped to 23.976 / 25 / 29.97 / 50 / 59.94.
  * 25/50 fps (PAL/SECAM) -> 50 Hz, 29.97/59.94 (NTSC) -> 59.94 Hz, 23.976/24 -> 24 Hz.
- *  - Android 11+: Surface.setFrameRate (the TV's own "match frame rate" setting decides).
- *  - Android 6-10: window preferredDisplayModeId (same resolution, refresh = exact multiple).
+ *  - Android 11+: Surface.setFrameRate (the TV's own "match frame rate" setting decides), plus
+ *  - Android 6+: window preferredDisplayModeId (same resolution, refresh = exact multiple) - this is
+ *    what Fire OS honours.
  */
 public final class FrameRate implements Runnable {
     private static final String TAG = "DinboxFix";
@@ -144,11 +145,13 @@ public final class FrameRate implements Runnable {
         int sdk = Build.VERSION.SDK_INT;
         if (sdk >= 30) {
             Surface s = view.getHolder().getSurface();
-            if (s == null || !s.isValid()) { Log.i(TAG, "surface not valid"); return; }
-            if (sdk >= 31) s.setFrameRate(fps, 1 /* FIXED_SOURCE */, 1 /* CHANGE_FRAME_RATE_ALWAYS */);
-            else s.setFrameRate(fps, 1 /* FIXED_SOURCE */);
-            Log.i(TAG, "setFrameRate(" + fps + ")");
-            return;
+            if (s != null && s.isValid()) {
+                if (sdk >= 31) s.setFrameRate(fps, 1 /* FIXED_SOURCE */, 1 /* CHANGE_FRAME_RATE_ALWAYS */);
+                else s.setFrameRate(fps, 1 /* FIXED_SOURCE */);
+                Log.i(TAG, "setFrameRate(" + fps + ")");
+            }
+            // Fire OS ignores setFrameRate; it honours the window's preferred display mode (Amazon's
+            // documented HDMI mode-switch API), so request the matching mode as well.
         }
         if (sdk < 23) return;
         Activity activity = activity(view.getContext());

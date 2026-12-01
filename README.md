@@ -7,7 +7,8 @@ playback problems on Amazon Fire TV devices.
 
 | Version | Download (click to save the APK) | |
 |---|---|---|
-| **2.6.1-fix6: latest** | [**⬇ Dinbox-2.6.1-fix6.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk) | VLC player; the TV follows each channel's frame rate (50 Hz for European channels); surround passthrough (Dolby Digital, DD+ incl. Atmos, DTS, TrueHD); **plays the 5.1 track automatically**; plus all earlier fixes |
+| **2.6.1-fix7: latest** | [**⬇ Dinbox-2.6.1-fix7.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk) | VLC player; **the Fire TV really switches to each channel's frame rate** (50 Hz for European channels); **surround passthrough and 5.1 now actually reach the soundbar on Fire TV**; plays the 5.1 track automatically; plus all earlier fixes |
+| 2.6.1-fix6 | [⬇ Dinbox-2.6.1-fix6.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk) | On Fire OS 8 the TV can stay at 60 Hz, and on every Fire TV the sound is stereo only (see fix7) |
 | 2.6.1-fix5 | [⬇ Dinbox-2.6.1-fix5.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk) | Same as fix6, but channels with a stereo and a 5.1 track play the stereo one |
 | 2.6.1-fix4 | [⬇ Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk) | Without passthrough (surround is decoded, often to stereo on soundbars) |
 | 2.6.1-fix3 | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: the frame-rate switch did not work on live channels (the TV stayed at 60 Hz) |
@@ -15,11 +16,11 @@ playback problems on Amazon Fire TV devices.
 
 **On the TV, with the Downloader app,** type:
 ```
-https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk
+https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk
 ```
 
-* fix6 installs over any earlier Dinbox Reborn build and keeps the login.
-* fix6 is brand new and still being tested. If it gives you trouble, uninstall it and install fix2
+* fix7 installs over any earlier Dinbox Reborn build and keeps the login.
+* fix7 is brand new and still being tested. If it gives you trouble, uninstall it and install fix2
   (link above). You will log in again.
 * For the TV to switch refresh rate, turn on its frame-rate setting: Fire TV *Settings > Display &
   Sounds > Display > Match Original Frame Rate*; Google TV *Match content frame rate*.
@@ -62,6 +63,23 @@ channels of uncompressed audio), and Atmos was always lost. fix5 switches passth
 * To check: the soundbar or receiver shows *Dolby Digital* / *DD+* / *Atmos* instead of *PCM*.
   `adb logcat -s DinboxFix` shows `audio passthrough enabled: true`.
 
+### fix7: frame-rate switch and surround sound that really work on Fire TV
+
+Testing fix6 on a Fire TV Stick 4K (Fire OS 8) showed two problems that also affected fix3 to fix6:
+
+* **The TV stayed at 60 Hz.** Fire OS 8 ignores Android's `Surface.setFrameRate` hint, which fix3
+  to fix6 relied on for Android 11+. fix7 also asks for the matching **display mode** directly,
+  the way Amazon documents it (same resolution, a refresh rate that is an exact multiple of the
+  stream's frame rate). Tested: a 25 fps channel switched the TV to **4K at 50 Hz**. On Google TV
+  and other Android 11+ devices the `setFrameRate` hint is still sent too.
+* **The sound was always stereo on Fire TV.** VLC has a built-in rule that sends audio on every
+  Amazon device through OpenSL ES, which can only play stereo and cannot pass Dolby through. So
+  the passthrough of fix5 and the 5.1 track of fix6 never reached the soundbar on a Fire TV.
+  fix7 makes VLC use Android's normal audio output (AudioTrack) instead, which carries Dolby
+  Digital / DD+ passthrough and multichannel PCM. Tested: playback now goes through AudioTrack.
+  If you notice the sound out of sync with the picture, please report it; that is likely why VLC
+  had that rule for old Fire TVs.
+
 ### fix6: play the 5.1 track automatically
 
 Many channels (e.g. ProTV, HBO) carry a **stereo track first and a 5.1 Dolby track second**. Like
@@ -94,10 +112,10 @@ passthrough on. Dinbox itself never picks the surround track.
 
   The frame rate is read from the video VLC is actually decoding, so the TV follows the stream
   whatever the region.
-  * Android 11+ (Fire OS 8, Google TV) uses `Surface.setFrameRate`. The TV's own setting decides
+  * Since fix7, every Fire OS from 6 to 8 picks the matching display mode directly. Android 11+
+    (Fire OS 8, Google TV) also gets the `Surface.setFrameRate` hint. The TV's own setting decides
     whether it switches: on Fire TV, *Match Original Frame Rate*; on Google TV, *Match content
     frame rate*.
-  * Fire OS 6/7 picks the matching display mode directly.
 * Fixes the switch to **23.976 Hz on PAL channels**. That came from the ExoPlayer used by fix1/fix2,
 * **fix4:** fix3 left the TV at 60 Hz on live channels. libVLC only learns a live
   TS/HLS stream's frame rate after decoding starts, but fix3 asked once, too early, and libVLC's
