@@ -3,15 +3,21 @@
 An unofficial patched build of the **Dinbox** IPTV app (`tv.dinboxtv.stb` 2.6.1) that fixes
 playback problems on Amazon Fire TV devices.
 
-**Download (stable):** [`releases/Dinbox-2.6.1-fix2.apk`](releases/Dinbox-2.6.1-fix2.apk)
-(SHA-256 `91617b2cae0b304fc2d6230dd5d09b78fcbebbab1c9349427c60d78a1e94fab7`)
+## Download
 
-**Test build:** [`releases/Dinbox-2.6.1-fix3.apk`](releases/Dinbox-2.6.1-fix3.apk)
-(SHA-256 `54ccbbbf68b2160cd4dab10124e0b1d570825ef5f8ce62d38ca1f4a1847a5958`). It switches to the
-**VLC player** and **matches the TV's refresh rate to each stream** (see below). **It has not been
-tested on a device yet.** It installs over fix2 and keeps the login; to go back to fix2 you must
-uninstall first. Downloader link:
-`https://github.com/tassadaru/Dinbox-Reborn/raw/main/releases/Dinbox-2.6.1-fix3.apk`
+| Version | Download (click to save the APK) | |
+|---|---|---|
+| **2.6.1-fix2: stable** | [**⬇ Dinbox-2.6.1-fix2.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix |
+| **2.6.1-fix3: test build** | [**⬇ Dinbox-2.6.1-fix3.apk**](https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix3.apk) | VLC player and frame-rate matching. **Not yet tested on a device.** |
+
+**On the TV, with the Downloader app,** type one of these links:
+* fix2 (stable): `https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk`
+* fix3 (test): `https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix3.apk`
+
+fix3 installs over fix2 and keeps the login. To go back from fix3 to fix2, uninstall first.
+
+SHA-256 checksums are in [`releases/SHA256SUMS`](releases/SHA256SUMS). The full install guide for
+beginners is [here](installer/README.md).
 
 ## What it fixes
 

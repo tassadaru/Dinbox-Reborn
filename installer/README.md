@@ -71,6 +71,9 @@ Skip this step if you already have Dinbox Reborn, or don't have Dinbox at all.
    ```
 
    Tip: the on-screen keyboard is slow. Type carefully, then press **Go**.
+
+   For the *test* build fix3 (VLC player and frame-rate matching), use this link instead:
+   `https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix3.apk`
 3. Wait for the download to finish (about 81 MB). An install screen appears. Choose **Install**.
 4. When it says *App installed*, choose **Done**. Downloader may offer to **Delete** the
    downloaded file; say **Delete** to free up space. The app stays installed.
