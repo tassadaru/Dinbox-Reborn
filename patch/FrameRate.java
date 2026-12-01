@@ -4,74 +4,178 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Display;
 import android.view.Surface;
 import android.view.SurfaceView;
 import android.view.Window;
 import android.view.WindowManager;
+import java.lang.reflect.Field;
+import org.videolan.libvlc.MediaPlayer;
 import org.videolan.libvlc.interfaces.IMedia;
 
 /**
- * Dinbox fix: match the TV's refresh rate to the stream's real frame rate (as decoded by libVLC).
- * 25/50 fps (PAL/SECAM regions) -> 50 Hz, 23.976/24 -> 23.976/24 Hz, 29.97/59.94 (NTSC) -> 59.94 Hz.
- *  - Android 11+ (Fire OS 8, Google TV): Surface.setFrameRate. The TV's own "match frame rate"
- *    setting still decides whether it switches.
- *  - Android 6-10 (Fire OS 6/7): picks a display mode with the same resolution whose refresh rate
- *    is an exact multiple of the frame rate, via the window's preferredDisplayModeId.
- *  - Older: nothing.
+ * Dinbox fix: match the TV's refresh rate to the stream's real frame rate.
+ *
+ * Started on libVLC's Vout event. Over the first ~12 s it repeatedly
+ *  1. re-reads the video track's frame rate from libVLC (clearing libVLC's Java track cache, because
+ *     live TS/HLS streams only get a frame rate after decoding has started), and if the stream
+ *     doesn't state one,
+ *  2. measures it: decoded video frames over >= 2.5 s, snapped to 23.976 / 25 / 29.97 / 50 / 59.94.
+ * 25/50 fps (PAL/SECAM) -> 50 Hz, 29.97/59.94 (NTSC) -> 59.94 Hz, 23.976/24 -> 24 Hz.
+ *  - Android 11+: Surface.setFrameRate (the TV's own "match frame rate" setting decides).
+ *  - Android 6-10: window preferredDisplayModeId (same resolution, refresh = exact multiple).
  */
-public final class FrameRate {
+public final class FrameRate implements Runnable {
     private static final String TAG = "DinboxFix";
+    private static final long[] DELAYS = {300, 700, 1000, 1500, 2000, 2500, 4000};   // cumulative ~12 s
+    private static final float[] STANDARD = {23.976f, 25f, 29.97f, 50f, 59.94f};
+    private static int generation;
 
-    private FrameRate() {}
+    private final SurfaceView view;
+    private final MediaPlayer player;
+    private final int gen;
+    private final Handler handler;
+    private int step;
+    private long t0;
+    private int frames0 = -1;
 
-    public static void apply(SurfaceView view, IMedia.VideoTrack track) {
+    private FrameRate(SurfaceView view, MediaPlayer player, int gen) {
+        this.view = view;
+        this.player = player;
+        this.gen = gen;
+        this.handler = new Handler(Looper.getMainLooper());
+    }
+
+    /** Called (on the main thread) when libVLC starts a video output. */
+    public static void start(SurfaceView view, MediaPlayer player) {
         try {
-            if (view == null || track == null) return;
-            if (track.frameRateNum <= 0 || track.frameRateDen <= 0) return;
-            float fps = (float) track.frameRateNum / (float) track.frameRateDen;
-            if (fps < 10f || fps > 125f) return;
-            int sdk = Build.VERSION.SDK_INT;
-            Log.i(TAG, "content frame rate " + fps + " fps (" + track.frameRateNum + "/" + track.frameRateDen + ")");
-
-            if (sdk >= 30) {
-                Surface s = view.getHolder().getSurface();
-                if (s == null || !s.isValid()) return;
-                if (sdk >= 31) s.setFrameRate(fps, 1 /* FIXED_SOURCE */, 1 /* CHANGE_FRAME_RATE_ALWAYS */);
-                else s.setFrameRate(fps, 1 /* FIXED_SOURCE */);
-                return;
-            }
-            if (sdk < 23) return;
-
-            Activity activity = activity(view.getContext());
-            if (activity == null) return;
-            Window window = activity.getWindow();
-            Display display = activity.getWindowManager().getDefaultDisplay();
-            if (window == null || display == null) return;
-            Display.Mode cur = display.getMode();
-            Display.Mode best = null;
-            float bestScore = Float.MAX_VALUE;
-            for (Display.Mode m : display.getSupportedModes()) {
-                if (m.getPhysicalWidth() != cur.getPhysicalWidth() || m.getPhysicalHeight() != cur.getPhysicalHeight()) continue;
-                float r = m.getRefreshRate();
-                float ratio = r / fps;
-                int mult = Math.round(ratio);
-                if (mult < 1 || mult > 4) continue;
-                float err = Math.abs(ratio - mult) / mult;
-                if (err > 0.0012f) continue;                 // 0.12%: 24 Hz is OK for 23.976, 24 is NOT OK for 25
-                float score = (r >= 47f ? 0f : 10f) + mult + err * 100f;   // prefer >= 48 Hz, then lowest multiple, then exact
-                if (score < bestScore) { bestScore = score; best = m; }
-            }
-            if (best == null) { Log.i(TAG, "no display mode matches " + fps + " fps"); return; }
-            WindowManager.LayoutParams lp = window.getAttributes();
-            if (lp.preferredDisplayModeId == best.getModeId()) return;
-            lp.preferredDisplayModeId = best.getModeId();
-            window.setAttributes(lp);
-            Log.i(TAG, "display mode -> " + best.getPhysicalWidth() + "x" + best.getPhysicalHeight() + " @ " + best.getRefreshRate() + " Hz");
+            if (view == null || player == null) return;
+            generation++;
+            FrameRate task = new FrameRate(view, player, generation);
+            task.handler.postDelayed(task, DELAYS[0]);
         } catch (Throwable t) {
             Log.w(TAG, "frame rate matching failed", t);
         }
+    }
+
+    @Override
+    public void run() {
+        try {
+            if (gen != generation || player.isReleased()) return;     // a newer playback started
+            float fps = fromStream();
+            String source = "stream info";
+            if (fps <= 0f) { fps = measure(); source = "measured"; }
+            if (fps > 0f) {
+                Log.i(TAG, "frame rate " + fps + " fps (" + source + ")");
+                apply(view, fps);
+                return;
+            }
+            step++;
+            if (step < DELAYS.length) handler.postDelayed(this, DELAYS[step]);
+            else Log.i(TAG, "frame rate unknown - display left as it is");
+        } catch (Throwable t) {
+            Log.w(TAG, "frame rate matching failed", t);
+        }
+    }
+
+    /** Frame rate stated by the stream, or 0. */
+    private float fromStream() {
+        IMedia media = player.getMedia();
+        if (media == null) return 0f;
+        try {
+            clearTrackCache(media);
+            IMedia.VideoTrack t = player.getCurrentVideoTrack();
+            if (t != null && t.frameRateNum > 0 && t.frameRateDen > 0) {
+                float fps = (float) t.frameRateNum / (float) t.frameRateDen;
+                if (fps >= 10f && fps <= 125f) return fps;
+            }
+            return 0f;
+        } finally {
+            media.release();
+        }
+    }
+
+    /** Decoded-frame rate over >= 2.5 s, snapped to a broadcast rate, or 0 if not known yet. */
+    private float measure() {
+        IMedia media = player.getMedia();
+        if (media == null) return 0f;
+        try {
+            IMedia.Stats s = media.getStats();
+            if (s == null) return 0f;
+            int frames = s.decodedVideo > 0 ? s.decodedVideo : s.displayedPictures;
+            long now = SystemClock.elapsedRealtime();
+            if (frames0 < 0 || frames < frames0) { frames0 = frames; t0 = now; return 0f; }
+            long dt = now - t0;
+            if (dt < 2500) return 0f;
+            float raw = (frames - frames0) * 1000f / dt;
+            float best = 0f, bestErr = 1f;
+            for (float c : STANDARD) {
+                float err = Math.abs(raw - c) / c;
+                if (err < bestErr) { bestErr = err; best = c; }
+            }
+            Log.i(TAG, "measured " + raw + " fps over " + dt + " ms");
+            if (bestErr <= 0.06f) return best;
+            frames0 = frames; t0 = now;     // irregular (buffering?) - measure again
+            return 0f;
+        } finally {
+            media.release();
+        }
+    }
+
+    private static void clearTrackCache(IMedia media) {
+        try {
+            Object o = media;
+            for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) {
+                try {
+                    Field f = c.getDeclaredField("mNativeTracks");
+                    f.setAccessible(true);
+                    synchronized (media) { f.set(media, null); }
+                    return;
+                } catch (NoSuchFieldException ignored) { }
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private static void apply(SurfaceView view, float fps) {
+        int sdk = Build.VERSION.SDK_INT;
+        if (sdk >= 30) {
+            Surface s = view.getHolder().getSurface();
+            if (s == null || !s.isValid()) { Log.i(TAG, "surface not valid"); return; }
+            if (sdk >= 31) s.setFrameRate(fps, 1 /* FIXED_SOURCE */, 1 /* CHANGE_FRAME_RATE_ALWAYS */);
+            else s.setFrameRate(fps, 1 /* FIXED_SOURCE */);
+            Log.i(TAG, "setFrameRate(" + fps + ")");
+            return;
+        }
+        if (sdk < 23) return;
+        Activity activity = activity(view.getContext());
+        if (activity == null) return;
+        Window window = activity.getWindow();
+        Display display = activity.getWindowManager().getDefaultDisplay();
+        if (window == null || display == null) return;
+        Display.Mode cur = display.getMode();
+        Display.Mode best = null;
+        float bestScore = Float.MAX_VALUE;
+        for (Display.Mode m : display.getSupportedModes()) {
+            if (m.getPhysicalWidth() != cur.getPhysicalWidth() || m.getPhysicalHeight() != cur.getPhysicalHeight()) continue;
+            float r = m.getRefreshRate();
+            float ratio = r / fps;
+            int mult = Math.round(ratio);
+            if (mult < 1 || mult > 4) continue;
+            float err = Math.abs(ratio - mult) / mult;
+            if (err > 0.0012f) continue;
+            float score = (r >= 47f ? 0f : 10f) + mult + err * 100f;
+            if (score < bestScore) { bestScore = score; best = m; }
+        }
+        if (best == null) { Log.i(TAG, "no display mode matches " + fps + " fps"); return; }
+        WindowManager.LayoutParams lp = window.getAttributes();
+        if (lp.preferredDisplayModeId == best.getModeId()) return;
+        lp.preferredDisplayModeId = best.getModeId();
+        window.setAttributes(lp);
+        Log.i(TAG, "display mode -> " + best.getPhysicalWidth() + "x" + best.getPhysicalHeight() + " @ " + best.getRefreshRate() + " Hz");
     }
 
     private static Activity activity(Context c) {

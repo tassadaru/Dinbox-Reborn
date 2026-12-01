@@ -8,6 +8,7 @@ playback problems on Amazon Fire TV devices.
 | Version | Download (click to save the APK) | |
 |---|---|---|
 | **2.6.1-fix3: latest** | [**⬇ Dinbox-2.6.1-fix3.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | VLC player, the TV follows each stream's frame rate (PAL/NTSC/film), plus everything in fix2 |
+| **2.6.1-fix4: test build** | [**⬇ Dinbox-2.6.1-fix4.apk**](https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix4.apk) | Fixes fix3 leaving the TV at 60 Hz: it now finds the frame rate of live channels reliably (see below). Not yet tested on a device. |
 | 2.6.1-fix2: previous | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix |
 
 **On the TV, with the Downloader app,** type:
@@ -54,6 +55,12 @@ back in about 9 seconds.
     frame rate*.
   * Fire OS 6/7 picks the matching display mode directly.
 * Fixes the switch to **23.976 Hz on PAL channels**. That came from the ExoPlayer used by fix1/fix2,
+* **fix4 (test build):** fix3 left the TV at 60 Hz on live channels. libVLC only learns a live
+  TS/HLS stream's frame rate after decoding starts, but fix3 asked once, too early, and libVLC's
+  Java side then cached the empty answer. fix4 asks again over the first seconds, clearing that
+  cache each time. If the stream still states no frame rate, fix4 **measures** it from the decoded
+  frames (about 3 s) and snaps it to 23.976 / 25 / 29.97 / 50 / 59.94. Every step is logged:
+  `adb logcat -s DinboxFix`.
   which now sends no frame-rate hints.
 * Known limits:
   * HDR (HLG) passthrough with this VLC version depends on the device.

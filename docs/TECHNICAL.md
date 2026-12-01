@@ -108,3 +108,23 @@ disassembled with apktool into `smali/dinboxfix/FrameRate.smali`.
 
 Verified against fix2 with androguard: 4 methods added, 2 changed, same signing certificate.
 Released as v2.6.1-fix3 on 1 Dec 2026, before any device test.
+
+## 5. fix4: reliable frame-rate detection (`patch/0004-framerate-detection.diff`)
+
+Why fix3 didn't switch: for live TS/HLS streams, libVLC's ES info has no frame rate when the video
+output starts. The frame rate only arrives later, from the packetizer or decoder. Meanwhile
+`org.videolan.libvlc.Media.getTracks()` caches its first result in `mNativeTracks` until the next
+parse event, so fix3's single query at the `Vout` event got 0 fps and gave up.
+
+What fix4 does: `zu1.dfxMatchFrameRate()` now calls `dinboxfix.FrameRate.start(SurfaceView, MediaPlayer)`.
+That starts a main-thread task at +0.3, 1.0, 2.0, 3.5, 5.5, 8.0 and 12.0 s. Each run:
+1. Stops if a newer playback has started (a generation counter) or the player has been released.
+2. Clears `Media.mNativeTracks` by reflection and reads `getCurrentVideoTrack()`. If
+   `frameRateNum/frameRateDen` is valid, it uses that.
+3. Otherwise it measures: `IMedia.getStats().decodedVideo` (or `displayedPictures`) sampled ≥ 2.5 s
+   apart. The rate is snapped to the nearest of 23.976, 25, 29.97, 50 and 59.94 if within 6%;
+   otherwise it measures again.
+4. Applies the rate exactly as in fix3.
+
+Logs (tag `DinboxFix`): `frame rate X fps (stream info|measured)`, `measured X fps over N ms`,
+`setFrameRate(X)` or `display mode -> WxH @ R Hz`, and `frame rate unknown`.
