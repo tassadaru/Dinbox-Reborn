@@ -58,7 +58,10 @@ function Sh([string]$serial, [string]$c) { A @('-s', $serial, 'shell', $c) }
 
 function Connect-Device([string]$label) {
     if (-not (Get-Adb)) { return $null }
-    $ip = Read-Host 'Fire TV / Fire Stick IP address (Settings > My Fire TV > About > Network)'
+    Write-Host 'Where to find the IP address on the TV:' -ForegroundColor DarkGray
+    Write-Host '  Fire TV:                         Settings > My Fire TV > About > Network' -ForegroundColor DarkGray
+    Write-Host '  Google TV / Android TV / Shield: Settings > Network & Internet > your network' -ForegroundColor DarkGray
+    $ip = Read-Host 'TV / stick IP address (for example 192.168.1.23)'
     $ip = $ip.Trim(); if ($ip -notmatch '^[\d.]+(:\d+)?$') { Write-Host 'Not an IP address.' -ForegroundColor Red; return $null }
     $serial = if ($ip -match ':') { $ip } else { "${ip}:5555" }
     $script:Log = Join-Path $Here ("logs\{0}_{1}_{2}.txt" -f (Get-Date -Format 'yyyyMMdd-HHmmss'), ($serial -replace '[:.]','-'), $label)
@@ -69,7 +72,7 @@ function Connect-Device([string]$label) {
         Start-Sleep -Seconds 2; if ($i -eq 5) { A @('connect', $serial) | Out-Null }
     }
     if ((A @('-s', $serial, 'get-state')) -ne 'device') {
-        Log 'Could not connect. Check: Settings > My Fire TV > Developer options > ADB debugging = ON, the TV prompt was accepted, same network.' Red
+        Log 'Could not connect. Check: debugging is ON on the TV (Fire TV: Settings > My Fire TV > Developer options > ADB debugging; Google TV / Android TV: Settings > System > Developer options > USB debugging; Shield: Network debugging), the prompt on the TV was accepted, and the PC and TV are on the same network.' Red
         return $null
     }
     $model = Sh $serial 'getprop ro.product.model'

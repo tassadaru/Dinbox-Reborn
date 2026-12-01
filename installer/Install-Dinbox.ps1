@@ -1,7 +1,8 @@
-# Installs the ExoPlayer-fixed Dinbox 2.6.1 on any Fire TV / Fire Stick (Fire OS 3 to 8, Android 4.2+).
+# Installs Dinbox Reborn (patched Dinbox 2.6.1) on a Fire TV / Fire Stick (Fire OS 3 to 8) or a
+# Google TV / Android TV / Nvidia Shield (Android 4.2+), over the network with adb.
 # Undo: Restore-Original-Dinbox.bat (puts the original Dinbox 2.6.1 back).
 . (Join-Path $PSScriptRoot 'Dinbox-Common.ps1')
-Write-Host "`n=== Dinbox 2.6.1 ExoPlayer fix - installer ===`n" -ForegroundColor Cyan
+Write-Host "`n=== Dinbox Reborn - installer ===`n" -ForegroundColor Cyan
 $d = Connect-Device 'install'; if (-not $d) { Read-Host 'Press Enter to close'; exit 1 }
 $s = $d.Serial
 if (-not (Test-Path $Patched)) { Log "Not found: $Patched" Red; Read-Host 'Press Enter to close'; exit 1 }
@@ -15,7 +16,6 @@ if ($o -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures do not match|INSTAL
     Write-Host 'The Dinbox on this TV is the original (different signature) or a newer version.' -ForegroundColor Yellow
     Write-Host 'To install the fixed build, the current Dinbox must be uninstalled first.' -ForegroundColor Yellow
     Write-Host 'Its settings and login are deleted: you will log in to Dinbox again afterwards.' -ForegroundColor Yellow
-    if ($d.Sdk -le 28) { Write-Host '(Fire OS 6/7 alternative that keeps the login: the Fix-Dinbox settings method in FireStick\Dinbox-Preservation.)' -ForegroundColor DarkGray }
     $a = Read-Host 'Uninstall the current Dinbox and install the fixed one? (y/N)'
     if ($a -notmatch '^[yY]') { Log 'Cancelled. Nothing was changed.' Yellow; Read-Host 'Press Enter to close'; exit 0 }
     Log "Uninstalling current Dinbox ($ver). UNDO: Restore-Original-Dinbox.bat" Yellow

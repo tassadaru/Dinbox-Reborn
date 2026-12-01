@@ -1,6 +1,26 @@
 # Changelog
 
+All versions are kept here, newest first; nothing is removed when a new version comes out.
+Each version contains everything from the versions below it. Every published APK stays
+downloadable (links below, and in [`releases/`](releases/) with [checksums](releases/SHA256SUMS)).
+A plain-language summary is in the [README's version history](README.md#version-history), and the
+code-level details in [docs/TECHNICAL.md](docs/TECHNICAL.md). Paste-ready GitHub release descriptions
+for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
+
+| Version | versionCode | Date | Status | Main player |
+|---|---|---|---|---|
+| fix8 | 2060108 | 1 Dec 2026 | **latest**, being tested | ExoPlayer, VLC fallback |
+| fix7 | 2060107 | 1 Dec 2026 | tested on Fire OS 8 | VLC |
+| fix6 | 2060106 | 1 Dec 2026 | superseded by fix7 | VLC |
+| fix5 | 2060105 | 1 Dec 2026 | superseded | VLC |
+| fix4 | 2060104 | 1 Dec 2026 | superseded | VLC |
+| fix3 | 2060103 | 1 Dec 2026 | superseded (stayed at 60 Hz) | VLC |
+| fix2 | 2060102 | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
+| fix1 | 2060100 | 30 Nov 2026 | not published | ExoPlayer |
+
 ## 2.6.1-fix8 (versionCode 2060108) - 1 Dec 2026 - latest release
+Download: [Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk)
+
 * **ExoPlayer is the main player, VLC the fallback.** `no1.d()` always returns `exoplayer` (the
   portal re-applies its saved player via `_settingsset` at every start). On an ExoPlayer renderer
   error, a parser error (ParserException), "media not supported", or a stream whose audio or video
@@ -17,7 +37,9 @@
   players (stream frame rate, or measured from ExoPlayer's decoder counters).
 * Tested on a Fire TV Stick 4K (Fire OS 8): ExoPlayer starts, 25 fps channel -> 4K @ 50 Hz.
 
-## 2.6.1-fix7 (versionCode 2060107) - 1 Dec 2026
+## 2.6.1-fix7 (versionCode 2060107) - 1 Dec 2026 - last VLC-only version
+Download: [Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk)
+
 * **Frame-rate switch works on Fire OS 8.** Fire OS ignores `Surface.setFrameRate`, so the TV
   stayed at 59.94/60 Hz with fix3 to fix6 on Android 11+ Fire TVs. fix7 also sets the window's
   `preferredDisplayModeId` to the same-resolution mode whose refresh rate is an exact multiple of
@@ -28,7 +50,9 @@
   soundbar on Fire TV. fix7 passes `--aout=android_audiotrack`. Tested: the player now runs through
   `android.media.AudioTrack`.
 
-## 2.6.1-fix6 (versionCode 2060106) - 1 Dec 2026
+## 2.6.1-fix6 (versionCode 2060106) - 1 Dec 2026 - superseded by fix7 (stereo only and 60 Hz on Fire OS 8)
+Download: [Dinbox-2.6.1-fix6.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk)
+
 * **Automatic surround track:** a few seconds after a channel starts, if another audio track in the
   same language has more channels (5.1 vs stereo), it is selected. At equal channels, E-AC-3 >
   AC-3 > DTS. The language is never changed. Fixes channels such as ProTV / HBO playing their
@@ -37,6 +61,8 @@
   output's accepted encodings and channel counts, plus the Fire TV surround setting.
 
 ## 2.6.1-fix5 (versionCode 2060105) - 1 Dec 2026
+Download: [Dinbox-2.6.1-fix5.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk)
+
 * **Surround sound passthrough:** VLC now sends Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3,
   including Atmos), DTS, DTS-HD and Dolby TrueHD untouched to the TV, soundbar or AV receiver, when
   the HDMI device supports them (`MediaPlayer.setAudioDigitalOutputEnabled(true)`). Other formats
@@ -45,6 +71,8 @@
   decides; *Stereo* / *Never* turns passthrough off.
 
 ## 2.6.1-fix4 (versionCode 2060104) - 1 Dec 2026
+Download: [Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk)
+
 * Frame-rate matching now works on live channels. fix3 left the TV at 60 Hz: it read libVLC's track
   info once, at video start, before libVLC knew the frame rate, and libVLC's Java side cached that
   empty answer.
@@ -54,6 +82,8 @@
 * Detailed logging with the tag `DinboxFix`.
 
 ## 2.6.1-fix3 (versionCode 2060103) - 1 Dec 2026 - superseded by fix4 (frame-rate switch did not work on live channels)
+Download: [Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk)
+
 * **VLC is the default player** (`libvlc_mediacodec`): Dinbox's built-in libVLC 3.0.15 with hardware
   decoding (MediaCodec) and VLC's own software decoders as fallback (FFmpeg, dav1d AV1, AC-3/E-AC-3,
   DTS, ...). Existing installs switch on first start (`overrideActivePlayer`).
@@ -62,7 +92,9 @@
   Android 11+: `Surface.setFrameRate`; Android 6-10 (Fire OS 6/7): best matching display mode.
 * ExoPlayer (fallback only) no longer sends frame-rate hints (it requested 23.976 Hz for PAL streams).
 
-## 2.6.1-fix2 (versionCode 2060102) - 30 Nov 2026
+## 2.6.1-fix2 (versionCode 2060102) - 30 Nov 2026 - long-tested fallback
+Download: [Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk)
+
 * **Auto-reconnect.** When a live stream fails (network, IO, behind live window, decoder), the
   app reconnects to the same channel by itself: up to 8 tries in 5 min, waiting 2/4/8/16/30 s
   between them. Before, the screen stayed black until a channel change.
@@ -71,7 +103,10 @@
 * New version number, so it updates in place over fix1 builds signed with the same key.
 
 ## 2.6.1-fix1 (versionCode 2060100) - 30 Nov 2026
+Not published as a release (it kept the original version number); fix2 replaced it the same day.
+
 * ExoPlayer is the default player (`defaultActivePlayer=exoplayer`, `overrideActivePlayer=true`).
   This fixes Fire OS `mediaserver` growing by about 9 MB/min with the native player.
 
-## 2.6.1 - original vendor release
+## 2.6.1 (versionCode 2060100) - original vendor release
+Not included in this repository.

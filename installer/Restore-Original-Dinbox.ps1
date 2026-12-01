@@ -12,6 +12,6 @@ if ($ver) { Log "Uninstalling Dinbox $ver ..." Yellow; Log (A @('-s', $s, 'unins
 $o = Install-Apk $s $Original
 if ($o -notmatch 'Success') { Log 'Install failed - see the message above.' Red; Read-Host 'Press Enter to close'; exit 1 }
 Sh $s "am start -n $Launch" | Out-Null
-Log 'Original Dinbox 2.6.1 installed and started. Log in again. (It uses the native player by default, which leaks memory on Fire TV.)' Green
+Log 'Original Dinbox 2.6.1 installed and started. Log in again. (It uses the native player by default, which leaks memory.)' Green
 Log "Log saved: $script:Log"
 Read-Host 'Done. Press Enter to close'
