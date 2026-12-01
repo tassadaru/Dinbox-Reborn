@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.6.1-fix6 (versionCode 2060106) - 1 Dec 2026 - test build
+## 2.6.1-fix6 (versionCode 2060106) - 1 Dec 2026 - latest release
 * **Automatic surround track:** a few seconds after a channel starts, if another audio track in the
   same language has more channels (5.1 vs stereo), it is selected. At equal channels, E-AC-3 >
   AC-3 > DTS. The language is never changed. Fixes channels such as ProTV / HBO playing their
@@ -8,7 +8,7 @@
 * Diagnostics (tag `DinboxFix`): every audio track (codec, channels, rate, language) and the HDMI
   output's accepted encodings and channel counts, plus the Fire TV surround setting.
 
-## 2.6.1-fix5 (versionCode 2060105) - 1 Dec 2026 - latest release
+## 2.6.1-fix5 (versionCode 2060105) - 1 Dec 2026
 * **Surround sound passthrough:** VLC now sends Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3,
   including Atmos), DTS, DTS-HD and Dolby TrueHD untouched to the TV, soundbar or AV receiver, when
   the HDMI device supports them (`MediaPlayer.setAudioDigitalOutputEnabled(true)`). Other formats

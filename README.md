@@ -7,19 +7,19 @@ playback problems on Amazon Fire TV devices.
 
 | Version | Download (click to save the APK) | |
 |---|---|---|
-| **2.6.1-fix5: latest** | [**⬇ Dinbox-2.6.1-fix5.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk) | VLC player; the TV follows each channel's frame rate (50 Hz for European channels); **surround passthrough** (Dolby Digital, Dolby Digital Plus incl. Atmos, DTS, TrueHD); plus all earlier fixes |
-| **2.6.1-fix6: test build** | [**⬇ Dinbox-2.6.1-fix6.apk**](https://raw.githubusercontent.com/tassadaru/Dinbox-Reborn/main/releases/Dinbox-2.6.1-fix6.apk) | fix5 plus **automatic 5.1 track**: when a channel has a stereo and a 5.1 track in the same language, the 5.1 one is played. Not yet tested on a device. |
-| 2.6.1-fix4 | [⬇ Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk) | Same as fix5 but without passthrough (surround is decoded, often to stereo on soundbars) |
+| **2.6.1-fix6: latest** | [**⬇ Dinbox-2.6.1-fix6.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk) | VLC player; the TV follows each channel's frame rate (50 Hz for European channels); surround passthrough (Dolby Digital, DD+ incl. Atmos, DTS, TrueHD); **plays the 5.1 track automatically**; plus all earlier fixes |
+| 2.6.1-fix5 | [⬇ Dinbox-2.6.1-fix5.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk) | Same as fix6, but channels with a stereo and a 5.1 track play the stereo one |
+| 2.6.1-fix4 | [⬇ Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk) | Without passthrough (surround is decoded, often to stereo on soundbars) |
 | 2.6.1-fix3 | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: the frame-rate switch did not work on live channels (the TV stayed at 60 Hz) |
 | 2.6.1-fix2: fallback | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix; no frame-rate matching, no passthrough |
 
 **On the TV, with the Downloader app,** type:
 ```
-https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk
+https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk
 ```
 
-* fix5 installs over fix2, fix3 or fix4 and keeps the login.
-* fix5 is brand new and still being tested. If it gives you trouble, uninstall it and install fix2
+* fix6 installs over any earlier Dinbox Reborn build and keeps the login.
+* fix6 is brand new and still being tested. If it gives you trouble, uninstall it and install fix2
   (link above). You will log in again.
 * For the TV to switch refresh rate, turn on its frame-rate setting: Fire TV *Settings > Display &
   Sounds > Display > Match Original Frame Rate*; Google TV *Match content frame rate*.
@@ -62,7 +62,7 @@ channels of uncompressed audio), and Atmos was always lost. fix5 switches passth
 * To check: the soundbar or receiver shows *Dolby Digital* / *DD+* / *Atmos* instead of *PCM*.
   `adb logcat -s DinboxFix` shows `audio passthrough enabled: true`.
 
-### fix6 (test build): play the 5.1 track automatically
+### fix6: play the 5.1 track automatically
 
 Many channels (e.g. ProTV, HBO) carry a **stereo track first and a 5.1 Dolby track second**. Like
 most players, VLC starts with the first one, so the soundbar stayed on *PCM* / stereo even with

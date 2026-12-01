@@ -191,4 +191,6 @@ libVLC 3.0.15 in Dinbox has no `display` stream-out module, so playback cannot t
 (e.g. AAC 5.1 → AC-3). AAC multichannel is decoded to PCM only.
 
 Verified against fix5 with androguard: 11 methods added (AudioTracks), 1 changed
-(`zu1.dfxMatchFrameRate`), same signing certificate. Not yet tested on a device.
+(`zu1.dfxMatchFrameRate`), same signing certificate.
+
+Released as v2.6.1-fix6 on 1 Dec 2026, before any device test.
