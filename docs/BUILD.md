@@ -28,13 +28,14 @@ git-ignored. Then the script:
 3. Applies the patches in order: `patch/0001-exoplayer-default.diff` (resources),
    `0002-autoreconnect.smali.diff` (including `dinboxfix/AutoRecover.smali`),
    `0003-vlc-framerate.diff`, `0004-framerate-detection.diff`, `0005-audio-passthrough.diff`,
-   `0006-surround-track.diff` and `0007-audiotrack-displaymode.diff`. The Java sources of the added
-   classes are `patch/FrameRate.java` and `patch/AudioTracks.java`.
-4. Sets versionCode 2060107 and versionName 2.6.1-fix7.
+   `0006-surround-track.diff`, `0007-audiotrack-displaymode.diff` and `0008-exoplayer-main-vlc-fallback.diff`.
+   The Java sources of the added classes are `patch/FrameRate.java`, `patch/AudioTracks.java` and
+   `patch/ExoPlay.java`.
+4. Sets versionCode 2060108 and versionName 2.6.1-fix8.
 5. Rebuilds with apktool.
 6. Zipaligns and signs with v1, v2 and v3 signatures.
 
-Output: `Dinbox-2.6.1-fix7.apk`.
+Output: `Dinbox-2.6.1-fix8.apk`.
 
 ## Changing the patch
 

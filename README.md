@@ -7,7 +7,8 @@ playback problems on Amazon Fire TV devices.
 
 | Version | Download (click to save the APK) | |
 |---|---|---|
-| **2.6.1-fix7: latest** | [**⬇ Dinbox-2.6.1-fix7.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk) | VLC player; **the Fire TV really switches to each channel's frame rate** (50 Hz for European channels); **surround passthrough and 5.1 now actually reach the soundbar on Fire TV**; plays the 5.1 track automatically; plus all earlier fixes |
+| **2.6.1-fix8: latest** | [**⬇ Dinbox-2.6.1-fix8.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | **ExoPlayer is the main player, VLC takes over on channels ExoPlayer can't play**; picks the audio track with the most channels your TV / soundbar can actually play (stereo if that's all it takes); frame-rate matching (50 Hz for European channels); Dolby passthrough; plus all earlier fixes |
+| 2.6.1-fix7 | [⬇ Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk) | VLC only; frame-rate switch and surround passthrough on Fire TV |
 | 2.6.1-fix6 | [⬇ Dinbox-2.6.1-fix6.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk) | On Fire OS 8 the TV can stay at 60 Hz, and on every Fire TV the sound is stereo only (see fix7) |
 | 2.6.1-fix5 | [⬇ Dinbox-2.6.1-fix5.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk) | Same as fix6, but channels with a stereo and a 5.1 track play the stereo one |
 | 2.6.1-fix4 | [⬇ Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk) | Without passthrough (surround is decoded, often to stereo on soundbars) |
@@ -16,11 +17,11 @@ playback problems on Amazon Fire TV devices.
 
 **On the TV, with the Downloader app,** type:
 ```
-https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk
+https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk
 ```
 
-* fix7 installs over any earlier Dinbox Reborn build and keeps the login.
-* fix7 is brand new and still being tested. If it gives you trouble, uninstall it and install fix2
+* fix8 installs over any earlier Dinbox Reborn build and keeps the login.
+* fix8 is brand new and still being tested. If it gives you trouble, uninstall it and install fix2
   (link above). You will log in again.
 * For the TV to switch refresh rate, turn on its frame-rate setting: Fire TV *Settings > Display &
   Sounds > Display > Match Original Frame Rate*; Google TV *Match content frame rate*.
@@ -62,6 +63,28 @@ channels of uncompressed audio), and Atmos was always lost. fix5 switches passth
   * Dolby AC-4 is not supported by this VLC version, so it plays neither way.
 * To check: the soundbar or receiver shows *Dolby Digital* / *DD+* / *Atmos* instead of *PCM*.
   `adb logcat -s DinboxFix` shows `audio passthrough enabled: true`.
+
+### fix8: ExoPlayer first, VLC as fallback, best audio track for your speakers
+
+* **ExoPlayer is the main player again** (it was in fix1/fix2). If ExoPlayer can't play a channel
+  (it can't decode or read the stream, or none of its audio or video tracks is playable), that
+  channel is replayed with **VLC** automatically. The next channel starts with ExoPlayer again.
+  Dinbox's own player setting is no longer used: the portal kept restoring its saved choice.
+* **Best audio track for what is connected.** When a channel starts, fix8 reads what the TV,
+  soundbar or receiver accepts over HDMI (Dolby passthrough formats and the number of PCM
+  channels) and plays the track with the most channels that actually reaches the speakers.
+  If the output is stereo only, a real stereo track is preferred to a 5.1 one squeezed down
+  to stereo. Turning the device's surround setting off (*Stereo* / *Never*) means stereo.
+  * It never switches to a track labelled with another language.
+  * A track you pick in Dinbox's audio menu always wins.
+* **Dolby passthrough with ExoPlayer:** the device's own decoders and HDMI passthrough now come
+  first, FFmpeg is only used for formats they can't play. (Dinbox preferred FFmpeg, which turned
+  Dolby into PCM.)
+* **Frame rate:** ExoPlayer's own refresh-rate hint is switched off (that was the 23.976 Hz on
+  PAL channels of fix1/fix2). The same frame-rate matching as fix7 is used with both players.
+  Tested on a Fire TV Stick 4K: a 25 fps channel switched the TV to 4K at 50 Hz.
+* Everything is logged: `adb logcat -s DinboxFix` shows every audio track, what the output
+  accepts, the track chosen and any switch to VLC.
 
 ### fix7: frame-rate switch and surround sound that really work on Fire TV
 

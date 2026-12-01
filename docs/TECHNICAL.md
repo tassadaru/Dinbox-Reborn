@@ -224,3 +224,53 @@ Verified against fix6 with androguard: 2 methods changed (`dinboxfix.FrameRate.a
 signing certificate.
 
 Released as v2.6.1-fix7 on 1 Dec 2026.
+
+## 9. fix8: ExoPlayer main, VLC fallback, capability-based audio track (`patch/0008-exoplayer-main-vlc-fallback.diff`)
+
+Why: on HBO 3 and ProTV, VLC 3.0.15 lists extra AAC tracks (no language, 0 channels) in the media
+info but does not offer them in its player track list (`getAudioTracks()`), so `setAudioTrack()`
+fails and only the stereo tracks can be played. Dinbox has no audio menu with VLC.
+
+New class `dinboxfix.ExoPlay` (source `patch/ExoPlay.java`), hooks:
+
+| Hook | Call |
+|---|---|
+| `rx0$c.b` (play queue, before `rx0.t()`) | `ExoPlay.onPlay(rx0, url)`: remembers the channel, returns to ExoPlayer after a fallback |
+| `w10$b.S(int)` (ExoPlayer state) | `ExoPlay.onState(w10, state)`: on READY, playability check, audio track choice, frame rate |
+| `w10$b.A(e00)` (ExoPlayer error, before AutoRecover) | `ExoPlay.onError(w10, e00)`: VLC fallback for `type == 1` (renderer) or a `aw0` (ParserException) cause |
+| `rx0$d.c()` ("media not supported") | `ExoPlay.onMediaNotSupported()`: VLC fallback |
+
+Other changes: `no1.d()` always returns `exoplayer`; `res/values/strings.xml` defaultActivePlayer =
+`exoplayer`; `rx0.j()` returns 1 (EXTENSION_RENDERER_MODE_ON); `ap1.a(Surface, float, int)` (the
+only caller is ExoPlayer's `bp1`, VideoFrameReleaseHelper) no longer calls `Surface.setFrameRate`.
+`FrameRate.generation`, `apply()` and a new `snap()` are package-visible for `ExoPlay`.
+
+Fallback: `rx0.B("libvlc_mediacodec")`, then `fp1.i(url)` and `rx0.F()` on the new VLC player
+(`rx0.n`, read by reflection). `AutoRecover` is cancelled.
+
+Audio choice (`ExoPlay.Audio` / `chooseAudio`): runs once per `MappedTrackInfo`, waits up to 6 s for
+the playing audio `Format` (`wa1.u`) and the channel counts, skips when only one track is playable.
+Output capability (`ExoPlay.Caps`): sticky `ACTION_HDMI_AUDIO_PLUG` (encodings, max channels), API 23+
+`AudioDeviceInfo` of HDMI / HDMI ARC / eARC / digital-line outputs, and `Settings.Global
+encoded_surround_output == 1` (never) -> stereo, no passthrough. Score per track, compared in order:
+1. channels reaching the speakers: all of them with passthrough (AC-3, E-AC-3, E-AC-3 JOC, DTS, DTS-HD,
+   TrueHD, AC-4 in the sink's encodings), else min(channels, max PCM channels);
+2. plays without downmix;
+3. passthrough;
+4. is the track already playing.
+
+Only tracks with `FORMAT_HANDLED` and the same or no language are candidates. An existing selection
+override (Dinbox's menu) is kept. The override disables the other audio renderers so only one plays.
+
+Obfuscated ExoPlayer 2.14.1 names used: `wa1` SimpleExoPlayer (`r()` track selector, fields `t`/`u`
+video/audio Format, `F` video DecoderCounters `uq` with `e`/`f`/`g` rendered/skipped/dropped);
+`DefaultTrackSelector.g()` MappedTrackInfo `c$a` (`c()` count, `d()` type, `e()` groups, `f()` support),
+`v()` Parameters (`r()` builder, `u()` override), `N()` set; builder `d` (`e()` clear, `m()` disable,
+`n()` override); `Format` `g` id, `i` language, `r` sampleMimeType, `E` channels, `F` rate, `y` fps;
+`e00` ExoPlaybackException (`g` type); `aw0` ParserException.
+
+Java patches that use these classes are compiled against stubs in a placeholder package `dfxroot`
+(Java can't import the default package), then `Ldfxroot/` is removed from the smali.
+
+Released as v2.6.1-fix8 on 1 Dec 2026. Device-tested so far: ExoPlayer start, frame rate (4K @ 50 Hz),
+single-track channel; HBO 3 / ProTV / Eurosport 4K track choice still being tested.

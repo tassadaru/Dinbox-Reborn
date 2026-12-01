@@ -34,7 +34,7 @@ public final class FrameRate implements Runnable {
     private static final String TAG = "DinboxFix";
     private static final long[] DELAYS = {300, 700, 1000, 1500, 2000, 2500, 4000};   // cumulative ~12 s
     private static final float[] STANDARD = {23.976f, 25f, 29.97f, 50f, 59.94f};
-    private static int generation;
+    static int generation;    // shared with ExoPlay: a newer playback cancels pending work
 
     private final SurfaceView view;
     private final MediaPlayer player;
@@ -127,6 +127,16 @@ public final class FrameRate implements Runnable {
         }
     }
 
+    /** Snaps a measured rate to a broadcast rate (within 6 %), or returns 0. */
+    static float snap(float raw) {
+        float best = 0f, bestErr = 1f;
+        for (float c : STANDARD) {
+            float err = Math.abs(raw - c) / c;
+            if (err < bestErr) { bestErr = err; best = c; }
+        }
+        return bestErr <= 0.06f ? best : 0f;
+    }
+
     private static void clearTrackCache(IMedia media) {
         try {
             Object o = media;
@@ -141,7 +151,7 @@ public final class FrameRate implements Runnable {
         } catch (Throwable ignored) { }
     }
 
-    private static void apply(SurfaceView view, float fps) {
+    static void apply(SurfaceView view, float fps) {
         int sdk = Build.VERSION.SDK_INT;
         if (sdk >= 30) {
             Surface s = view.getHolder().getSurface();

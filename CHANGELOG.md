@@ -1,6 +1,23 @@
 # Changelog
 
-## 2.6.1-fix7 (versionCode 2060107) - 1 Dec 2026 - latest release
+## 2.6.1-fix8 (versionCode 2060108) - 1 Dec 2026 - latest release
+* **ExoPlayer is the main player, VLC the fallback.** `no1.d()` always returns `exoplayer` (the
+  portal re-applies its saved player via `_settingsset` at every start). On an ExoPlayer renderer
+  error, a parser error (ParserException), "media not supported", or a stream whose audio or video
+  tracks are all unplayable, the channel is replayed with VLC (`libvlc_mediacodec`); the next
+  channel returns to ExoPlayer.
+* **Audio track by output capability:** reads the HDMI audio plug info and `AudioDeviceInfo`
+  (passthrough encodings, PCM channel counts) and the Android/Fire TV surround setting, then
+  selects the playable track with the most channels reaching the speakers; a native stereo track is
+  preferred to a downmixed multichannel one on stereo outputs. Same-language or unlabelled tracks
+  only; an explicit selection from Dinbox's menu is kept.
+* **ExoPlayer extension renderer mode ON** (platform decoders and passthrough first, FFmpeg as
+  fallback) instead of PREFER, which decoded Dolby to PCM.
+* **ExoPlayer's own `Surface.setFrameRate` hint disabled**; `dinboxfix.FrameRate` handles both
+  players (stream frame rate, or measured from ExoPlayer's decoder counters).
+* Tested on a Fire TV Stick 4K (Fire OS 8): ExoPlayer starts, 25 fps channel -> 4K @ 50 Hz.
+
+## 2.6.1-fix7 (versionCode 2060107) - 1 Dec 2026
 * **Frame-rate switch works on Fire OS 8.** Fire OS ignores `Surface.setFrameRate`, so the TV
   stayed at 59.94/60 Hz with fix3 to fix6 on Android 11+ Fire TVs. fix7 also sets the window's
   `preferredDisplayModeId` to the same-resolution mode whose refresh rate is an exact multiple of

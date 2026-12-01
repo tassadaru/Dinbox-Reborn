@@ -1,0 +1,433 @@
+package dinboxfix;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.SurfaceView;
+import android.view.View;
+import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.source.TrackGroup;
+import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
+import com.google.android.exoplayer2.trackselection.c;
+import com.google.android.exoplayer2.ui.PlayerView;
+import dfxroot.aw0;
+import dfxroot.e00;
+import dfxroot.fp1;
+import dfxroot.gk1;
+import dfxroot.ky0;
+import dfxroot.rx0;
+import dfxroot.uq;
+import dfxroot.w10;
+import dfxroot.wa1;
+import dfxroot.zu1;
+import java.lang.reflect.Field;
+import java.util.Arrays;
+import java.util.HashSet;
+
+/**
+ * Dinbox fix (fix8): ExoPlayer is the main player, VLC the fallback.
+ *
+ * 1. Audio track: when a channel is ready, every audio track ExoPlayer can play is scored against
+ *    what the connected TV / soundbar / receiver accepts (HDMI passthrough formats and PCM channel
+ *    count). The track with the most channels that actually reaches the speakers wins; if the
+ *    output is stereo only, a native stereo track is preferred over a downmixed 5.1 one. A track
+ *    labelled with another language is never chosen. An explicit choice from Dinbox's menu wins.
+ * 2. VLC fallback: if ExoPlayer cannot decode or parse a channel, or can't play any of its audio or
+ *    video tracks, that channel is replayed with VLC. The next channel starts with ExoPlayer again.
+ * 3. Frame rate: ExoPlayer's own Surface.setFrameRate hint is switched off (it asked for 23.976 Hz
+ *    on PAL channels); the stream's or the measured frame rate drives FrameRate.apply() instead.
+ */
+public final class ExoPlay {
+    private static final String TAG = "DinboxFix";
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private static rx0 lastRx0;
+    private static String lastUrl;
+    private static boolean onVlcFallback;
+    private static Object lastMapped;
+    private static int frameRateGen = -1;
+
+    private ExoPlay() { }
+
+    // ---------------------------------------------------------------- hooks
+
+    /** rx0$c.b: a channel is about to start (main thread). */
+    public static void onPlay(rx0 r, String url) {
+        try {
+            lastRx0 = r;
+            lastUrl = url;
+            lastMapped = null;
+            FrameRate.generation++;
+            if (onVlcFallback) {
+                onVlcFallback = false;
+                if (field(r, "n") instanceof zu1) {
+                    Log.i(TAG, "next channel: back to ExoPlayer");
+                    r.B("exoplayer");
+                }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "onPlay failed", t);
+        }
+    }
+
+    /** w10$b.S: ExoPlayer playback state changed (main thread). 3 = ready. */
+    public static void onState(w10 w, int state) {
+        if (state != 3) return;
+        try {
+            PlayerView pv = (PlayerView) field(w, "a");
+            if (pv == null) return;
+            ky0 p = pv.getPlayer();
+            if (!(p instanceof wa1)) return;
+            wa1 x = (wa1) p;
+            gk1 sel = x.r();
+            if (!(sel instanceof DefaultTrackSelector)) return;
+            DefaultTrackSelector ts = (DefaultTrackSelector) sel;
+            c.a info = ts.g();
+            if (info != null && info != lastMapped) {
+                lastMapped = info;
+                if (unplayable(info)) return;
+                new Audio(pv.getContext(), x, ts, info, FrameRate.generation).run();
+            }
+            if (frameRateGen != FrameRate.generation) {
+                frameRateGen = FrameRate.generation;
+                View v = pv.getVideoSurfaceView();
+                if (v instanceof SurfaceView) new Fps((SurfaceView) v, x, FrameRate.generation).post(300);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "ExoPlayer track/frame-rate handling failed", t);
+        }
+    }
+
+    /** w10$b.A: ExoPlayer error. Returns true if the channel is being replayed with VLC. */
+    public static boolean onError(w10 w, e00 e) {
+        try {
+            String why = formatProblem(e);
+            if (why == null) return false;
+            return toVlc(why);
+        } catch (Throwable t) {
+            Log.w(TAG, "fallback check failed", t);
+            return false;
+        }
+    }
+
+    /** rx0$d.c: Dinbox could not even build an ExoPlayer source ("media not supported"). */
+    public static boolean onMediaNotSupported() {
+        try {
+            return toVlc("media not supported");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    // ---------------------------------------------------------------- VLC fallback
+
+    private static String formatProblem(e00 e) {
+        if (e.g == 1) return "decoder/renderer error: " + e.getMessage();   // TYPE_RENDERER
+        if (e.g != 0) return null;                                          // only TYPE_SOURCE below
+        for (Throwable t = e.getCause(); t != null; t = t.getCause()) {
+            if (t instanceof aw0) return "stream format error: " + t.getMessage();  // ParserException
+            if (t.getCause() == t) break;
+        }
+        return null;    // network / HTTP errors: auto-reconnect and the portal handle those
+    }
+
+    private static boolean toVlc(String why) {
+        if (onVlcFallback || lastRx0 == null || lastUrl == null) return false;
+        onVlcFallback = true;
+        final rx0 r = lastRx0;
+        final String url = lastUrl;
+        Log.i(TAG, "ExoPlayer can't play this channel (" + why + ") - switching to VLC");
+        MAIN.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    AutoRecover.cancel();
+                    FrameRate.generation++;
+                    r.B("libvlc_mediacodec");
+                    Object n = field(r, "n");
+                    if (n instanceof fp1) ((fp1) n).i(url);
+                    r.F();
+                } catch (Throwable t) {
+                    Log.w(TAG, "switch to VLC failed", t);
+                }
+            }
+        });
+        return true;
+    }
+
+    /** True (and VLC takes over) if the stream has audio or video that ExoPlayer can't play at all. */
+    private static boolean unplayable(c.a info) {
+        int[] groups = new int[4], handled = new int[4];
+        for (int r = 0; r < info.c(); r++) {
+            int type = info.d(r);
+            if (type != 1 && type != 2) continue;
+            TrackGroupArray ga = info.e(r);
+            for (int g = 0; g < ga.g; g++) {
+                groups[type]++;
+                TrackGroup tg = ga.b(g);
+                for (int t = 0; t < tg.g; t++) if (info.f(r, g, t) == 4) { handled[type]++; break; }
+            }
+        }
+        if (groups[2] > 0 && handled[2] == 0) return toVlc("no playable video track");
+        if (groups[1] > 0 && handled[1] == 0) return toVlc("no playable audio track");
+        return false;
+    }
+
+    // ---------------------------------------------------------------- audio track choice
+
+    /** Waits (up to ~6 s) until the playing audio format and the tracks' channel counts are known. */
+    private static final class Audio implements Runnable {
+        private final Context ctx;
+        private final wa1 x;
+        private final DefaultTrackSelector ts;
+        private final c.a info;
+        private final int gen;
+        private int tries;
+
+        Audio(Context ctx, wa1 x, DefaultTrackSelector ts, c.a info, int gen) {
+            this.ctx = ctx; this.x = x; this.ts = ts; this.info = info; this.gen = gen;
+        }
+
+        @Override
+        public void run() {
+            try {
+                if (gen != FrameRate.generation || ts.g() != info) return;     // newer channel or re-selection
+                int handled = 0, unknown = 0;
+                for (int r = 0; r < info.c(); r++) {
+                    if (info.d(r) != 1) continue;
+                    TrackGroupArray ga = info.e(r);
+                    for (int g = 0; g < ga.g; g++) {
+                        TrackGroup tg = ga.b(g);
+                        for (int t = 0; t < tg.g; t++) {
+                            if (info.f(r, g, t) != 4) continue;
+                            handled++;
+                            if (tg.b(t).E <= 0) unknown++;
+                        }
+                    }
+                }
+                if (handled <= 1) return;                                       // nothing to choose
+                boolean ready = field(x, "u") != null && unknown == 0;
+                if (!ready && ++tries < 6) { MAIN.postDelayed(this, 1000); return; }
+                chooseAudio(ctx, x, ts, info);
+            } catch (Throwable t) {
+                Log.w(TAG, "audio track choice failed", t);
+            }
+        }
+    }
+
+    private static void chooseAudio(Context ctx, wa1 x, DefaultTrackSelector ts, c.a info) {
+        Caps caps = Caps.read(ctx);
+        Format cur = (Format) field(x, "u");
+        String base = cur == null ? null : lang(cur.i);
+        Log.i(TAG, "audio output: " + caps);
+
+        int bestR = -1, bestG = -1, bestT = -1, curR = -1;
+        int[] bestKey = null, curKey = null;
+        for (int r = 0; r < info.c(); r++) {
+            if (info.d(r) != 1) continue;
+            TrackGroupArray ga = info.e(r);
+            for (int g = 0; g < ga.g; g++) {
+                TrackGroup tg = ga.b(g);
+                for (int t = 0; t < tg.g; t++) {
+                    Format f = tg.b(t);
+                    int support = info.f(r, g, t);
+                    boolean isCur = cur != null && (f == cur || (f.g != null && f.g.equals(cur.g)));
+                    int[] key = caps.score(f, isCur);
+                    boolean ok = support == 4 && (base == null || compatible(f, base));
+                    Log.i(TAG, "audio track r" + r + "/g" + g + "/t" + t + ": " + f.r + ", " + f.E + " ch, " + f.F
+                            + " Hz, lang=" + f.i + ", support=" + support + (isCur ? "  <- playing" : "")
+                            + (support == 4 ? " -> reaches the speakers as " + key[0] + " ch" + (key[2] == 1 ? " (passthrough)" : "") : ""));
+                    if (isCur) { curR = r; curKey = key; }
+                    if (!ok) continue;
+                    if (bestKey == null || greater(key, bestKey)) { bestKey = key; bestR = r; bestG = g; bestT = t; }
+                }
+            }
+        }
+        if (bestKey == null) return;
+        if (curKey != null && bestKey[3] == 1) { Log.i(TAG, "audio: keeping the playing track (best for this output)"); return; }
+        DefaultTrackSelector.Parameters params = ts.v();
+        for (int r = 0; r < info.c(); r++) {
+            if (info.d(r) == 1 && params.u(r, info.e(r)) != null) { Log.i(TAG, "audio: a track was chosen in the menu - keeping it"); return; }
+        }
+        DefaultTrackSelector.d b = params.r();
+        for (int r = 0; r < info.c(); r++) {
+            if (info.d(r) != 1 || info.e(r).g == 0) continue;
+            b.e(r);
+            b.m(r, r != bestR);     // only one audio renderer may play
+        }
+        b.n(bestR, info.e(bestR), new DefaultTrackSelector.SelectionOverride(bestG, new int[]{bestT}));
+        ts.N(b);
+        Log.i(TAG, "audio: switched to track r" + bestR + "/g" + bestG + "/t" + bestT + " (" + bestKey[0] + " ch to the speakers)");
+    }
+
+    /** Lexicographic comparison of score keys. */
+    private static boolean greater(int[] a, int[] b) {
+        for (int i = 0; i < a.length; i++) if (a[i] != b[i]) return a[i] > b[i];
+        return false;
+    }
+
+    private static boolean compatible(Format f, String base) {
+        String l = lang(f.i);
+        return l.length() == 0 || base.length() == 0 || l.equals(base);
+    }
+
+    private static String lang(String s) {
+        if (s == null) return "";
+        s = s.trim().toLowerCase();
+        return s.equals("und") ? "" : s;
+    }
+
+    /** What the connected audio output accepts. */
+    static final class Caps {
+        int maxPcm = 2;
+        boolean passthrough = true;
+        final HashSet<Integer> enc = new HashSet<Integer>();
+        String src = "default";
+
+        static Caps read(Context ctx) {
+            Caps c = new Caps();
+            try {
+                Intent i = ctx.registerReceiver(null, new IntentFilter("android.media.action.HDMI_AUDIO_PLUG"));
+                if (i != null && i.getIntExtra("android.media.extra.AUDIO_PLUG_STATE", 0) == 1) {
+                    int[] e = i.getIntArrayExtra("android.media.extra.ENCODINGS");
+                    if (e != null) for (int v : e) c.enc.add(v);
+                    c.maxPcm = Math.max(c.maxPcm, i.getIntExtra("android.media.extra.MAX_CHANNEL_COUNT", 2));
+                    c.src = "HDMI";
+                }
+            } catch (Throwable ignored) { }
+            try {
+                if (Build.VERSION.SDK_INT >= 23) {
+                    AudioManager am = (AudioManager) ctx.getSystemService("audio");
+                    for (AudioDeviceInfo d : am.getDevices(2 /* outputs */)) {
+                        int t = d.getType();
+                        if (t != 9 && t != 10 && t != 29 && t != 13) continue;   // HDMI, HDMI ARC, HDMI eARC, digital line
+                        for (int ch : d.getChannelCounts()) c.maxPcm = Math.max(c.maxPcm, ch);
+                        for (int e : d.getEncodings()) c.enc.add(e);
+                        c.src = "HDMI device";
+                    }
+                }
+            } catch (Throwable ignored) { }
+            try {
+                // Android TV / Fire TV "Surround sound": 1 = never (stereo only).
+                if (Settings.Global.getInt(ctx.getContentResolver(), "encoded_surround_output", 0) == 1) {
+                    c.passthrough = false;
+                    c.maxPcm = 2;
+                    c.src += ", surround off";
+                }
+            } catch (Throwable ignored) { }
+            return c;
+        }
+
+        static int encoding(String mime) {
+            if (mime == null) return 0;
+            if (mime.equals("audio/ac3")) return 5;
+            if (mime.equals("audio/eac3")) return 6;
+            if (mime.equals("audio/eac3-joc")) return 18;
+            if (mime.equals("audio/vnd.dts")) return 7;
+            if (mime.equals("audio/vnd.dts.hd")) return 8;
+            if (mime.equals("audio/true-hd")) return 14;
+            if (mime.equals("audio/ac4")) return 17;
+            return 0;
+        }
+
+        /** {channels reaching the speakers, plays natively without downmix, passthrough, is playing}. */
+        int[] score(Format f, boolean isCur) {
+            int ch = f.E > 0 ? f.E : 2;
+            int e = encoding(f.r);
+            boolean pass = passthrough && e != 0 && (enc.contains(e) || (e == 18 && enc.contains(6)));
+            int eff = pass ? ch : Math.min(ch, maxPcm);
+            boolean fits = pass || ch <= maxPcm;
+            return new int[]{eff, fits ? 1 : 0, pass ? 1 : 0, isCur ? 1 : 0};
+        }
+
+        @Override
+        public String toString() {
+            Integer[] e = enc.toArray(new Integer[0]);
+            Arrays.sort(e);
+            return "up to " + maxPcm + " ch PCM, passthrough " + (passthrough ? Arrays.toString(e) : "off")
+                    + " (" + src + "; 5=AC-3, 6=E-AC-3, 7=DTS, 8=DTS-HD, 14=TrueHD, 17=AC-4, 18=E-AC-3 JOC)";
+        }
+    }
+
+    // ---------------------------------------------------------------- frame rate (ExoPlayer path)
+
+    private static final class Fps implements Runnable {
+        private final SurfaceView view;
+        private final wa1 player;
+        private final int gen;
+        private int tries;
+        private long t0;
+        private int frames0 = -1;
+
+        Fps(SurfaceView view, wa1 player, int gen) {
+            this.view = view;
+            this.player = player;
+            this.gen = gen;
+        }
+
+        void post(long ms) { MAIN.postDelayed(this, ms); }
+
+        @Override
+        public void run() {
+            try {
+                if (gen != FrameRate.generation) return;
+                Format vf = (Format) field(player, "t");
+                if (vf != null && vf.y >= 10f && vf.y <= 125f) {
+                    Log.i(TAG, "frame rate " + vf.y + " fps (stream info, ExoPlayer)");
+                    FrameRate.apply(view, vf.y);
+                    return;
+                }
+                uq c = (uq) field(player, "F");
+                if (c != null) {
+                    int frames = c.e + c.f + c.g;      // rendered + skipped + dropped
+                    long now = SystemClock.elapsedRealtime();
+                    if (frames0 < 0 || frames < frames0) {
+                        frames0 = frames;
+                        t0 = now;
+                    } else if (now - t0 >= 3000) {
+                        float raw = (frames - frames0) * 1000f / (now - t0);
+                        float fps = FrameRate.snap(raw);
+                        Log.i(TAG, "measured " + raw + " fps over " + (now - t0) + " ms (ExoPlayer)");
+                        if (fps > 0f) {
+                            Log.i(TAG, "frame rate " + fps + " fps (measured)");
+                            FrameRate.apply(view, fps);
+                            return;
+                        }
+                        frames0 = frames;
+                        t0 = now;
+                    }
+                }
+                if (++tries < 12) post(1500);
+                else Log.i(TAG, "frame rate unknown - display left as it is");
+            } catch (Throwable t) {
+                Log.w(TAG, "frame rate matching failed", t);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- util
+
+    static Object field(Object o, String name) {
+        if (o == null) return null;
+        for (Class<?> k = o.getClass(); k != null; k = k.getSuperclass()) {
+            try {
+                Field f = k.getDeclaredField(name);
+                f.setAccessible(true);
+                return f.get(o);
+            } catch (NoSuchFieldException ignored) {
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+        return null;
+    }
+}
