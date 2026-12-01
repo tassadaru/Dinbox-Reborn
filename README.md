@@ -32,6 +32,9 @@ was added (`dinboxfix.AutoRecover`), plus the two resource values and the versio
 
 ## Install
 
+**New to this? Follow the step-by-step [beginner's install guide](installer/README.md).** It covers both
+ways below, with every click spelled out.
+
 **With a PC (Windows):** use [`installer/Install-Dinbox.bat`](installer/). It connects over the
 network with adb, installs the app, and checks that ExoPlayer is in use.
 See [installer/README.md](installer/README.md).
