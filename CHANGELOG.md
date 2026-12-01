@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.6.1-fix4 (versionCode 2060104) - 1 Dec 2026 - test build
+## 2.6.1-fix4 (versionCode 2060104) - 1 Dec 2026 - latest release
 * Frame-rate matching now works on live channels. fix3 left the TV at 60 Hz: it read libVLC's track
   info once, at video start, before libVLC knew the frame rate, and libVLC's Java side cached that
   empty answer.
@@ -9,7 +9,7 @@
   59.94 fps.
 * Detailed logging with the tag `DinboxFix`.
 
-## 2.6.1-fix3 (versionCode 2060103) - 1 Dec 2026 - latest release
+## 2.6.1-fix3 (versionCode 2060103) - 1 Dec 2026 - superseded by fix4 (frame-rate switch did not work on live channels)
 * **VLC is the default player** (`libvlc_mediacodec`): Dinbox's built-in libVLC 3.0.15 with hardware
   decoding (MediaCodec) and VLC's own software decoders as fallback (FFmpeg, dav1d AV1, AC-3/E-AC-3,
   DTS, ...). Existing installs switch on first start (`overrideActivePlayer`).

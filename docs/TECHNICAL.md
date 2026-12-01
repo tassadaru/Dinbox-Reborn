@@ -128,3 +128,5 @@ That starts a main-thread task at +0.3, 1.0, 2.0, 3.5, 5.5, 8.0 and 12.0 s. Each
 
 Logs (tag `DinboxFix`): `frame rate X fps (stream info|measured)`, `measured X fps over N ms`,
 `setFrameRate(X)` or `display mode -> WxH @ R Hz`, and `frame rate unknown`.
+
+Released as v2.6.1-fix4 on 1 Dec 2026, before any device test.
