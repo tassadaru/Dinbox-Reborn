@@ -182,14 +182,15 @@ Repeat B4 and B5 for each extra TV; you only need the new TV's IP address.
 * Dinbox opens and plays channels as before.
 * Version check: **Settings > Applications > Manage Installed Applications > Dinbox** shows
   version **2.6.1-fix5**.
-* What's different: no more slowdowns or crashes after long viewing, and the TV switches to the
-  channel's own refresh rate (50 Hz for European channels) if its frame-rate setting is on (Fire TV: *Settings > Display & Sounds > Display >
-  Match Original Frame Rate*; Google TV: *Match content frame rate*).
-* With a soundbar or AV receiver, 5.1 channels now arrive as *Dolby Digital* / *DD+* / *Atmos* instead
-  of stereo. For that, set *Settings > Display & Sounds > Audio > Surround Sound* to *Best Available*
-  (Fire TV) or *Surround sound formats* to *Automatic* (Google TV). If the stream drops, the
-  picture comes back by itself within a few seconds to half a minute, instead of staying black
-  until you change channel.
+* No more slowdowns or crashes after long viewing.
+* If the stream drops, the picture comes back by itself within a few seconds to half a minute,
+  instead of staying black until you change channel.
+* The TV switches to the channel's own refresh rate (50 Hz for European channels) if its
+  frame-rate setting is on. Fire TV: *Settings > Display & Sounds > Display > Match Original Frame
+  Rate*. Google TV: *Match content frame rate*.
+* With a soundbar or AV receiver, 5.1 channels arrive as *Dolby Digital* / *DD+* / *Atmos*
+  instead of stereo. For that, set *Settings > Display & Sounds > Audio > Surround Sound* to
+  *Best Available* (Fire TV), or *Surround sound formats* to *Automatic* (Google TV).
 
 ---
 
