@@ -25,14 +25,14 @@ if ($o -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures do not match|INSTAL
 if ($o -notmatch 'Success') { Log 'Install failed - see the message above. Nothing else was changed.' Red; Read-Host 'Press Enter to close'; exit 1 }
 Log "Installed: Dinbox $(Get-InstalledVersion $s) (Dinbox Reborn)." Green
 Sh $s "am start -n $Launch" | Out-Null
-Log 'Dinbox started on the TV. Log in (if asked), answer the photos/media prompt with Deny, and start a live channel.' Cyan
+Log 'Dinbox started on the TV. Log in (if asked) and start a live channel.' Cyan
 
 $a = Read-Host "`nWhen a live channel is playing, press Enter to check the player (or type s to skip)"
 if ($a -ne 's') {
     $n = ((Sh $s 'dumpsys media.player') -split "`n" | Where-Object { $_ -match 'connId' }).Count
     $ms = [regex]::Match((Sh $s 'dumpsys meminfo mediaserver'), 'TOTAL:?\s+(\d+)').Groups[1].Value
-    if ($n -eq 0) { Log "OK: Dinbox is using ExoPlayer (0 native MediaPlayer sessions; mediaserver $ms kB)." Green }
-    else { Log "WARNING: $n native MediaPlayer session(s) - Dinbox may be using the native player. In Dinbox: Settings > Player > ExoPlayer." Red }
+    if ($n -eq 0) { Log "OK: Dinbox is not using the leaking native player (0 native MediaPlayer sessions; mediaserver $ms kB)." Green }
+    else { Log "WARNING: $n native MediaPlayer session(s) - Dinbox may be using the native player. Close Dinbox completely (Force stop), open it again and check again." Red }
 }
 Log "Log saved: $script:Log"
 Read-Host 'Done. Press Enter to close'

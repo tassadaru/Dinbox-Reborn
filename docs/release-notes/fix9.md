@@ -1,9 +1,12 @@
-**Dinbox Reborn 2.6.1-fix9: All audio tracks in the menu, sound on Eurosport 4K** · versionCode 2060109 · 1 Dec 2026 · status: latest; tested on Fire OS 8
+> A newer version is available: **[latest release](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. This page is kept so every version stays downloadable.
+
+**Dinbox Reborn 2.6.1-fix9: All audio tracks in the menu, sound on Eurosport 4K** · versionCode 2060109 · 1 Dec 2026 · status: superseded by fix10 (aspect ratio broken)
 
 ### New in fix9
 * **The sound menu has every audio track again.** On HLS channels ExoPlayer kept only one audio track per format, so the menu had nothing to choose. Now every track is there; the automatic best choice still happens, and you can always pick another.
 * **Sound on Eurosport 4K** (MP2 audio, which ExoPlayer can't decode on Fire TV): the automatic switch to VLC from fix8 never triggered; it does now. Tested: Eurosport 4K plays with sound through VLC (English, Romanian selectable) at 4K 50 Hz.
 * The log lists every track, player state and error: `adb logcat -s DinboxFix`.
+* Known problem: the aspect-ratio options didn't work properly with either player (fixed in fix10).
 
 ### Also included (everything from the earlier versions)
 * fix8: **ExoPlayer first, VLC as automatic fallback**, and the audio track with the most channels your speakers can actually play.

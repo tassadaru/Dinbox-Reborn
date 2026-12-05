@@ -313,3 +313,45 @@ either). With fix8: picture without sound, no audio menu. With fix9: both MP2 tr
 track 2 (rum) selectable, one active AudioTrack, display 3840x2160 @ 50 Hz.
 
 Released as v2.6.1-fix9 on 1 Dec 2026.
+
+## 11. fix10: aspect ratio for both players, no storage access (`patch/0010-aspect-ratio-no-storage.diff`)
+
+**How Dinbox handled aspect ratio.** The portal calls `_setaspectratio(mode)` -> `rx0.E(mode)` ->
+`fp1.b(mode)` on the current player; `_getaspectratio` -> `fp1.c()`; the portal's list comes from
+`rx0.k(player)` (each player's `a()`). Problems:
+* ExoPlayer (`w10`) offered FIT/ZOOM/FILL/FIXED_HEIGHT/FIXED_WIDTH, VLC (`zu1`) ZOOM/FILL/FIT/16_9/
+  FIXED_4_3; unknown names fell back to FILL.
+* `rx0.E` never stored the mode in `rx0.o`; the player is recreated per channel and gets `rx0.o`
+  (constructor default `RESIZE_MODE_FILL`).
+* `zu1` registers `attachViews(this)` as `IVLCVout.OnNewVideoLayoutListener` but `onNewVideoLayout`
+  was empty. With a listener, libVLC leaves sizing the surface to the app, so `setAspectRatio` /
+  `setScale` had no visible effect (`setVideoScale` needs libVLC's own `VideoHelper`, unused here).
+* `zu1.b` changed scale or aspect without resetting the other (zoom = `setScale(2.0)`), and
+  `zu1.onSurfacesCreated` forced `setAspectRatio("16:9")`.
+
+**fix10.** New class `dinboxfix.Aspect` (source `patch/Aspect.java`):
+* `modes()` = FIT, ZOOM, FILL, 16_9, FIXED_4_3 for `w10$a.a()` and `zu1$a.a()`; `normalize()` maps
+  FIXED_WIDTH/FIXED_HEIGHT to FIT; `current()` for `w10.c()` / `zu1.c()`.
+* `rx0` constructor: `rx0.o = Aspect.initial()` (saved choice, else FIT); `rx0.E`: `Aspect.choose()`
+  stores it in `rx0.o` and SharedPreferences `dinboxfix/aspect_mode_v2`; `rx0.C` (preview window)
+  uses FIT instead of FILL.
+* Sizing: `rect(pw, ph, videoRatio, mode)` -> the view size inside its container (FIT and forced
+  ratios: contain; ZOOM: cover, and x4/3 when the video ratio is within 3% of the container's; FILL:
+  match parent), centred (`FrameLayout.LayoutParams.gravity = 17`).
+  * ExoPlayer: `w10.b` -> `Aspect.applyExo`; the `AspectRatioFrameLayout` is set to RESIZE_MODE_FILL
+    and sized; `AspectRatioFrameLayout.setAspectRatio` -> `Aspect.ratio()` records the video's display
+    ratio (incl. pixel aspect) and re-sizes.
+  * VLC: `zu1.b` -> `Aspect.applyVlc` (resets VLC's scale and aspect, sizes the SurfaceView);
+    `zu1.onNewVideoLayout` -> `Aspect.vlcLayout` (visible size x SAR); `onSurfacesCreated` and the
+    video-ready hook re-apply; the VLC window size follows the surface.
+
+**Storage permission.** Dinbox used `READ/WRITE_EXTERNAL_STORAGE` only in `mu` (a device-ID file on
+shared storage) and to prompt at start (`StbPlayer.P0`). fix10 removes both permissions from the
+manifest (an earlier grant is dropped on update) and sets `bool/disableReadWritePermissionRequest`
+to true. `mu.f()` then takes the in-app ID path, the same as on devices where access was denied.
+
+Tested on a Fire TV Stick 4K (Fire OS 8): ExoPlayer live (SD/HD, preview window), VLC live (Eurosport
+4K, preview `683x384`, full screen `1920x1080`), VOD 2.40:1 on VLC (Fit `1920x800`, Zoom `2592x1080`,
+4:3 `1440x1080`, 16:9 and Fill full screen); login kept; no storage/media permission listed.
+
+Released as v2.6.1-fix10 on 5 Dec 2026.

@@ -11,7 +11,7 @@ R='https://github.com/tassadaru/Dinbox-Reborn'
 D=R+'/releases/download/v2.6.1-fix%d/Dinbox-2.6.1-fix%d.apk'
 sums={}
 for l in open(os.path.join(ROOT,'releases','SHA256SUMS')):
-    h,f=l.split(); sums[int(re.search(r'fix(\d)',f).group(1))]=h
+    h,f=l.split(); sums[int(re.search(r'fix(\d+)',f).group(1))]=h
 V={
 1:dict(title="Memory-leak fix", date="30 Nov 2026", code=2060100, status="not published",
    short="**Memory-leak fix:** ExoPlayer instead of Android's built-in player, which made Fire OS's `mediaserver` grow ~9 MB/min until Dinbox was killed.",
@@ -53,11 +53,19 @@ V={
         "**Frame-rate matching with both players;** ExoPlayer's own wrong hint (23.976 Hz) is switched off. Tested: 25 fps channel -> 4K at 50 Hz.",
         "Dinbox's own player setting is no longer used (the portal kept restoring its saved choice).",
         "Known problems: the switch to VLC never happened (no sound on Eurosport 4K), and HLS channels showed only one audio track (both fixed in fix9)."]),
-9:dict(title="All audio tracks in the menu, sound on Eurosport 4K", date="1 Dec 2026", code=2060109, status="latest; tested on Fire OS 8",
+9:dict(title="All audio tracks in the menu, sound on Eurosport 4K", date="1 Dec 2026", code=2060109, status="superseded by fix10 (aspect ratio broken)",
    short="**All audio tracks in the sound menu** on HLS channels, and the **switch to VLC really works** (sound on Eurosport 4K and other channels ExoPlayer can't play).",
    new=["**The sound menu has every audio track again.** On HLS channels ExoPlayer kept only one audio track per format, so the menu had nothing to choose. Now every track is there; the automatic best choice still happens, and you can always pick another.",
         "**Sound on Eurosport 4K** (MP2 audio, which ExoPlayer can't decode on Fire TV): the automatic switch to VLC from fix8 never triggered; it does now. Tested: Eurosport 4K plays with sound through VLC (English, Romanian selectable) at 4K 50 Hz.",
-        "The log lists every track, player state and error: `adb logcat -s DinboxFix`."]),
+        "The log lists every track, player state and error: `adb logcat -s DinboxFix`.",
+        "Known problem: the aspect-ratio options didn't work properly with either player (fixed in fix10)."]),
+10:dict(title="Aspect ratio that works, Fit by default, no media access", date="5 Dec 2026", code=2060110, status="latest; tested on Fire OS 8",
+   short="**Aspect ratio that works with both players** (Fit, Zoom, Fill, 16:9, 4:3), **Fit by default** and remembered; **no access to photos and media**.",
+   new=["**The same five aspect options with ExoPlayer and VLC, live and VOD:** Fit (default; original shape, black bars), Zoom (fills the screen, crops the edges; zooms in by 4/3 when the picture already fills it), Fill (stretch), 16:9 and 4:3.",
+        "Fixed: options doing nothing on VLC, options stacking, the choice forgotten at every channel change, no 4:3 on ExoPlayer, and VLC forcing 16:9 on every picture.",
+        "**Fit is the default** everywhere, including the small preview window; your choice is kept across channels, VODs and restarts.",
+        "**No access to photos and media:** the app no longer asks, and updating removes the access where it was allowed. A device that answered Allow before may get a new device ID and have to log in again.",
+        "Tested on a Fire TV Stick 4K: live and VOD, with ExoPlayer and VLC."]),
 }
 LATEST=max(k for k in V if k in sums)
 def body(n):

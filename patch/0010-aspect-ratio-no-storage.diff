@@ -1,0 +1,3012 @@
+diff -ruN a/AndroidManifest.xml b/AndroidManifest.xml
+--- a/AndroidManifest.xml	2026-12-01 21:51:04.110462937 +0000
++++ b/AndroidManifest.xml	2026-12-05 20:20:25.922212206 +0000
+@@ -22,8 +22,6 @@
+     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+     <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+diff -ruN a/res/values/bools.xml b/res/values/bools.xml
+--- a/res/values/bools.xml	2026-12-01 21:51:04.672260734 +0000
++++ b/res/values/bools.xml	2026-12-05 20:20:25.922884459 +0000
+@@ -3,7 +3,7 @@
+     <bool name="abc_action_bar_embed_tabs">true</bool>
+     <bool name="abc_config_actionMenuItemAllCaps">true</bool>
+     <bool name="config_materialPreferenceIconSpaceReserved">false</bool>
+-    <bool name="disableReadWritePermissionRequest">false</bool>
++    <bool name="disableReadWritePermissionRequest">true</bool>
+     <bool name="isAboxStatisticHelperEnabled">false</bool>
+     <bool name="isAutoupdaterEnabled">true</bool>
+     <bool name="isDemo">false</bool>
+diff -ruN a/smali/com/google/android/exoplayer2/ui/AspectRatioFrameLayout.smali b/smali/com/google/android/exoplayer2/ui/AspectRatioFrameLayout.smali
+--- a/smali/com/google/android/exoplayer2/ui/AspectRatioFrameLayout.smali	2026-12-01 21:51:04.406688261 +0000
++++ b/smali/com/google/android/exoplayer2/ui/AspectRatioFrameLayout.smali	2026-12-05 20:17:58.666262891 +0000
+@@ -230,6 +230,11 @@
+ .method public setAspectRatio(F)V
+     .locals 1
+ 
++    # DinboxFix: a forced 16:9 / 4:3 choice replaces the video's own ratio
++    invoke-static {p0, p1}, Ldinboxfix/Aspect;->ratio(Ljava/lang/Object;F)F
++
++    move-result p1
++
+     iget v0, p0, Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;->h:F
+ 
+     cmpl-float v0, v0, p1
+diff -ruN a/smali/dinboxfix/Aspect$1.smali b/smali/dinboxfix/Aspect$1.smali
+--- a/smali/dinboxfix/Aspect$1.smali	1970-01-01 00:00:00.000000000 +0000
++++ b/smali/dinboxfix/Aspect$1.smali	2026-12-05 20:36:42.962006670 +0000
+@@ -0,0 +1,447 @@
++.class Ldinboxfix/Aspect$1;
++.super Ljava/lang/Object;
++.source "Aspect.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Ldinboxfix/Aspect;->layout(Landroid/view/View;FLjava/lang/String;Ljava/lang/Object;)V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field tries:I
++
++.field final synthetic val$m:Ljava/lang/String;
++
++.field final synthetic val$v:Landroid/view/View;
++
++.field final synthetic val$va:F
++
++.field final synthetic val$vlcPlayer:Ljava/lang/Object;
++
++
++# direct methods
++.method constructor <init>(Landroid/view/View;FLjava/lang/String;Ljava/lang/Object;)V
++    .locals 0
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "()V"
++        }
++    .end annotation
++
++    .prologue
++    .line 109
++    iput-object p1, p0, Ldinboxfix/Aspect$1;->val$v:Landroid/view/View;
++
++    iput p2, p0, Ldinboxfix/Aspect$1;->val$va:F
++
++    iput-object p3, p0, Ldinboxfix/Aspect$1;->val$m:Ljava/lang/String;
++
++    iput-object p4, p0, Ldinboxfix/Aspect$1;->val$vlcPlayer:Ljava/lang/Object;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public run()V
++    .locals 11
++
++    .prologue
++    const/16 v10, 0x11
++
++    const/4 v6, 0x1
++
++    const/4 v7, 0x0
++
++    .line 114
++    :try_start_0
++    iget-object v2, p0, Ldinboxfix/Aspect$1;->val$v:Landroid/view/View;
++
++    invoke-virtual {v2}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
++
++    move-result-object v2
++
++    .line 115
++    instance-of v3, v2, Landroid/view/View;
++
++    if-nez v3, :cond_1
++
++    .line 136
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 116
++    :cond_1
++    check-cast v2, Landroid/view/View;
++
++    .line 117
++    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
++
++    move-result v5
++
++    invoke-virtual {v2}, Landroid/view/View;->getHeight()I
++
++    move-result v4
++
++    .line 118
++    if-lez v5, :cond_2
++
++    if-gtz v4, :cond_3
++
++    :cond_2
++    iget v2, p0, Ldinboxfix/Aspect$1;->tries:I
++
++    add-int/lit8 v2, v2, 0x1
++
++    iput v2, p0, Ldinboxfix/Aspect$1;->tries:I
++
++    const/16 v3, 0x14
++
++    if-ge v2, v3, :cond_3
++
++    invoke-static {}, Ldinboxfix/Aspect;->access$000()Landroid/os/Handler;
++
++    move-result-object v2
++
++    const-wide/16 v4, 0x64
++
++    invoke-virtual {v2, p0, v4, v5}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    .line 133
++    :catch_0
++    move-exception v2
++
++    .line 134
++    const-string v3, "DinboxFix"
++
++    const-string v4, "aspect layout failed"
++
++    invoke-static {v3, v4, v2}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto :goto_0
++
++    .line 119
++    :cond_3
++    :try_start_1
++    iget v2, p0, Ldinboxfix/Aspect$1;->val$va:F
++
++    iget-object v3, p0, Ldinboxfix/Aspect$1;->val$m:Ljava/lang/String;
++
++    invoke-static {v5, v4, v2, v3}, Ldinboxfix/Aspect;->rect(IIFLjava/lang/String;)[I
++
++    move-result-object v8
++
++    .line 120
++    iget-object v2, p0, Ldinboxfix/Aspect$1;->val$v:Landroid/view/View;
++
++    invoke-virtual {v2}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
++
++    move-result-object v3
++
++    .line 121
++    if-eqz v3, :cond_0
++
++    .line 122
++    iget v2, v3, Landroid/view/ViewGroup$LayoutParams;->width:I
++
++    const/4 v9, 0x0
++
++    aget v9, v8, v9
++
++    if-ne v2, v9, :cond_4
++
++    iget v2, v3, Landroid/view/ViewGroup$LayoutParams;->height:I
++
++    const/4 v9, 0x1
++
++    aget v9, v8, v9
++
++    if-eq v2, v9, :cond_5
++
++    :cond_4
++    move v7, v6
++
++    .line 123
++    :cond_5
++    const/4 v2, 0x0
++
++    aget v2, v8, v2
++
++    iput v2, v3, Landroid/view/ViewGroup$LayoutParams;->width:I
++
++    .line 124
++    const/4 v2, 0x1
++
++    aget v2, v8, v2
++
++    iput v2, v3, Landroid/view/ViewGroup$LayoutParams;->height:I
++
++    .line 125
++    instance-of v2, v3, Landroid/widget/FrameLayout$LayoutParams;
++
++    if-eqz v2, :cond_d
++
++    move-object v0, v3
++
++    check-cast v0, Landroid/widget/FrameLayout$LayoutParams;
++
++    move-object v2, v0
++
++    iget v2, v2, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
++
++    if-eq v2, v10, :cond_d
++
++    .line 126
++    move-object v0, v3
++
++    check-cast v0, Landroid/widget/FrameLayout$LayoutParams;
++
++    move-object v2, v0
++
++    const/16 v7, 0x11
++
++    iput v7, v2, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
++
++    move v2, v6
++
++    .line 129
++    :goto_1
++    if-eqz v2, :cond_6
++
++    iget-object v2, p0, Ldinboxfix/Aspect$1;->val$v:Landroid/view/View;
++
++    invoke-virtual {v2, v3}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 130
++    :cond_6
++    iget-object v2, p0, Ldinboxfix/Aspect$1;->val$vlcPlayer:Ljava/lang/Object;
++
++    if-eqz v2, :cond_7
++
++    iget-object v6, p0, Ldinboxfix/Aspect$1;->val$vlcPlayer:Ljava/lang/Object;
++
++    const/4 v2, 0x0
++
++    aget v2, v8, v2
++
++    if-lez v2, :cond_8
++
++    const/4 v2, 0x0
++
++    aget v2, v8, v2
++
++    move v3, v2
++
++    :goto_2
++    const/4 v2, 0x1
++
++    aget v2, v8, v2
++
++    if-lez v2, :cond_9
++
++    const/4 v2, 0x1
++
++    aget v2, v8, v2
++
++    :goto_3
++    invoke-static {v6, v3, v2}, Ldinboxfix/Aspect;->access$100(Ljava/lang/Object;II)V
++
++    .line 131
++    :cond_7
++    const-string v3, "DinboxFix"
++
++    new-instance v2, Ljava/lang/StringBuilder;
++
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v6, "aspect "
++
++    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    iget-object v6, p0, Ldinboxfix/Aspect$1;->val$m:Ljava/lang/String;
++
++    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v6, ": video "
++
++    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v6
++
++    iget v2, p0, Ldinboxfix/Aspect$1;->val$va:F
++
++    const/4 v7, 0x0
++
++    cmpl-float v2, v2, v7
++
++    if-lez v2, :cond_a
++
++    const-string v2, "%.3f"
++
++    const/4 v7, 0x1
++
++    new-array v7, v7, [Ljava/lang/Object;
++
++    const/4 v9, 0x0
++
++    iget v10, p0, Ldinboxfix/Aspect$1;->val$va:F
++
++    invoke-static {v10}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
++
++    move-result-object v10
++
++    aput-object v10, v7, v9
++
++    invoke-static {v2, v7}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object v2
++
++    :goto_4
++    invoke-virtual {v6, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v6, ", area "
++
++    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v5, "x"
++
++    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v4, " -> "
++
++    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v4
++
++    .line 132
++    const/4 v2, 0x0
++
++    aget v2, v8, v2
++
++    if-gez v2, :cond_b
++
++    const-string v2, "full area"
++
++    :goto_5
++    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v4
++
++    iget-object v2, p0, Ldinboxfix/Aspect$1;->val$vlcPlayer:Ljava/lang/Object;
++
++    if-eqz v2, :cond_c
++
++    const-string v2, " (VLC)"
++
++    :goto_6
++    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v2
++
++    .line 131
++    invoke-static {v3, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto/16 :goto_0
++
++    :cond_8
++    move v3, v5
++
++    .line 130
++    goto :goto_2
++
++    :cond_9
++    move v2, v4
++
++    goto :goto_3
++
++    .line 131
++    :cond_a
++    const-string v2, "?"
++
++    goto :goto_4
++
++    .line 132
++    :cond_b
++    new-instance v2, Ljava/lang/StringBuilder;
++
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const/4 v5, 0x0
++
++    aget v5, v8, v5
++
++    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v5, "x"
++
++    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const/4 v5, 0x1
++
++    aget v5, v8, v5
++
++    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v2
++
++    goto :goto_5
++
++    :cond_c
++    const-string v2, " (ExoPlayer)"
++    :try_end_1
++    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
++
++    goto :goto_6
++
++    :cond_d
++    move v2, v7
++
++    goto/16 :goto_1
++.end method
+diff -ruN a/smali/dinboxfix/Aspect$2.smali b/smali/dinboxfix/Aspect$2.smali
+--- a/smali/dinboxfix/Aspect$2.smali	1970-01-01 00:00:00.000000000 +0000
++++ b/smali/dinboxfix/Aspect$2.smali	2026-12-05 20:36:42.962041488 +0000
+@@ -0,0 +1,67 @@
++.class Ldinboxfix/Aspect$2;
++.super Ljava/lang/Object;
++.source "Aspect.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Ldinboxfix/Aspect;->exoLayout(Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;)V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic val$frame:Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;
++
++
++# direct methods
++.method constructor <init>(Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;)V
++    .locals 0
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "()V"
++        }
++    .end annotation
++
++    .prologue
++    .line 166
++    iput-object p1, p0, Ldinboxfix/Aspect$2;->val$frame:Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public run()V
++    .locals 2
++
++    .prologue
++    .line 170
++    :try_start_0
++    iget-object v0, p0, Ldinboxfix/Aspect$2;->val$frame:Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;
++
++    const/4 v1, 0x3
++
++    invoke-virtual {v0, v1}, Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;->setResizeMode(I)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    .line 172
++    :goto_0
++    return-void
++
++    .line 171
++    :catch_0
++    move-exception v0
++
++    goto :goto_0
++.end method
+diff -ruN a/smali/dinboxfix/Aspect.smali b/smali/dinboxfix/Aspect.smali
+--- a/smali/dinboxfix/Aspect.smali	1970-01-01 00:00:00.000000000 +0000
++++ b/smali/dinboxfix/Aspect.smali	2026-12-05 20:36:42.962063832 +0000
+@@ -0,0 +1,1516 @@
++.class public final Ldinboxfix/Aspect;
++.super Ljava/lang/Object;
++.source "Aspect.java"
++
++
++# static fields
++.field public static final FILL:Ljava/lang/String; = "RESIZE_MODE_FILL"
++
++.field public static final FIT:Ljava/lang/String; = "RESIZE_MODE_FIT"
++
++.field private static final KEY:Ljava/lang/String; = "aspect_mode_v2"
++
++.field private static final MAIN:Landroid/os/Handler;
++
++.field private static final PREFS:Ljava/lang/String; = "dinboxfix"
++
++.field public static final R16_9:Ljava/lang/String; = "RESIZE_MODE_16_9"
++
++.field public static final R4_3:Ljava/lang/String; = "RESIZE_MODE_FIXED_4_3"
++
++.field private static final TAG:Ljava/lang/String; = "DinboxFix"
++
++.field public static final ZOOM:Ljava/lang/String; = "RESIZE_MODE_ZOOM"
++
++.field private static final ZOOM_IN:F = 1.3333334f
++
++.field private static current:Ljava/lang/String;
++
++.field private static exoMode:Ljava/lang/String;
++
++.field private static exoVideoRatio:F
++
++.field private static vlcMode:Ljava/lang/String;
++
++.field private static vlcVideoRatio:F
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .locals 2
++
++    .prologue
++    .line 39
++    new-instance v0, Landroid/os/Handler;
++
++    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
++
++    move-result-object v1
++
++    invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
++
++    sput-object v0, Ldinboxfix/Aspect;->MAIN:Landroid/os/Handler;
++
++    return-void
++.end method
++
++.method private constructor <init>()V
++    .locals 0
++
++    .prologue
++    .line 43
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method static synthetic access$000()Landroid/os/Handler;
++    .locals 1
++
++    .prologue
++    .line 34
++    sget-object v0, Ldinboxfix/Aspect;->MAIN:Landroid/os/Handler;
++
++    return-object v0
++.end method
++
++.method static synthetic access$100(Ljava/lang/Object;II)V
++    .locals 0
++
++    .prologue
++    .line 34
++    invoke-static {p0, p1, p2}, Ldinboxfix/Aspect;->setVlcWindow(Ljava/lang/Object;II)V
++
++    return-void
++.end method
++
++.method public static applyExo(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
++    .locals 4
++
++    .prologue
++    .line 144
++    invoke-static {p1}, Ldinboxfix/Aspect;->normalize(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    .line 145
++    sput-object v1, Ldinboxfix/Aspect;->exoMode:Ljava/lang/String;
++
++    .line 147
++    :try_start_0
++    const-string v0, "a"
++
++    invoke-static {p0, v0}, Ldinboxfix/Aspect;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lcom/google/android/exoplayer2/ui/PlayerView;
++
++    .line 148
++    if-eqz v0, :cond_0
++
++    invoke-static {v0}, Ldinboxfix/Aspect;->frameOf(Lcom/google/android/exoplayer2/ui/PlayerView;)Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;
++
++    move-result-object v0
++
++    invoke-static {v0}, Ldinboxfix/Aspect;->exoLayout(Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    .line 152
++    :cond_0
++    :goto_0
++    return-object v1
++
++    .line 149
++    :catch_0
++    move-exception v0
++
++    .line 150
++    const-string v2, "DinboxFix"
++
++    const-string v3, "aspect (ExoPlayer) failed"
++
++    invoke-static {v2, v3, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto :goto_0
++.end method
++
++.method public static applyVlc(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
++    .locals 4
++
++    .prologue
++    .line 195
++    invoke-static {p1}, Ldinboxfix/Aspect;->normalize(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
++
++    .line 196
++    sput-object v2, Ldinboxfix/Aspect;->vlcMode:Ljava/lang/String;
++
++    .line 198
++    :try_start_0
++    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v0
++
++    const-string v1, "y"
++
++    invoke-static {v0, v1}, Ldinboxfix/Aspect;->staticField(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lorg/videolan/libvlc/MediaPlayer;
++
++    .line 199
++    if-eqz v0, :cond_0
++
++    .line 200
++    const/4 v1, 0x0
++
++    invoke-virtual {v0, v1}, Lorg/videolan/libvlc/MediaPlayer;->setScale(F)V
++
++    .line 201
++    const/4 v1, 0x0
++
++    invoke-virtual {v0, v1}, Lorg/videolan/libvlc/MediaPlayer;->setAspectRatio(Ljava/lang/String;)V
++
++    .line 203
++    :cond_0
++    const-string v1, "a"
++
++    invoke-static {p0, v1}, Ldinboxfix/Aspect;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Landroid/view/View;
++
++    sget v3, Ldinboxfix/Aspect;->vlcVideoRatio:F
++
++    invoke-static {v1, v3, v2, v0}, Ldinboxfix/Aspect;->layout(Landroid/view/View;FLjava/lang/String;Ljava/lang/Object;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    .line 207
++    :goto_0
++    return-object v2
++
++    .line 204
++    :catch_0
++    move-exception v0
++
++    .line 205
++    const-string v1, "DinboxFix"
++
++    const-string v3, "aspect (VLC) failed"
++
++    invoke-static {v1, v3, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto :goto_0
++.end method
++
++.method public static choose(Ljava/lang/String;)Ljava/lang/String;
++    .locals 5
++
++    .prologue
++    .line 67
++    invoke-static {p0}, Ldinboxfix/Aspect;->normalize(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    .line 68
++    sput-object v1, Ldinboxfix/Aspect;->current:Ljava/lang/String;
++
++    .line 69
++    invoke-static {v1}, Ldinboxfix/Aspect;->save(Ljava/lang/String;)V
++
++    .line 70
++    const-string v2, "DinboxFix"
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "aspect: "
++
++    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v3
++
++    invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    const-string v0, ""
++
++    :goto_0
++    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v2, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 71
++    return-object v1
++
++    .line 70
++    :cond_0
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v4, " -> "
++
++    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    goto :goto_0
++.end method
++
++.method public static current()Ljava/lang/String;
++    .locals 1
++
++    .prologue
++    .line 76
++    sget-object v0, Ldinboxfix/Aspect;->current:Ljava/lang/String;
++
++    if-nez v0, :cond_0
++
++    const/4 v0, 0x0
++
++    invoke-static {v0}, Ldinboxfix/Aspect;->initial(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    sput-object v0, Ldinboxfix/Aspect;->current:Ljava/lang/String;
++
++    .line 77
++    :cond_0
++    sget-object v0, Ldinboxfix/Aspect;->current:Ljava/lang/String;
++
++    return-object v0
++.end method
++
++.method private static exoLayout(Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;)V
++    .locals 3
++
++    .prologue
++    .line 165
++    if-nez p0, :cond_0
++
++    .line 175
++    :goto_0
++    return-void
++
++    .line 166
++    :cond_0
++    sget-object v0, Ldinboxfix/Aspect;->MAIN:Landroid/os/Handler;
++
++    new-instance v1, Ldinboxfix/Aspect$2;
++
++    invoke-direct {v1, p0}, Ldinboxfix/Aspect$2;-><init>(Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;)V
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
++
++    .line 174
++    sget v1, Ldinboxfix/Aspect;->exoVideoRatio:F
++
++    sget-object v0, Ldinboxfix/Aspect;->exoMode:Ljava/lang/String;
++
++    if-eqz v0, :cond_1
++
++    sget-object v0, Ldinboxfix/Aspect;->exoMode:Ljava/lang/String;
++
++    :goto_1
++    const/4 v2, 0x0
++
++    invoke-static {p0, v1, v0, v2}, Ldinboxfix/Aspect;->layout(Landroid/view/View;FLjava/lang/String;Ljava/lang/Object;)V
++
++    goto :goto_0
++
++    :cond_1
++    invoke-static {}, Ldinboxfix/Aspect;->current()Ljava/lang/String;
++
++    move-result-object v0
++
++    goto :goto_1
++.end method
++
++.method private static field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++    .locals 3
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .prologue
++    .line 239
++    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v0
++
++    :goto_0
++    if-eqz v0, :cond_0
++
++    .line 241
++    :try_start_0
++    invoke-virtual {v0, p1}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v1
++
++    .line 242
++    const/4 v2, 0x1
++
++    invoke-virtual {v1, v2}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++
++    .line 243
++    invoke-virtual {v1, p0}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
++    :try_end_0
++    .catch Ljava/lang/NoSuchFieldException; {:try_start_0 .. :try_end_0} :catch_0
++
++    move-result-object v0
++
++    .line 246
++    :goto_1
++    return-object v0
++
++    .line 244
++    :catch_0
++    move-exception v1
++
++    .line 239
++    invoke-virtual {v0}, Ljava/lang/Class;->getSuperclass()Ljava/lang/Class;
++
++    move-result-object v0
++
++    goto :goto_0
++
++    .line 246
++    :cond_0
++    const/4 v0, 0x0
++
++    goto :goto_1
++.end method
++
++.method private static frameOf(Lcom/google/android/exoplayer2/ui/PlayerView;)Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;
++    .locals 7
++
++    .prologue
++    .line 178
++    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v0
++
++    move-object v2, v0
++
++    :goto_0
++    if-eqz v2, :cond_2
++
++    .line 179
++    invoke-virtual {v2}, Ljava/lang/Class;->getDeclaredFields()[Ljava/lang/reflect/Field;
++
++    move-result-object v3
++
++    array-length v4, v3
++
++    const/4 v0, 0x0
++
++    move v1, v0
++
++    :goto_1
++    if-ge v1, v4, :cond_1
++
++    aget-object v0, v3, v1
++
++    .line 180
++    const-class v5, Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;
++
++    invoke-virtual {v0}, Ljava/lang/reflect/Field;->getType()Ljava/lang/Class;
++
++    move-result-object v6
++
++    invoke-virtual {v5, v6}, Ljava/lang/Class;->isAssignableFrom(Ljava/lang/Class;)Z
++
++    move-result v5
++
++    if-eqz v5, :cond_0
++
++    .line 182
++    const/4 v5, 0x1
++
++    :try_start_0
++    invoke-virtual {v0, v5}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++
++    .line 183
++    invoke-virtual {v0, p0}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    .line 188
++    :goto_2
++    return-object v0
++
++    .line 184
++    :catch_0
++    move-exception v0
++
++    .line 179
++    :cond_0
++    add-int/lit8 v0, v1, 0x1
++
++    move v1, v0
++
++    goto :goto_1
++
++    .line 178
++    :cond_1
++    invoke-virtual {v2}, Ljava/lang/Class;->getSuperclass()Ljava/lang/Class;
++
++    move-result-object v0
++
++    move-object v2, v0
++
++    goto :goto_0
++
++    .line 188
++    :cond_2
++    const/4 v0, 0x0
++
++    goto :goto_2
++.end method
++
++.method public static initial(Ljava/lang/String;)Ljava/lang/String;
++    .locals 1
++
++    .prologue
++    .line 61
++    invoke-static {}, Ldinboxfix/Aspect;->load()Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 62
++    if-eqz v0, :cond_0
++
++    :goto_0
++    return-object v0
++
++    :cond_0
++    const-string v0, "RESIZE_MODE_FIT"
++
++    goto :goto_0
++.end method
++
++.method private static layout(Landroid/view/View;FLjava/lang/String;Ljava/lang/Object;)V
++    .locals 2
++
++    .prologue
++    .line 108
++    if-eqz p0, :cond_0
++
++    if-nez p2, :cond_1
++
++    .line 138
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 109
++    :cond_1
++    sget-object v0, Ldinboxfix/Aspect;->MAIN:Landroid/os/Handler;
++
++    new-instance v1, Ldinboxfix/Aspect$1;
++
++    invoke-direct {v1, p0, p1, p2, p3}, Ldinboxfix/Aspect$1;-><init>(Landroid/view/View;FLjava/lang/String;Ljava/lang/Object;)V
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
++
++    goto :goto_0
++.end method
++
++.method private static load()Ljava/lang/String;
++    .locals 7
++
++    .prologue
++    const/4 v1, 0x0
++
++    .line 264
++    :try_start_0
++    invoke-static {}, Ldinboxfix/Aspect;->prefs()Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 265
++    if-nez v0, :cond_0
++
++    .line 270
++    :goto_0
++    return-object v1
++
++    .line 266
++    :cond_0
++    const-string v2, "android.content.SharedPreferences"
++
++    invoke-static {v2}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v2
++
++    const-string v3, "getString"
++
++    const/4 v4, 0x2
++
++    new-array v4, v4, [Ljava/lang/Class;
++
++    const/4 v5, 0x0
++
++    const-class v6, Ljava/lang/String;
++
++    aput-object v6, v4, v5
++
++    const/4 v5, 0x1
++
++    const-class v6, Ljava/lang/String;
++
++    aput-object v6, v4, v5
++
++    .line 267
++    invoke-virtual {v2, v3, v4}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v2
++
++    const/4 v3, 0x2
++
++    new-array v3, v3, [Ljava/lang/Object;
++
++    const/4 v4, 0x0
++
++    const-string v5, "aspect_mode_v2"
++
++    aput-object v5, v3, v4
++
++    const/4 v4, 0x1
++
++    const/4 v5, 0x0
++
++    aput-object v5, v3, v4
++
++    invoke-virtual {v2, v0, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Ljava/lang/String;
++
++    .line 268
++    if-nez v0, :cond_1
++
++    move-object v0, v1
++
++    :goto_1
++    move-object v1, v0
++
++    goto :goto_0
++
++    :cond_1
++    invoke-static {v0}, Ldinboxfix/Aspect;->normalize(Ljava/lang/String;)Ljava/lang/String;
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    move-result-object v0
++
++    goto :goto_1
++
++    .line 269
++    :catch_0
++    move-exception v0
++
++    goto :goto_0
++.end method
++
++.method public static modes()[Ljava/lang/String;
++    .locals 3
++
++    .prologue
++    .line 47
++    const/4 v0, 0x5
++
++    new-array v0, v0, [Ljava/lang/String;
++
++    const/4 v1, 0x0
++
++    const-string v2, "RESIZE_MODE_FIT"
++
++    aput-object v2, v0, v1
++
++    const/4 v1, 0x1
++
++    const-string v2, "RESIZE_MODE_ZOOM"
++
++    aput-object v2, v0, v1
++
++    const/4 v1, 0x2
++
++    const-string v2, "RESIZE_MODE_FILL"
++
++    aput-object v2, v0, v1
++
++    const/4 v1, 0x3
++
++    const-string v2, "RESIZE_MODE_16_9"
++
++    aput-object v2, v0, v1
++
++    const/4 v1, 0x4
++
++    const-string v2, "RESIZE_MODE_FIXED_4_3"
++
++    aput-object v2, v0, v1
++
++    return-object v0
++.end method
++
++.method public static normalize(Ljava/lang/String;)Ljava/lang/String;
++    .locals 1
++
++    .prologue
++    .line 52
++    if-nez p0, :cond_1
++
++    const-string p0, "RESIZE_MODE_FIT"
++
++    .line 56
++    :cond_0
++    :goto_0
++    return-object p0
++
++    .line 53
++    :cond_1
++    const-string v0, "RESIZE_MODE_FIT"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    const-string v0, "RESIZE_MODE_ZOOM"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    const-string v0, "RESIZE_MODE_FILL"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    const-string v0, "RESIZE_MODE_16_9"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    const-string v0, "RESIZE_MODE_FIXED_4_3"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    .line 54
++    const-string v0, "RESIZE_MODE_FIXED_WIDTH"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_2
++
++    const-string v0, "RESIZE_MODE_FIXED_HEIGHT"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_3
++
++    :cond_2
++    const-string p0, "RESIZE_MODE_FIT"
++
++    goto :goto_0
++
++    .line 55
++    :cond_3
++    const-string v0, "RESIZE_MODE_4_3"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_4
++
++    const-string p0, "RESIZE_MODE_FIXED_4_3"
++
++    goto :goto_0
++
++    .line 56
++    :cond_4
++    const-string p0, "RESIZE_MODE_FIT"
++
++    goto :goto_0
++.end method
++
++.method private static prefs()Ljava/lang/Object;
++    .locals 8
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .prologue
++    const/4 v0, 0x0
++
++    const/4 v7, 0x2
++
++    const/4 v6, 0x1
++
++    const/4 v5, 0x0
++
++    .line 256
++    const-string v1, "android.app.ActivityThread"
++
++    invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v1
++
++    const-string v2, "currentApplication"
++
++    new-array v3, v5, [Ljava/lang/Class;
++
++    invoke-virtual {v1, v2, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v1
++
++    new-array v2, v5, [Ljava/lang/Object;
++
++    invoke-virtual {v1, v0, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v1
++
++    .line 257
++    if-nez v1, :cond_0
++
++    .line 259
++    :goto_0
++    return-object v0
++
++    .line 258
++    :cond_0
++    const-string v0, "android.content.Context"
++
++    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v0
++
++    const-string v2, "getSharedPreferences"
++
++    new-array v3, v7, [Ljava/lang/Class;
++
++    const-class v4, Ljava/lang/String;
++
++    aput-object v4, v3, v5
++
++    sget-object v4, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
++
++    aput-object v4, v3, v6
++
++    invoke-virtual {v0, v2, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v0
++
++    .line 259
++    new-array v2, v7, [Ljava/lang/Object;
++
++    const-string v3, "dinboxfix"
++
++    aput-object v3, v2, v5
++
++    invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v3
++
++    aput-object v3, v2, v6
++
++    invoke-virtual {v0, v1, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    goto :goto_0
++.end method
++
++.method public static ratio(Ljava/lang/Object;F)F
++    .locals 2
++
++    .prologue
++    .line 157
++    const/4 v0, 0x0
++
++    cmpl-float v0, p1, v0
++
++    if-lez v0, :cond_0
++
++    sget v0, Ldinboxfix/Aspect;->exoVideoRatio:F
++
++    sub-float v0, p1, v0
++
++    invoke-static {v0}, Ljava/lang/Math;->abs(F)F
++
++    move-result v0
++
++    const v1, 0x38d1b717    # 1.0E-4f
++
++    cmpl-float v0, v0, v1
++
++    if-lez v0, :cond_0
++
++    .line 158
++    sput p1, Ldinboxfix/Aspect;->exoVideoRatio:F
++
++    .line 159
++    instance-of v0, p0, Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;
++
++    if-eqz v0, :cond_0
++
++    check-cast p0, Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;
++
++    invoke-static {p0}, Ldinboxfix/Aspect;->exoLayout(Lcom/google/android/exoplayer2/ui/AspectRatioFrameLayout;)V
++
++    .line 161
++    :cond_0
++    return p1
++.end method
++
++.method static rect(IIFLjava/lang/String;)[I
++    .locals 8
++
++    .prologue
++    const/4 v3, 0x1
++
++    const/4 v4, 0x0
++
++    const/4 v7, 0x2
++
++    const v2, 0x3faaaaab
++
++    .line 93
++    const-string v0, "RESIZE_MODE_FILL"
++
++    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    if-lez p0, :cond_0
++
++    if-gtz p1, :cond_1
++
++    :cond_0
++    new-array v0, v7, [I
++
++    fill-array-data v0, :array_0
++
++    .line 104
++    :goto_0
++    return-object v0
++
++    .line 94
++    :cond_1
++    int-to-float v0, p0
++
++    int-to-float v1, p1
++
++    div-float v5, v0, v1
++
++    .line 95
++    const-string v0, "RESIZE_MODE_16_9"
++
++    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_3
++
++    const p2, 0x3fe38e39
++
++    .line 96
++    :cond_2
++    :goto_1
++    const/4 v0, 0x0
++
++    cmpg-float v0, p2, v0
++
++    if-gtz v0, :cond_4
++
++    new-array v0, v7, [I
++
++    fill-array-data v0, :array_1
++
++    goto :goto_0
++
++    .line 95
++    :cond_3
++    const-string v0, "RESIZE_MODE_FIXED_4_3"
++
++    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_2
++
++    move p2, v2
++
++    goto :goto_1
++
++    .line 98
++    :cond_4
++    const-string v0, "RESIZE_MODE_ZOOM"
++
++    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v6
++
++    .line 99
++    cmpl-float v0, v5, p2
++
++    if-lez v0, :cond_6
++
++    move v0, v3
++
++    :goto_2
++    if-eq v0, v6, :cond_7
++
++    int-to-float v0, p1
++
++    mul-float/2addr v0, p2
++
++    invoke-static {v0}, Ljava/lang/Math;->round(F)I
++
++    move-result v1
++
++    move v0, p1
++
++    .line 100
++    :goto_3
++    if-eqz v6, :cond_5
++
++    sub-float v6, p2, v5
++
++    invoke-static {v6}, Ljava/lang/Math;->abs(F)F
++
++    move-result v6
++
++    div-float v5, v6, v5
++
++    const v6, 0x3cf5c28f    # 0.03f
++
++    cmpg-float v5, v5, v6
++
++    if-gez v5, :cond_5
++
++    .line 101
++    int-to-float v0, p0
++
++    mul-float/2addr v0, v2
++
++    invoke-static {v0}, Ljava/lang/Math;->round(F)I
++
++    move-result v1
++
++    .line 102
++    int-to-float v0, p1
++
++    mul-float/2addr v0, v2
++
++    invoke-static {v0}, Ljava/lang/Math;->round(F)I
++
++    move-result v0
++
++    .line 104
++    :cond_5
++    new-array v2, v7, [I
++
++    aput v1, v2, v4
++
++    aput v0, v2, v3
++
++    move-object v0, v2
++
++    goto :goto_0
++
++    :cond_6
++    move v0, v4
++
++    .line 99
++    goto :goto_2
++
++    :cond_7
++    int-to-float v0, p0
++
++    div-float/2addr v0, p2
++
++    invoke-static {v0}, Ljava/lang/Math;->round(F)I
++
++    move-result v0
++
++    move v1, p0
++
++    goto :goto_3
++
++    .line 93
++    nop
++
++    :array_0
++    .array-data 4
++        -0x1
++        -0x1
++    .end array-data
++
++    .line 96
++    :array_1
++    .array-data 4
++        -0x1
++        -0x1
++    .end array-data
++.end method
++
++.method private static save(Ljava/lang/String;)V
++    .locals 6
++
++    .prologue
++    .line 276
++    :try_start_0
++    invoke-static {}, Ldinboxfix/Aspect;->prefs()Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 277
++    if-nez v0, :cond_0
++
++    .line 283
++    :goto_0
++    return-void
++
++    .line 278
++    :cond_0
++    const-string v1, "android.content.SharedPreferences"
++
++    invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v1
++
++    const-string v2, "edit"
++
++    const/4 v3, 0x0
++
++    new-array v3, v3, [Ljava/lang/Class;
++
++    invoke-virtual {v1, v2, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v1
++
++    const/4 v2, 0x0
++
++    new-array v2, v2, [Ljava/lang/Object;
++
++    invoke-virtual {v1, v0, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 279
++    const-string v1, "android.content.SharedPreferences$Editor"
++
++    invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v1
++
++    .line 280
++    const-string v2, "putString"
++
++    const/4 v3, 0x2
++
++    new-array v3, v3, [Ljava/lang/Class;
++
++    const/4 v4, 0x0
++
++    const-class v5, Ljava/lang/String;
++
++    aput-object v5, v3, v4
++
++    const/4 v4, 0x1
++
++    const-class v5, Ljava/lang/String;
++
++    aput-object v5, v3, v4
++
++    invoke-virtual {v1, v2, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v2
++
++    const/4 v3, 0x2
++
++    new-array v3, v3, [Ljava/lang/Object;
++
++    const/4 v4, 0x0
++
++    const-string v5, "aspect_mode_v2"
++
++    aput-object v5, v3, v4
++
++    const/4 v4, 0x1
++
++    aput-object p0, v3, v4
++
++    invoke-virtual {v2, v0, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    .line 281
++    const-string v2, "apply"
++
++    const/4 v3, 0x0
++
++    new-array v3, v3, [Ljava/lang/Class;
++
++    invoke-virtual {v1, v2, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v1
++
++    const/4 v2, 0x0
++
++    new-array v2, v2, [Ljava/lang/Object;
++
++    invoke-virtual {v1, v0, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    .line 282
++    :catch_0
++    move-exception v0
++
++    goto :goto_0
++.end method
++
++.method private static setVlcWindow(Ljava/lang/Object;II)V
++    .locals 6
++
++    .prologue
++    .line 231
++    :try_start_0
++    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v0
++
++    const-string v1, "getVLCVout"
++
++    const/4 v2, 0x0
++
++    new-array v2, v2, [Ljava/lang/Class;
++
++    invoke-virtual {v0, v1, v2}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v0
++
++    const/4 v1, 0x0
++
++    new-array v1, v1, [Ljava/lang/Object;
++
++    invoke-virtual {v0, p0, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 232
++    const-string v1, "org.videolan.libvlc.interfaces.IVLCVout"
++
++    invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v1
++
++    const-string v2, "setWindowSize"
++
++    const/4 v3, 0x2
++
++    new-array v3, v3, [Ljava/lang/Class;
++
++    const/4 v4, 0x0
++
++    sget-object v5, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
++
++    aput-object v5, v3, v4
++
++    const/4 v4, 0x1
++
++    sget-object v5, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
++
++    aput-object v5, v3, v4
++
++    invoke-virtual {v1, v2, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v1
++
++    const/4 v2, 0x2
++
++    new-array v2, v2, [Ljava/lang/Object;
++
++    const/4 v3, 0x0
++
++    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v4
++
++    aput-object v4, v2, v3
++
++    const/4 v3, 0x1
++
++    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v4
++
++    aput-object v4, v2, v3
++
++    invoke-virtual {v1, v0, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    .line 234
++    :goto_0
++    return-void
++
++    .line 233
++    :catch_0
++    move-exception v0
++
++    goto :goto_0
++.end method
++
++.method private static staticField(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;
++    .locals 2
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/lang/Class",
++            "<*>;",
++            "Ljava/lang/String;",
++            ")",
++            "Ljava/lang/Object;"
++        }
++    .end annotation
++
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .prologue
++    .line 250
++    invoke-virtual {p0, p1}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v0
++
++    .line 251
++    const/4 v1, 0x1
++
++    invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++
++    .line 252
++    const/4 v1, 0x0
++
++    invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++.method public static vlcLayout(Ljava/lang/Object;Ljava/lang/Object;IIIIII)V
++    .locals 4
++
++    .prologue
++    .line 213
++    if-lez p4, :cond_1
++
++    :goto_0
++    if-lez p5, :cond_2
++
++    .line 214
++    :goto_1
++    if-lez p4, :cond_0
++
++    if-gtz p5, :cond_3
++
++    .line 222
++    :cond_0
++    :goto_2
++    return-void
++
++    :cond_1
++    move p4, p2
++
++    .line 213
++    goto :goto_0
++
++    :cond_2
++    move p5, p3
++
++    goto :goto_1
++
++    .line 215
++    :cond_3
++    if-lez p6, :cond_4
++
++    if-lez p7, :cond_4
++
++    int-to-double v0, p6
++
++    int-to-double v2, p7
++
++    div-double/2addr v0, v2
++
++    .line 216
++    :goto_3
++    int-to-double v2, p4
++
++    mul-double/2addr v0, v2
++
++    int-to-double v2, p5
++
++    div-double/2addr v0, v2
++
++    double-to-float v0, v0
++
++    :try_start_0
++    sput v0, Ldinboxfix/Aspect;->vlcVideoRatio:F
++
++    .line 217
++    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v0
++
++    const-string v1, "y"
++
++    invoke-static {v0, v1}, Ldinboxfix/Aspect;->staticField(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v2
++
++    .line 218
++    const-string v0, "a"
++
++    invoke-static {p0, v0}, Ldinboxfix/Aspect;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Landroid/view/View;
++
++    sget v3, Ldinboxfix/Aspect;->vlcVideoRatio:F
++
++    sget-object v1, Ldinboxfix/Aspect;->vlcMode:Ljava/lang/String;
++
++    if-eqz v1, :cond_5
++
++    sget-object v1, Ldinboxfix/Aspect;->vlcMode:Ljava/lang/String;
++
++    :goto_4
++    invoke-static {v0, v3, v1, v2}, Ldinboxfix/Aspect;->layout(Landroid/view/View;FLjava/lang/String;Ljava/lang/Object;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_2
++
++    .line 219
++    :catch_0
++    move-exception v0
++
++    .line 220
++    const-string v1, "DinboxFix"
++
++    const-string v2, "aspect (VLC layout) failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto :goto_2
++
++    .line 215
++    :cond_4
++    const-wide/high16 v0, 0x3ff0000000000000L    # 1.0
++
++    goto :goto_3
++
++    .line 218
++    :cond_5
++    :try_start_1
++    invoke-static {}, Ldinboxfix/Aspect;->current()Ljava/lang/String;
++    :try_end_1
++    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
++
++    move-result-object v1
++
++    goto :goto_4
++.end method
++
++.method public static vlcRefresh(Ljava/lang/Object;)V
++    .locals 1
++
++    .prologue
++    .line 226
++    sget-object v0, Ldinboxfix/Aspect;->vlcMode:Ljava/lang/String;
++
++    if-eqz v0, :cond_0
++
++    sget-object v0, Ldinboxfix/Aspect;->vlcMode:Ljava/lang/String;
++
++    :goto_0
++    invoke-static {p0, v0}, Ldinboxfix/Aspect;->applyVlc(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
++
++    .line 227
++    return-void
++
++    .line 226
++    :cond_0
++    invoke-static {}, Ldinboxfix/Aspect;->current()Ljava/lang/String;
++
++    move-result-object v0
++
++    goto :goto_0
++.end method
+diff -ruN a/smali/rx0.smali b/smali/rx0.smali
+--- a/smali/rx0.smali	2026-12-01 22:00:44.352949296 +0000
++++ b/smali/rx0.smali	2026-12-05 20:36:48.981996702 +0000
+@@ -143,6 +143,11 @@
+ 
+     const-string p1, "RESIZE_MODE_FILL"
+ 
++    # DinboxFix: start with the aspect ratio chosen last time
++    invoke-static {p1}, Ldinboxfix/Aspect;->initial(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
+     iput-object p1, p0, Lrx0;->o:Ljava/lang/String;
+ 
+     new-instance p1, Lrx0$a;
+@@ -746,7 +751,8 @@
+ 
+     if-eqz p1, :cond_3
+ 
+-    const-string p2, "RESIZE_MODE_FILL"
++    # DinboxFix: the small preview window fits the picture too (Dinbox stretched it)
++    const-string p2, "RESIZE_MODE_FIT"
+ 
+     :goto_0
+     invoke-interface {p1, p2}, Lfp1;->b(Ljava/lang/String;)Ljava/lang/String;
+@@ -794,6 +800,13 @@
+ 
+     invoke-static {p1, v0}, Lwc0;->f(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    # DinboxFix: remember the choice (it was lost at every channel change) and normalize the name
++    invoke-static {p1}, Ldinboxfix/Aspect;->choose(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    iput-object p1, p0, Lrx0;->o:Ljava/lang/String;
++
+     iget-object v0, p0, Lrx0;->n:Lfp1;
+ 
+     if-eqz v0, :cond_0
+diff -ruN a/smali/w10$a.smali b/smali/w10$a.smali
+--- a/smali/w10$a.smali	2026-12-01 21:51:04.347356722 +0000
++++ b/smali/w10$a.smali	2026-12-05 20:17:58.663096018 +0000
+@@ -34,41 +34,12 @@
+ 
+ # virtual methods
+ .method public final a()[Ljava/lang/String;
+-    .locals 3
++    .locals 1
+ 
+-    const/4 v0, 0x5
++    # DinboxFix: one aspect-ratio list for every player (fit, zoom, fill, 16:9, 4:3)
++    invoke-static {}, Ldinboxfix/Aspect;->modes()[Ljava/lang/String;
+ 
+-    new-array v0, v0, [Ljava/lang/String;
+-
+-    const/4 v1, 0x0
+-
+-    const-string v2, "RESIZE_MODE_FIT"
+-
+-    aput-object v2, v0, v1
+-
+-    const/4 v1, 0x1
+-
+-    const-string v2, "RESIZE_MODE_ZOOM"
+-
+-    aput-object v2, v0, v1
+-
+-    const/4 v1, 0x2
+-
+-    const-string v2, "RESIZE_MODE_FILL"
+-
+-    aput-object v2, v0, v1
+-
+-    const/4 v1, 0x3
+-
+-    const-string v2, "RESIZE_MODE_FIXED_HEIGHT"
+-
+-    aput-object v2, v0, v1
+-
+-    const/4 v1, 0x4
+-
+-    const-string v2, "RESIZE_MODE_FIXED_WIDTH"
+-
+-    aput-object v2, v0, v1
++    move-result-object v0
+ 
+     return-object v0
+ .end method
+diff -ruN a/smali/w10.smali b/smali/w10.smali
+--- a/smali/w10.smali	2026-12-01 21:51:04.347595939 +0000
++++ b/smali/w10.smali	2026-12-05 20:17:58.664483509 +0000
+@@ -1409,189 +1409,25 @@
+ .end method
+ 
+ .method public b(Ljava/lang/String;)Ljava/lang/String;
+-    .locals 4
++    .locals 1
+ 
+-    const-string v0, "resizeMode"
+-
+-    invoke-static {p1, v0}, Lwc0;->f(Ljava/lang/Object;Ljava/lang/String;)V
+-
+-    iget-object v0, p0, Lw10;->a:Lcom/google/android/exoplayer2/ui/PlayerView;
+-
+-    invoke-virtual {v0}, Lcom/google/android/exoplayer2/ui/PlayerView;->getPlayer()Lky0;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p1}, Ljava/lang/String;->hashCode()I
+-
+-    move-result v1
+-
+-    const-string v2, "RESIZE_MODE_FILL"
+-
+-    const/4 v3, 0x3
+-
+-    sparse-switch v1, :sswitch_data_0
+-
+-    goto :goto_0
+-
+-    :sswitch_0
+-    const-string v1, "RESIZE_MODE_FIT"
+-
+-    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-nez v1, :cond_0
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    const/4 v3, 0x0
+-
+-    goto :goto_1
+-
+-    :sswitch_1
+-    const-string v1, "RESIZE_MODE_ZOOM"
+-
+-    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-nez v1, :cond_1
+-
+-    goto :goto_0
+-
+-    :cond_1
+-    const/4 v3, 0x4
+-
+-    goto :goto_1
+-
+-    :sswitch_2
+-    invoke-virtual {p1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-nez v1, :cond_4
+-
+-    goto :goto_0
+-
+-    :sswitch_3
+-    const-string v1, "RESIZE_MODE_FIXED_WIDTH"
+-
+-    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-nez v1, :cond_2
+-
+-    goto :goto_0
+-
+-    :cond_2
+-    const/4 v3, 0x1
+-
+-    goto :goto_1
+-
+-    :sswitch_4
+-    const-string v1, "RESIZE_MODE_FIXED_HEIGHT"
+-
+-    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-nez v1, :cond_3
+-
+-    goto :goto_0
+-
+-    :cond_3
+-    const/4 v3, 0x2
+-
+-    goto :goto_1
+-
+-    :goto_0
+-    move-object p1, v2
+-
+-    :cond_4
+-    :goto_1
+-    if-eqz v0, :cond_5
+-
+-    new-instance v1, Landroid/os/Handler;
+-
+-    invoke-interface {v0}, Lky0;->K()Landroid/os/Looper;
++    # DinboxFix: aspect ratio handled by dinboxfix.Aspect (same modes as VLC, incl. 16:9 and 4:3)
++    invoke-static {p0, p1}, Ldinboxfix/Aspect;->applyExo(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
+ 
+     move-result-object v0
+ 
+-    invoke-direct {v1, v0}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+-
+-    new-instance v0, Lq10;
+-
+-    invoke-direct {v0, p0, v3}, Lq10;-><init>(Lw10;I)V
+-
+-    invoke-virtual {v1, v0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+-
+-    :cond_5
+-    return-object p1
+-
+-    :sswitch_data_0
+-    .sparse-switch
+-        0x151cdac3 -> :sswitch_4
+-        0x228bbc8a -> :sswitch_3
+-        0x63cf3cd4 -> :sswitch_2
+-        0x63d86b24 -> :sswitch_1
+-        0x6e931280 -> :sswitch_0
+-    .end sparse-switch
++    return-object v0
+ .end method
+ 
+ .method public c()Ljava/lang/String;
+-    .locals 3
+-
+-    iget-object v0, p0, Lw10;->a:Lcom/google/android/exoplayer2/ui/PlayerView;
+-
+-    invoke-virtual {v0}, Lcom/google/android/exoplayer2/ui/PlayerView;->getResizeMode()I
++    .locals 1
+ 
+-    move-result v0
++    # DinboxFix: report the user's aspect choice
++    invoke-static {}, Ldinboxfix/Aspect;->current()Ljava/lang/String;
+ 
+-    if-eqz v0, :cond_3
+-
+-    const/4 v1, 0x1
+-
+-    if-eq v0, v1, :cond_2
+-
+-    const/4 v1, 0x2
+-
+-    if-eq v0, v1, :cond_1
+-
+-    const/4 v1, 0x3
+-
+-    const-string v2, "RESIZE_MODE_FILL"
+-
+-    if-eq v0, v1, :cond_4
+-
+-    const/4 v1, 0x4
+-
+-    if-eq v0, v1, :cond_0
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    const-string v2, "RESIZE_MODE_ZOOM"
+-
+-    goto :goto_0
+-
+-    :cond_1
+-    const-string v2, "RESIZE_MODE_FIXED_HEIGHT"
+-
+-    goto :goto_0
+-
+-    :cond_2
+-    const-string v2, "RESIZE_MODE_FIXED_WIDTH"
+-
+-    goto :goto_0
+-
+-    :cond_3
+-    const-string v2, "RESIZE_MODE_FIT"
++    move-result-object v0
+ 
+-    :cond_4
+-    :goto_0
+-    return-object v2
++    return-object v0
+ .end method
+ 
+ .method public d(Lp60;)V
+diff -ruN a/smali/zu1$a.smali b/smali/zu1$a.smali
+--- a/smali/zu1$a.smali	2026-12-01 21:51:04.383441040 +0000
++++ b/smali/zu1$a.smali	2026-12-05 20:17:58.663306339 +0000
+@@ -34,41 +34,12 @@
+ 
+ # virtual methods
+ .method public final a()[Ljava/lang/String;
+-    .locals 3
++    .locals 1
+ 
+-    const/4 v0, 0x5
++    # DinboxFix: one aspect-ratio list for every player (fit, zoom, fill, 16:9, 4:3)
++    invoke-static {}, Ldinboxfix/Aspect;->modes()[Ljava/lang/String;
+ 
+-    new-array v0, v0, [Ljava/lang/String;
+-
+-    const/4 v1, 0x0
+-
+-    const-string v2, "RESIZE_MODE_ZOOM"
+-
+-    aput-object v2, v0, v1
+-
+-    const/4 v1, 0x1
+-
+-    const-string v2, "RESIZE_MODE_FILL"
+-
+-    aput-object v2, v0, v1
+-
+-    const/4 v1, 0x2
+-
+-    const-string v2, "RESIZE_MODE_FIT"
+-
+-    aput-object v2, v0, v1
+-
+-    const/4 v1, 0x3
+-
+-    const-string v2, "RESIZE_MODE_16_9"
+-
+-    aput-object v2, v0, v1
+-
+-    const/4 v1, 0x4
+-
+-    const-string v2, "RESIZE_MODE_FIXED_4_3"
+-
+-    aput-object v2, v0, v1
++    move-result-object v0
+ 
+     return-object v0
+ .end method
+diff -ruN a/smali/zu1.smali b/smali/zu1.smali
+--- a/smali/zu1.smali	2026-12-01 21:51:04.383530116 +0000
++++ b/smali/zu1.smali	2026-12-05 20:30:27.408850789 +0000
+@@ -1094,535 +1094,24 @@
+ .end method
+ 
+ .method public b(Ljava/lang/String;)Ljava/lang/String;
+-    .locals 18
+-
+-    move-object/from16 v0, p0
+-
+-    move-object/from16 v1, p1
+-
+-    const-string v2, "resizeMode"
+-
+-    invoke-static {v1, v2}, Lwc0;->f(Ljava/lang/Object;Ljava/lang/String;)V
+-
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-eqz v2, :cond_0
+-
+-    invoke-virtual {v2}, Lorg/videolan/libvlc/MediaPlayer;->getCurrentVideoTrack()Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;
+-
+-    move-result-object v2
+-
+-    if-eqz v2, :cond_0
+-
+-    iget v2, v2, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->width:I
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    const/4 v2, 0x0
+-
+-    :goto_0
+-    int-to-double v4, v2
+-
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-eqz v2, :cond_1
+-
+-    invoke-virtual {v2}, Lorg/videolan/libvlc/MediaPlayer;->getCurrentVideoTrack()Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;
+-
+-    move-result-object v2
+-
+-    if-eqz v2, :cond_1
+-
+-    iget v2, v2, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->height:I
+-
+-    goto :goto_1
+-
+-    :cond_1
+-    const/4 v2, 0x0
+-
+-    :goto_1
+-    int-to-double v6, v2
+-
+-    const-wide/16 v8, 0x0
+-
+-    cmpg-double v2, v4, v8
+-
+-    if-lez v2, :cond_2
+-
+-    cmpg-double v2, v6, v8
+-
+-    if-gtz v2, :cond_3
+-
+-    :cond_2
+-    iget v2, v0, Lzu1;->q:I
+-
+-    int-to-double v4, v2
+-
+-    iget v2, v0, Lzu1;->r:I
+-
+-    int-to-double v6, v2
+-
+-    :cond_3
+-    cmpl-double v2, v4, v8
+-
+-    if-lez v2, :cond_4
+-
+-    cmpl-double v2, v6, v8
+-
+-    if-lez v2, :cond_4
+-
+-    div-double v10, v4, v6
+-
+-    goto :goto_2
+-
+-    :cond_4
+-    const-wide/high16 v10, 0x3ff0000000000000L    # 1.0
+-
+-    :goto_2
+-    iget v2, v0, Lzu1;->q:I
+-
+-    int-to-double v12, v2
+-
+-    iget v2, v0, Lzu1;->r:I
+-
+-    int-to-double v14, v2
+-
+-    invoke-virtual/range {p1 .. p1}, Ljava/lang/String;->hashCode()I
+-
+-    move-result v2
+-
+-    const-string v3, "RESIZE_MODE_FILL"
+-
+-    const/4 v8, 0x0
+-
+-    sparse-switch v2, :sswitch_data_0
+-
+-    goto/16 :goto_d
+-
+-    :sswitch_0
+-    const-string v2, "RESIZE_MODE_FIT"
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v2
+-
+-    if-nez v2, :cond_5
+-
+-    goto/16 :goto_d
+-
+-    :cond_5
+-    invoke-static {v12, v13}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    invoke-static {v14, v15}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    div-double v2, v12, v14
+-
+-    div-double v2, v10, v2
+-
+-    const/4 v8, 0x1
+-
+-    move-wide/from16 v16, v10
+-
+-    int-to-double v9, v8
+-
+-    invoke-static {v9, v10}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    sub-double/2addr v2, v9
+-
+-    const-wide/16 v8, 0x0
+-
+-    cmpl-double v10, v2, v8
+-
+-    iget-object v2, v0, Lzu1;->a:Landroid/view/SurfaceView;
+-
+-    if-lez v10, :cond_6
+-
+-    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
+-
+-    move-result v2
+-
+-    int-to-double v2, v2
+-
+-    invoke-static {v2, v3}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    div-double v14, v2, v16
+-
+-    goto :goto_3
+-
+-    :cond_6
+-    invoke-virtual {v2}, Landroid/view/View;->getHeight()I
+-
+-    move-result v2
+-
+-    int-to-double v2, v2
+-
+-    invoke-static {v2, v3}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    mul-double v12, v2, v16
+-
+-    :goto_3
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_7
+-
+-    goto :goto_4
+-
+-    :cond_7
+-    new-instance v3, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    invoke-virtual {v3, v4, v5}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+-
+-    const/16 v4, 0x3a
+-
+-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3, v6, v7}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-virtual {v2, v3}, Lorg/videolan/libvlc/MediaPlayer;->setAspectRatio(Ljava/lang/String;)V
+-
+-    :goto_4
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_8
+-
+-    goto/16 :goto_10
+-
+-    :cond_8
+-    const/4 v3, 0x0
+-
+-    invoke-virtual {v2, v3}, Lorg/videolan/libvlc/MediaPlayer;->setScale(F)V
+-
+-    goto/16 :goto_10
+-
+-    :sswitch_1
+-    move-wide/from16 v16, v10
+-
+-    const-string v2, "RESIZE_MODE_ZOOM"
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v2
+-
+-    if-nez v2, :cond_9
+-
+-    goto/16 :goto_d
+-
+-    :cond_9
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_a
+-
+-    goto :goto_5
+-
+-    :cond_a
+-    invoke-virtual {v2, v8}, Lorg/videolan/libvlc/MediaPlayer;->setAspectRatio(Ljava/lang/String;)V
+-
+-    :goto_5
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_b
+-
+-    goto :goto_6
+-
+-    :cond_b
+-    const/high16 v3, 0x40000000    # 2.0f
+-
+-    invoke-virtual {v2, v3}, Lorg/videolan/libvlc/MediaPlayer;->setScale(F)V
+-
+-    :goto_6
+-    invoke-static {v14, v15}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    mul-double v10, v14, v16
+-
+-    const/4 v2, 0x2
+-
+-    int-to-double v2, v2
+-
+-    invoke-static {v14, v15}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    invoke-static {v2, v3}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    mul-double v14, v14, v2
+-
+-    invoke-static {v2, v3}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    mul-double v12, v10, v2
+-
+-    goto/16 :goto_10
+-
+-    :sswitch_2
+-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v2
+-
+-    if-nez v2, :cond_c
+-
+-    goto :goto_d
+-
+-    :cond_c
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_d
+-
+-    goto :goto_7
+-
+-    :cond_d
+-    invoke-virtual {v2, v8}, Lorg/videolan/libvlc/MediaPlayer;->setAspectRatio(Ljava/lang/String;)V
+-
+-    :goto_7
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_8
+-
+-    goto :goto_10
+-
+-    :sswitch_3
+-    const-string v2, "RESIZE_MODE_16_9"
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v2
+-
+-    if-nez v2, :cond_e
+-
+-    goto :goto_d
+-
+-    :cond_e
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_f
+-
+-    goto :goto_8
+-
+-    :cond_f
+-    const-string v3, "16:9"
+-
+-    invoke-virtual {v2, v3}, Lorg/videolan/libvlc/MediaPlayer;->setAspectRatio(Ljava/lang/String;)V
+-
+-    :goto_8
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_10
+-
+-    goto :goto_9
+-
+-    :cond_10
+-    const/4 v3, 0x0
+-
+-    invoke-virtual {v2, v3}, Lorg/videolan/libvlc/MediaPlayer;->setScale(F)V
+-
+-    :goto_9
+-    const-wide v2, 0x3ffc71c71c71c71cL    # 1.7777777777777777
+-
+-    goto :goto_c
+-
+-    :sswitch_4
+-    const-string v2, "RESIZE_MODE_FIXED_4_3"
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v2
+-
+-    if-nez v2, :cond_11
+-
+-    goto :goto_d
+-
+-    :cond_11
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_12
+-
+-    goto :goto_a
+-
+-    :cond_12
+-    const-string v3, "4:3"
+-
+-    invoke-virtual {v2, v3}, Lorg/videolan/libvlc/MediaPlayer;->setAspectRatio(Ljava/lang/String;)V
+-
+-    :goto_a
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v2, :cond_13
+-
+-    goto :goto_b
+-
+-    :cond_13
+-    const/4 v3, 0x0
+-
+-    invoke-virtual {v2, v3}, Lorg/videolan/libvlc/MediaPlayer;->setScale(F)V
+-
+-    :goto_b
+-    const-wide v2, 0x3ff5555555555555L    # 1.3333333333333333
+-
+-    :goto_c
+-    invoke-static {v14, v15}, Ljava/lang/Double;->isNaN(D)Z
+-
+-    mul-double v12, v14, v2
+-
+-    goto :goto_10
+-
+-    :goto_d
+-    sget-object v1, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v1, :cond_14
+-
+-    goto :goto_e
+-
+-    :cond_14
+-    invoke-virtual {v1, v8}, Lorg/videolan/libvlc/MediaPlayer;->setAspectRatio(Ljava/lang/String;)V
+-
+-    :goto_e
+-    sget-object v1, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-nez v1, :cond_15
+-
+-    goto :goto_f
+-
+-    :cond_15
+-    const/4 v2, 0x0
+-
+-    invoke-virtual {v1, v2}, Lorg/videolan/libvlc/MediaPlayer;->setScale(F)V
+-
+-    :goto_f
+-    move-object v1, v3
+-
+-    :goto_10
+-    new-instance v2, Landroid/widget/FrameLayout$LayoutParams;
+-
+-    double-to-int v3, v12
+-
+-    double-to-int v4, v14
+-
+-    invoke-direct {v2, v3, v4}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
+-
+-    const/4 v5, 0x0
+-
+-    iput v5, v2, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
+-
+-    iput v5, v2, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
+-
+-    const/16 v5, 0x11
+-
+-    iput v5, v2, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
+-
+-    iget-object v5, v0, Lzu1;->a:Landroid/view/SurfaceView;
+-
+-    invoke-virtual {v5, v2}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+-
+-    iget-object v5, v0, Lzu1;->b:Landroid/view/SurfaceView;
+-
+-    invoke-virtual {v5, v2}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+-
+-    sget-object v2, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-eqz v2, :cond_16
+-
+-    invoke-virtual {v2}, Lorg/videolan/libvlc/MediaPlayer;->getVLCVout()Lorg/videolan/libvlc/interfaces/IVLCVout;
+-
+-    move-result-object v2
+-
+-    if-eqz v2, :cond_16
+-
+-    invoke-interface {v2, v3, v4}, Lorg/videolan/libvlc/interfaces/IVLCVout;->setWindowSize(II)V
+-
+-    :cond_16
+-    return-object v1
+-
+-    :sswitch_data_0
+-    .sparse-switch
+-        -0x1b234134 -> :sswitch_4
+-        0x63c56bf0 -> :sswitch_3
+-        0x63cf3cd4 -> :sswitch_2
+-        0x63d86b24 -> :sswitch_1
+-        0x6e931280 -> :sswitch_0
+-    .end sparse-switch
+-.end method
+-
+-.method public c()Ljava/lang/String;
+-    .locals 2
+-
+-    sget-object v0, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    if-eqz v0, :cond_0
+-
+-    invoke-virtual {v0}, Lorg/videolan/libvlc/MediaPlayer;->getScale()F
+-
+-    move-result v0
++    .locals 1
+ 
+-    invoke-static {v0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
++    # DinboxFix: aspect ratio handled by dinboxfix.Aspect (every mode resets scale and aspect first)
++    invoke-static {p0, p1}, Ldinboxfix/Aspect;->applyVlc(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
+ 
+     move-result-object v0
+ 
+-    goto :goto_0
+-
+-    :cond_0
+-    const/4 v0, 0x0
+-
+-    :goto_0
+-    const/4 v1, 0x0
+-
+-    invoke-static {v0, v1}, Lwc0;->a(Ljava/lang/Float;F)Z
+-
+-    move-result v0
+-
+-    if-nez v0, :cond_1
+-
+-    const-string v0, "RESIZE_MODE_ZOOM"
+-
+     return-object v0
++.end method
+ 
+-    :cond_1
+-    sget-object v0, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    invoke-static {v0}, Lwc0;->c(Ljava/lang/Object;)V
++.method public c()Ljava/lang/String;
++    .locals 1
+ 
+-    invoke-virtual {v0}, Lorg/videolan/libvlc/MediaPlayer;->getAspectRatio()Ljava/lang/String;
++    # DinboxFix: report the user's aspect choice
++    invoke-static {}, Ldinboxfix/Aspect;->current()Ljava/lang/String;
+ 
+     move-result-object v0
+ 
+-    const-string v1, "16:9"
+-
+-    invoke-static {v0, v1}, Lwc0;->b(Ljava/lang/Object;Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-eqz v1, :cond_2
+-
+-    const-string v0, "RESIZE_MODE_16_9"
+-
+-    goto :goto_1
+-
+-    :cond_2
+-    const-string v1, "4:3"
+-
+-    invoke-static {v0, v1}, Lwc0;->b(Ljava/lang/Object;Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-eqz v1, :cond_3
+-
+-    const-string v0, "RESIZE_MODE_FIXED_4_3"
+-
+-    goto :goto_1
+-
+-    :cond_3
+-    if-nez v0, :cond_4
+-
+-    const-string v0, "RESIZE_MODE_FILL"
+-
+-    goto :goto_1
+-
+-    :cond_4
+-    const-string v0, "RESIZE_MODE_FIT"
+-
+-    :goto_1
+     return-object v0
+ .end method
+ 
+@@ -1865,6 +1354,10 @@
+ .method public onNewVideoLayout(Lorg/videolan/libvlc/interfaces/IVLCVout;IIIIII)V
+     .locals 0
+ 
++    # DinboxFix: Dinbox registered this callback but ignored it, so VLC never sized the picture.
++    # Size the video surface for the video's shape and the chosen aspect mode.
++    invoke-static/range {p0 .. p7}, Ldinboxfix/Aspect;->vlcLayout(Ljava/lang/Object;Ljava/lang/Object;IIIIII)V
++
+     return-void
+ .end method
+ 
+@@ -1906,21 +1399,8 @@
+ 
+     invoke-interface {v1, p1, v0}, Lorg/videolan/libvlc/interfaces/IVLCVout;->setWindowSize(II)V
+ 
+-    sget-object p1, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    invoke-static {p1}, Lwc0;->c(Ljava/lang/Object;)V
+-
+-    const-string v0, "16:9"
+-
+-    invoke-virtual {p1, v0}, Lorg/videolan/libvlc/MediaPlayer;->setAspectRatio(Ljava/lang/String;)V
+-
+-    sget-object p1, Lzu1;->y:Lorg/videolan/libvlc/MediaPlayer;
+-
+-    invoke-static {p1}, Lwc0;->c(Ljava/lang/Object;)V
+-
+-    const/4 v0, 0x0
+-
+-    invoke-virtual {p1, v0}, Lorg/videolan/libvlc/MediaPlayer;->setScale(F)V
++    # DinboxFix: apply the user's aspect choice (Dinbox forced 16:9 here on every new surface)
++    invoke-static {p0}, Ldinboxfix/Aspect;->vlcRefresh(Ljava/lang/Object;)V
+ 
+     return-void
+ .end method
+@@ -2360,6 +1840,9 @@
+ 
+     # DinboxFix: prefer the surround audio track of the same language, log tracks + HDMI formats
+     invoke-static {v0, v1}, Ldinboxfix/AudioTracks;->start(Landroid/view/SurfaceView;Lorg/videolan/libvlc/MediaPlayer;)V
++
++    # DinboxFix: re-apply the aspect choice now that the video size is known
++    invoke-static {p0}, Ldinboxfix/Aspect;->vlcRefresh(Ljava/lang/Object;)V
+     :try_end
+     .catch Ljava/lang/Throwable; {:try_start .. :try_end} :caught
+ 

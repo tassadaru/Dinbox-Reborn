@@ -9,7 +9,8 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Date | Status | Main player |
 |---|---|---|---|---|
-| fix9 | 2060109 | 1 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix10 | 2060110 | 5 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix9 | 2060109 | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
 | fix7 | 2060107 | 1 Dec 2026 | tested on Fire OS 8 | VLC |
 | fix6 | 2060106 | 1 Dec 2026 | superseded by fix7 | VLC |
@@ -19,7 +20,31 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix9 (versionCode 2060109) - 1 Dec 2026 - latest release
+## 2.6.1-fix10 (versionCode 2060110) - 5 Dec 2026 - latest release
+Download: [Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk)
+Also contains everything from fix1 to fix9 (below).
+
+* **Aspect ratio for both players, live and VOD.** New class `dinboxfix.Aspect`: one list of five
+  modes (`RESIZE_MODE_FIT`, `_ZOOM`, `_FILL`, `_16_9`, `_FIXED_4_3`) reported by `w10` and `zu1`; old
+  names normalised (`FIXED_WIDTH`/`FIXED_HEIGHT` -> Fit). The app sizes the video view inside its
+  container from the video's display ratio and the mode: ExoPlayer's `AspectRatioFrameLayout` (set to
+  fill the given size; `setAspectRatio` now reports the ratio to `Aspect`), VLC's SurfaceView via the
+  previously empty `zu1.onNewVideoLayout`. Zoom covers the screen and, when the picture already fills
+  it, zooms in by 4/3.
+* Fixed: per-player lists with different names (unknown names fell back to stretch, no 4:3/16:9 on
+  ExoPlayer); the choice lost at every channel change (`rx0.E` never stored it); VLC options doing
+  nothing (layout callback ignored) and stacking (2x zoom kept); VLC forcing 16:9 in
+  `onSurfacesCreated`.
+* **Fit is the default** (Dinbox used Fill), also in the preview window (`rx0.C`). The choice is
+  saved (`aspect_mode_v2`) and restored at start.
+* **No storage / media access:** `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` removed from the
+  manifest (Android drops an earlier grant on update), `disableReadWritePermissionRequest` = true. Dinbox
+  only used it for a device-ID file on shared storage; it now uses its in-app ID, as with Deny. A device
+  that had allowed access may get a different device ID.
+* Tested on a Fire TV Stick 4K (Fire OS 8): ExoPlayer and VLC, live, preview window and a 2.40:1 VOD
+  (Fit 1920x800, Zoom 2592x1080, 4:3 1440x1080, 16:9 and Fill full screen).
+
+## 2.6.1-fix9 (versionCode 2060109) - 1 Dec 2026 - superseded by fix10
 Download: [Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk)
 Also contains everything from fix1 to fix8 (below).
 
@@ -36,6 +61,7 @@ Also contains everything from fix1 to fix8 (below).
   VLC, which plays the English MP2 track; 4K @ 50 Hz.
 * Log: every track found (type, MIME, channels, language, support level), every ExoPlayer state and
   every ExoPlayer error.
+* Known problem (fixed in fix10): aspect-ratio options didn't work properly with either player.
 
 ## 2.6.1-fix8 (versionCode 2060108) - 1 Dec 2026 - superseded by fix9
 Download: [Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk)

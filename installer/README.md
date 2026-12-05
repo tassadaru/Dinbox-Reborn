@@ -1,6 +1,6 @@
 # How to install Dinbox Reborn: a step-by-step guide for beginners
 
-This guide installs **Dinbox Reborn** (Dinbox 2.6.1-fix9, the latest version) on:
+This guide installs **Dinbox Reborn** (Dinbox 2.6.1-fix10, the latest version) on:
 
 * an Amazon **Fire TV Stick**, **Fire TV Cube** or **Fire TV smart TV** (Toshiba, Insignia, Omni, ...), or
 * a **Google TV / Android TV** device: Chromecast with Google TV, Google TV Streamer, **Nvidia
@@ -34,12 +34,12 @@ in to Dinbox).
 **The download link** (you will type it in Way A or B):
 
 ```
-https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk
+https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk
 ```
 
 **Tip for slow typing:** in Downloader you can instead type the short address
 `github.com/tassadaru/Dinbox-Reborn` and press **Go**. The project page opens inside Downloader;
-scroll down to **Download** and click **Dinbox-2.6.1-fix9.apk** (use the remote's arrow keys and
+scroll down to **Download** and click **Dinbox-2.6.1-fix10.apk** (use the remote's arrow keys and
 the middle button to move and click).
 
 ---
@@ -90,8 +90,7 @@ Skip this step if you already have Dinbox Reborn, or don't have Dinbox at all.
 
 1. Find **Dinbox** under **Your Apps & Channels**, or press and hold **Home** and choose **Apps**.
 2. Log in as usual.
-3. If Dinbox asks for access to *photos and media*, choose **Deny**. It doesn't need it.
-4. Start a channel. **You're done.** Now do the [settings for the best picture and sound](#settings-for-the-best-picture-and-sound).
+3. Start a channel. **You're done.** Now do the [settings for the best picture and sound](#settings-for-the-best-picture-and-sound).
 
 **Optional tidy-up:** **Settings > My Fire TV > Developer Options > Install unknown apps >
 Downloader > OFF**. You can turn it back on when you need it.
@@ -134,7 +133,7 @@ apps > Dinbox > Uninstall**).
 ### B5. Open Dinbox and log in
 
 1. Dinbox is under **Apps** (on Google TV: **Apps > Your apps > See all**).
-2. Log in as usual. Choose **Deny** if it asks for *photos and media*.
+2. Log in as usual.
 3. Start a channel. **You're done.** Now do the [settings for the best picture and sound](#settings-for-the-best-picture-and-sound).
 
 ---
@@ -184,7 +183,7 @@ already there.
        platform-tools\
          adb.exe        <- this must be here
      releases\
-       Dinbox-2.6.1-fix9.apk
+       Dinbox-2.6.1-fix10.apk
    ```
 </details>
 
@@ -224,11 +223,10 @@ Write down the **IP address**. It looks like `192.168.1.23`.
 5. **If the official Dinbox is installed**, the window asks:
    `Uninstall the current Dinbox and install the fixed one? (y/N)`
    Type **y** and press **Enter**. Typing anything else cancels, and nothing is changed.
-6. When it says **Installed**, Dinbox opens on the TV by itself. Log in, choose **Deny** for the
-   photos/media question, and start a live channel.
+6. When it says **Installed**, Dinbox opens on the TV by itself. Log in and start a live channel.
 7. Back on the PC, the window says
    `When a live channel is playing, press Enter to check the player`. Press **Enter**.
-   * Green **OK: Dinbox is using ExoPlayer** means everything worked.
+   * Green **OK: Dinbox is not using the leaking native player** means everything worked.
 8. Press **Enter** once more to close the window.
 
 Repeat C4 and C5 for each extra TV; you only need the new TV's IP address.
@@ -272,7 +270,7 @@ Only TV speakers or headphones? Leave the sound setting as it is: the app then p
 
 * Dinbox opens and plays channels as before.
 * Version check: Fire TV **Settings > Applications > Manage Installed Applications > Dinbox**;
-  Google TV / Android TV **Settings > Apps > Dinbox**. It shows version **2.6.1-fix9**.
+  Google TV / Android TV **Settings > Apps > Dinbox**. It shows version **2.6.1-fix10**.
 * No more slowdowns or crashes after long viewing.
 * If the stream drops, the picture comes back by itself within a few seconds to half a minute,
   instead of staying black until you change channel.
@@ -286,6 +284,9 @@ Only TV speakers or headphones? Leave the sound setting as it is: the app then p
   player (VLC) by itself; you may see the picture restart once. It then has sound as usual.
 * Channels with several audio tracks (e.g. Romanian and English) list all of them in Dinbox's
   sound / audio menu, so you can always switch.
+* The picture keeps its shape (**Fit**) by default. Dinbox's aspect-ratio menu offers Fit, Zoom,
+  Fill (stretch), 16:9 and 4:3; your choice stays for every channel and VOD.
+* Dinbox doesn't ask for access to photos and media any more; it doesn't need it.
 
 ---
 
@@ -297,11 +298,11 @@ Only TV speakers or headphones? Leave the sound setting as it is: the app then p
 | **App not installed** when going back to an older version | Android doesn't install a lower version on top. Uninstall Dinbox first, then install the older one. |
 | **There was a problem parsing the package** (Downloader) | The download was incomplete. Delete it and download again; check the link is typed exactly. |
 | Downloader says it **can't install apps** | Allow it: A3 (Fire TV) or B2 (Google TV / Android TV). |
-| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix9.apk`). Or use the short-address tip. |
+| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix10.apk`). Or use the short-address tip. |
 | **Could not connect** (PC installer) | Check that debugging is **ON** (C3), the IP is right (C4), and the PC and TV are on the same network. Run the installer again and **watch the TV** for the *Allow debugging* box. If you missed it, the installer waits about 30 seconds and gives up; just run it again. |
 | **Download failed** (adb) | The PC is offline, or a firewall or antivirus blocked `dl.google.com`. Do the manual steps under C2 (*Do it by hand*). |
 | **adb.exe is not validly signed by Google** | The download was damaged or tampered with, so the installer refused it. Run the installer again. If it repeats, do the manual steps under C2. |
-| **Not found: ...Dinbox-2.6.1-fix9.apk** | Keep the `installer` and `releases` folders together, as they came in the ZIP. Or put `Dinbox-2.6.1-fix9.apk` right next to `Install-Dinbox.bat`. |
+| **Not found: ...Dinbox-2.6.1-fix10.apk** | Keep the `installer` and `releases` folders together, as they came in the ZIP. Or put `Dinbox-2.6.1-fix10.apk` right next to `Install-Dinbox.bat`. |
 | The window flashes and closes immediately | Make sure you extracted the ZIP (C1) and are not running it from inside the ZIP. If it still closes, open the `installer` folder, click the address bar at the top, type `cmd` and press **Enter**, then type `Install-Dinbox.bat` and press **Enter**. The window then stays open, so you can read the error. |
 | Red **WARNING: native MediaPlayer session(s)** | Close Dinbox completely (Fire TV: **Settings > Applications > Manage Installed Applications > Dinbox > Force stop**; Google TV: **Settings > Apps > Dinbox > Force stop**), open it again, start a channel, and check again. |
 | The picture goes black for a few seconds, then comes back | That's normal. It is the stream link being refreshed or the auto-reconnect doing its job. |
@@ -348,7 +349,7 @@ own risk.
 
 ## Little dictionary
 
-* **APK:** an Android app file, like a `.exe` on Windows. *Dinbox-2.6.1-fix9.apk* is the app.
+* **APK:** an Android app file, like a `.exe` on Windows. *Dinbox-2.6.1-fix10.apk* is the app.
 * **Sideloading:** installing an app from a file instead of from the app store. That's what
   Downloader does here.
 * **Downloader:** a free app that downloads a file from a link and installs it.

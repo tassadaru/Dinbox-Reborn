@@ -13,7 +13,7 @@ and stereo-only sound.
 3. If the **official** Dinbox is installed, uninstall it (you will log in again afterwards).
 4. In Downloader, type this link and press **Go**, then **Install**:
    ```
-   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk
+   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk
    ```
    Typing is slow? Type just `github.com/tassadaru/Dinbox-Reborn` and click the download link on
    the page that opens.
@@ -30,7 +30,8 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 
 | Version | Download (click to save the APK) | What's in it |
 |---|---|---|
-| **2.6.1-fix9: latest** | [**⬇ Dinbox-2.6.1-fix9.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | All audio tracks in the sound menu again; channels ExoPlayer can't play (e.g. Eurosport 4K, MP2 audio) switch to VLC and have sound; plus everything from fix8: ExoPlayer first, best audio track for your speakers, frame-rate matching, Dolby passthrough |
+| **2.6.1-fix10: latest** | [**⬇ Dinbox-2.6.1-fix10.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio that works with both players (Fit, Zoom, Fill, 16:9, 4:3), Fit by default and remembered; no access to media files; plus everything from fix9: all audio tracks in the menu, VLC for channels ExoPlayer can't play, best audio track, frame-rate matching, Dolby passthrough |
+| 2.6.1-fix9 | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Aspect-ratio options don't work properly (fixed in fix10) |
 | 2.6.1-fix8 | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Superseded: the switch to VLC never happened (no sound on Eurosport 4K), and HLS channels showed only one audio track |
 | 2.6.1-fix7 | [⬇ Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk) | VLC only; frame-rate switch and surround passthrough on Fire TV |
 | 2.6.1-fix6 | [⬇ Dinbox-2.6.1-fix6.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk) | VLC; on Fire OS 8 the TV can stay at 60 Hz, and on Fire TV the sound is stereo only |
@@ -39,7 +40,7 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 | 2.6.1-fix3 | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: the frame-rate switch did not work on live channels (the TV stayed at 60 Hz) |
 | 2.6.1-fix2: fallback | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix; no frame-rate matching, no passthrough |
 
-**Which one should I install?** The latest (**fix9**). It is brand new and still being tested: if
+**Which one should I install?** The latest (**fix10**). It is brand new and still being tested: if
 it gives you trouble, uninstall it and install **fix2**, the long-tested fallback (you will log in
 again, because Android doesn't allow going back to a lower version without uninstalling).
 
@@ -74,12 +75,41 @@ The exact menu names vary a little between models. *Stereo* / *Never* for surrou
 | Codecs or streams one player can't handle | fix8 (ExoPlayer first, VLC as automatic fallback), working from fix9 |
 | **No sound** on channels with MP2 audio (e.g. Eurosport 4K) | fix9 |
 | Only one audio track in the **sound menu** on HLS channels | fix9 |
+| **Aspect ratio** options doing nothing, stacking, or forgotten at every channel; no 4:3 | fix10 |
+| App asks for access to **photos and media** | fix10 (access removed) |
 
 ## Version history
 
 Newest first. Each version contains everything from the versions below it.
 
-### fix9 (latest): every audio track in the menu, and sound on Eurosport 4K
+### fix10 (latest): aspect ratio that works, Fit by default, no media access
+
+* **The same five aspect options with both players, live and VOD:**
+
+  | Option | Effect |
+  |---|---|
+  | Fit (default) | Whole picture, original shape, black bars where needed |
+  | Zoom | Fills the screen without distortion, cropping the edges; if the picture already fills the screen, zooms in by 4/3 (removes the side bars of 4:3 shows inside a 16:9 frame) |
+  | Fill | Stretches to the screen |
+  | 16:9 | Picture forced to 16:9 |
+  | 4:3 | Picture forced to 4:3, bars left and right |
+
+* **What was wrong:** each player had its own list with different names (an unknown name became
+  "stretch", and ExoPlayer had no 4:3 or 16:9); the choice was forgotten at every channel change or
+  VOD; on VLC the options did nothing, because Dinbox registered VLC's picture-size callback and
+  then ignored it; VLC's zoom stayed when another option was picked, so options stacked; and VLC
+  forced 16:9 on every new picture, stretching 4:3 programmes.
+* **Now** the app sizes the picture itself from the video's real shape and the option chosen,
+  every option replaces the previous one, and the choice is kept across channels, VODs, the switch
+  to VLC and restarts. **Fit is the default** (Dinbox used to stretch), also in the small preview
+  window. Tested on a Fire TV Stick 4K: live through ExoPlayer and VLC, and a 2.40:1 film (Fit
+  1920×800, Zoom 2592×1080, 4:3 1440×1080).
+* **No access to photos and media.** The app no longer asks for it, and updating removes it where it
+  was allowed. Dinbox only used it for a device-ID file on the TV's storage; without it, Dinbox uses
+  the ID it keeps inside the app, as on every device that answered Deny. A device that answered
+  Allow before may get a different device ID and may have to log in again.
+
+### fix9: every audio track in the menu, and sound on Eurosport 4K
 
 * **The sound menu has all audio tracks again.** On HLS channels (links ending in `.m3u8`), this
   ExoPlayer version kept only one audio track per format, so a channel with, say, Romanian and
@@ -94,6 +124,7 @@ Newest first. Each version contains everything from the versions below it.
   the English MP2 track (Romanian selectable), and the TV runs at 4K 50 Hz.
 * The log (`adb logcat -s DinboxFix`) now lists every track ExoPlayer finds, each player state and
   every ExoPlayer error.
+* Later found: the aspect-ratio options didn't work properly with either player (fixed in fix10).
 
 ### fix8: ExoPlayer first, VLC as fallback, best audio track for your speakers
 
