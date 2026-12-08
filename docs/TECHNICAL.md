@@ -355,3 +355,44 @@ Tested on a Fire TV Stick 4K (Fire OS 8): ExoPlayer live (SD/HD, preview window)
 4:3 `1440x1080`, 16:9 and Fill full screen); login kept; no storage/media permission listed.
 
 Released as v2.6.1-fix10 on 5 Dec 2026.
+
+## 12. fix11-beta: local favourites, hold OK, order, backup, empty stream (`patch/0011-local-favourites.diff`)
+
+**Where favourites live.** The provider's portal (a Microimpuls Smarty template; on the tested Fire TV the
+newer "sibseti" design) stores favourites on the server: `settings/save` with `favorite_channel` /
+`unfavorite_channel`, `video/settings/set` with `is_favorited`, and `account/channels/update` from the
+*edit list* screen. The Favorites category is built in memory from the `is_favorited` flags of the channel
+list (`v2/channel/list`), the film Favorites genre is `video/list` with `favorited_only=1`.
+
+**What fix11 does.**
+* `dinboxfix.Favs` is added as a second JavaScript interface (`DfxFav`) in `vy1.d`, right after Dinbox's
+  own, and `assets/dinboxfix/favs.js` is injected from `StbPlayer$d.onPageFinished`. Storage:
+  `shared_prefs/dinboxfix_favourites.xml` (JSON records), `files/dinboxfix_thumbs.bin` (all small images in
+  one file: 96×96 logos, 80×120 posters, WebP), `files/dinboxfix_iconhash.txt` (fingerprints of logos seen).
+* The script wraps `App.data.request(url, params, cb)`. Favourite writes are answered locally with
+  `{"error":0}` (the portal then updates its own lists as usual) and are not sent; for `account/channels/update`
+  only the `is_favorited` part is removed and kept, the rest is forwarded. Every answer that carries
+  `is_favorited` is rewritten from the local records; `video/list?favorited_only=1` is answered locally.
+* Matching after provider changes: ID confirmed by name or logo; else exact name, looser name (quality
+  suffixes removed, so SD→HD), then a logo that only one channel uses (same address, or difference hash
+  within 6 bits). Only one of name/logo is updated at a time, and only when the other (or the ID) confirms.
+  Unmatched favourites stay 90 days as placeholder channels (id ≥ 1900000000, greyed data-URI logo, no URL).
+* **Hold OK.** `StbPlayer.dispatchKeyEvent` detects a long DPAD_CENTER and calls `onLongKeyEnter()` in the
+  page (`gz0.j`); the script replaces that function: it uses the screen's own favourite function if there is
+  one, otherwise the highlighted item from the screen's getter (`getSelectedChannel`, `getSelectedVideo`)
+  and the portal's favourite requests. Lists are refreshed with the cursor kept.
+* **Order.** The portal's Favorites list is the array returned by
+  `App.data.getProgramCategoryChannelList('favorites')`; it is sorted in place after every channel list
+  and every change (mode list/name/date/custom stored with the records). Menu, rewind and forward arrive as
+  `onAppKeyEvent(82/89/90)`; the script handles them while the Favorites category is shown.
+* **Backup.** `dinboxfix.FavsProvider` (authority `tv.dinboxtv.stb.dinboxfix`) serves `/store` and `/thumbs`
+  and accepts writes into `files/dinboxfix_restore/`, applied at the next start. It requires
+  `android.permission.DUMP`, which only the adb shell holds, so other apps can't read it.
+* **Empty stream.** `ExoPlay.onError` recognises an HLS playlist without tags (`aw0`, "could not identify
+  any tags"); `ExoPlay.Empty` shows a countdown through the page script and re-opens the same link every
+  10 s, at most 6 times, then a timeout message. `w10.i` (new link), `w10.stop` and `w10.release` cancel it;
+  playback reaching READY cancels it.
+* **Version label.** `Favs.version()` reads versionName/versionCode from the package; the script puts the
+  label inside the top-bar element that holds the numeric user ID, so it shows and hides with it.
+* Tests: `node tests/favourites-sim.js` runs 25 simulated cases (import, add/remove, reorder, renamed and
+  re-added channels, placeholders, SD/HD, 90 days, films, forwarded settings).

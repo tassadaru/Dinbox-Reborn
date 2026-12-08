@@ -2,7 +2,7 @@
 
 # How to install Dinbox Reborn: a step-by-step guide for beginners
 
-This guide installs **Dinbox Reborn** (Dinbox 2.6.1-fix10, the latest version) on:
+This guide installs **Dinbox Reborn** (Dinbox 2.6.1-fix11-beta, the latest version) on:
 
 * an Amazon **Fire TV Stick**, **Fire TV Cube** or **Fire TV smart TV** (Toshiba, Insignia, Omni, ...), or
 * a **Google TV / Android TV** device: Chromecast with Google TV, Google TV Streamer, **Nvidia
@@ -33,16 +33,14 @@ in to Dinbox).
 * If you already have an earlier *Dinbox Reborn* build, the new one installs on top and you stay
   logged in.
 
-**The Downloader code** (you will type it in Way A or B): **2480019**
-
-It's a number, so it's quick to type with the remote, or say it with the voice remote. In
-Downloader it opens this download link, which you can also type in full if the code doesn't work:
+**The download link** (you will type it in Way A or B):
 
 ```
-https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk
+https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk
 ```
 
-Codes for older versions are in the [download table](../README.en.md#download).
+A short Downloader code for this version (a number, easier to type with the remote) will be added
+here soon. Codes for older versions are in the [download table](../README.en.md#download).
 
 ---
 
@@ -82,8 +80,8 @@ Skip this step if you already have Dinbox Reborn, or don't have Dinbox at all.
 ### A5. Download and install Dinbox Reborn
 
 1. Open **Downloader**. If it asks for permission to access files, choose **Allow**.
-2. In the address box, type the code **2480019** (from [Before you start](#before-you-start-read-this)),
-   then press **Go**. (Or type the full download link.)
+2. In the address box, type the download link (from [Before you start](#before-you-start-read-this))
+   exactly, then press **Go**.
 3. Wait for the download to finish (about 81 MB). An install screen appears. Choose **Install**.
 4. When it says *App installed*, choose **Done**. Downloader may offer to **Delete** the
    downloaded file; say **Delete** to free up space. The app stays installed.
@@ -127,8 +125,8 @@ apps > Dinbox > Uninstall**).
 ### B4. Download and install Dinbox Reborn
 
 1. Open **Downloader**. If it asks for permission to access files, choose **Allow**.
-2. Type the code **2480019** (from [Before you start](#before-you-start-read-this)), then press
-   **Go**. (Or type the full download link.)
+2. Type the download link (from [Before you start](#before-you-start-read-this)) exactly, then
+   press **Go**.
 3. When the download finishes (about 81 MB), choose **Install**, then **Done**. Let Downloader
    delete the downloaded file to free up space.
 
@@ -185,7 +183,7 @@ already there.
        platform-tools\
          adb.exe        <- this must be here
      releases\
-       Dinbox-2.6.1-fix10.apk
+       Dinbox-2.6.1-fix11-beta.apk
    ```
 </details>
 
@@ -268,11 +266,33 @@ Only TV speakers or headphones? Leave the sound setting as it is: the app then p
 
 ---
 
+## Favourites
+
+Favourites are kept on the TV (never sent to the provider). At the first start, the ones you
+already have with the provider are copied once.
+
+| Where | Button | What it does |
+|---|---|---|
+| Any channel or film list | **Hold OK** (about half a second) | Adds or removes the favourite; a short message appears in the middle of the screen |
+| Favorites (channels) | **Menu ☰** | Switches the order: *as in the channel list*, *by name*, *by date added*, *custom* |
+| Favorites (channels) | **⏪ / ⏩** | Moves the highlighted channel up / down |
+
+A favourite the provider removed stays at the end of the list for 90 days, greyed out and marked
+*unavailable*; if it comes back, it turns normal again.
+
+**Backup (from a Windows PC, favourites only):** after steps C1–C4 (ZIP extracted, debugging on,
+IP address), double-click `Backup-Favourites.bat` in the `installer` folder and type the TV's IP.
+The favourites are saved in `installer\favourites-backup\<date-time>`. To put them back (for
+example after reinstalling), double-click `Restore-Favourites.bat`, type the IP and answer **y**;
+then open Dinbox.
+
+---
+
 ## Did it work?
 
 * Dinbox opens and plays channels as before.
 * Version check: Fire TV **Settings > Applications > Manage Installed Applications > Dinbox**;
-  Google TV / Android TV **Settings > Apps > Dinbox**. It shows version **2.6.1-fix10**.
+  Google TV / Android TV **Settings > Apps > Dinbox**. It shows version **2.6.1-fix11-beta**. The version is also shown on the start screen, under the user ID.
 * No more slowdowns or crashes after long viewing.
 * If the stream drops, the picture comes back by itself within a few seconds to half a minute,
   instead of staying black until you change channel.
@@ -300,11 +320,11 @@ Only TV speakers or headphones? Leave the sound setting as it is: the app then p
 | **App not installed** when going back to an older version | Android doesn't install a lower version on top. Uninstall Dinbox first, then install the older one. |
 | **There was a problem parsing the package** (Downloader) | The download was incomplete. Delete it and download again; check the link is typed exactly. |
 | Downloader says it **can't install apps** | Allow it: A3 (Fire TV) or B2 (Google TV / Android TV). |
-| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix10.apk`). Or type the code **2480019** instead. |
+| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix11-beta.apk`). |
 | **Could not connect** (PC installer) | Check that debugging is **ON** (C3), the IP is right (C4), and the PC and TV are on the same network. Run the installer again and **watch the TV** for the *Allow debugging* box. If you missed it, the installer waits about 30 seconds and gives up; just run it again. |
 | **Download failed** (adb) | The PC is offline, or a firewall or antivirus blocked `dl.google.com`. Do the manual steps under C2 (*Do it by hand*). |
 | **adb.exe is not validly signed by Google** | The download was damaged or tampered with, so the installer refused it. Run the installer again. If it repeats, do the manual steps under C2. |
-| **Not found: ...Dinbox-2.6.1-fix10.apk** | Keep the `installer` and `releases` folders together, as they came in the ZIP. Or put `Dinbox-2.6.1-fix10.apk` right next to `Install-Dinbox.bat`. |
+| **Not found: ...Dinbox-2.6.1-fix11-beta.apk** | Keep the `installer` and `releases` folders together, as they came in the ZIP. Or put `Dinbox-2.6.1-fix11-beta.apk` right next to `Install-Dinbox.bat`. |
 | The window flashes and closes immediately | Make sure you extracted the ZIP (C1) and are not running it from inside the ZIP. If it still closes, open the `installer` folder, click the address bar at the top, type `cmd` and press **Enter**, then type `Install-Dinbox.bat` and press **Enter**. The window then stays open, so you can read the error. |
 | Red **WARNING: native MediaPlayer session(s)** | Close Dinbox completely (Fire TV: **Settings > Applications > Manage Installed Applications > Dinbox > Force stop**; Google TV: **Settings > Apps > Dinbox > Force stop**), open it again, start a channel, and check again. |
 | The picture goes black for a few seconds, then comes back | That's normal. It is the stream link being refreshed or the auto-reconnect doing its job. |
@@ -351,7 +371,7 @@ own risk.
 
 ## Little dictionary
 
-* **APK:** an Android app file, like a `.exe` on Windows. *Dinbox-2.6.1-fix10.apk* is the app.
+* **APK:** an Android app file, like a `.exe` on Windows. *Dinbox-2.6.1-fix11-beta.apk* is the app.
 * **Sideloading:** installing an app from a file instead of from the app store. That's what
   Downloader does here.
 * **Downloader:** a free app that downloads a file from a link and installs it.

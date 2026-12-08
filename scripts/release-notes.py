@@ -11,9 +11,11 @@ R='https://github.com/tassadaru/Dinbox-Reborn'
 D=R+'/releases/download/v2.6.1-fix%d/Dinbox-2.6.1-fix%d.apk'
 # Downloader codes (AFTVnews URL shortener, aftv.news/<code>): each points to that release's APK.
 CODES={2:4700553,3:6545975,4:7785890,5:1307992,6:4293104,7:4194790,8:7533711,9:8127283,10:2480019}
-sums={}
+sums={}; NAME={}
 for l in open(os.path.join(ROOT,'releases','SHA256SUMS')):
-    h,f=l.split(); sums[int(re.search(r'fix(\d+)',f).group(1))]=h
+    h,f=l.split(); m=re.search(r'(fix(\d+)(?:-beta)?)\.apk',f); n=int(m.group(2)); sums[n]=h; NAME[n]=m.group(1)
+def link(n):   # direct APK link of a release (tag v2.6.1-<name>, file Dinbox-2.6.1-<name>.apk)
+    return R+'/releases/download/v2.6.1-%s/Dinbox-2.6.1-%s.apk'%(NAME[n],NAME[n])
 V={
 1:dict(title="Memory-leak fix", date="30 Nov 2026", code=2060100, status="not published",
    short="**Memory-leak fix:** ExoPlayer instead of Android's built-in player, which made Fire OS's `mediaserver` grow ~9 MB/min until Dinbox was killed.",
@@ -61,13 +63,24 @@ V={
         "**Sound on Eurosport 4K** (MP2 audio, which ExoPlayer can't decode on Fire TV): the automatic switch to VLC from fix8 never triggered; it does now. Tested: Eurosport 4K plays with sound through VLC (English, Romanian selectable) at 4K 50 Hz.",
         "The log lists every track, player state and error: `adb logcat -s DinboxFix`.",
         "Known problem: the aspect-ratio options didn't work properly with either player (fixed in fix10)."]),
-10:dict(title="Aspect ratio that works, Fit by default, no media access", date="5 Dec 2026", code=2060110, status="latest; tested on Fire OS 8",
+10:dict(title="Aspect ratio that works, Fit by default, no media access", date="5 Dec 2026", code=2060110, status="previous version (stable); tested on Fire OS 8",
    short="**Aspect ratio that works with both players** (Fit, Zoom, Fill, 16:9, 4:3), **Fit by default** and remembered; **no access to photos and media**.",
    new=["**The same five aspect options with ExoPlayer and VLC, live and VOD:** Fit (default; original shape, black bars), Zoom (fills the screen, crops the edges; zooms in by 4/3 when the picture already fills it), Fill (stretch), 16:9 and 4:3.",
         "Fixed: options doing nothing on VLC, options stacking, the choice forgotten at every channel change, no 4:3 on ExoPlayer, and VLC forcing 16:9 on every picture.",
         "**Fit is the default** everywhere, including the small preview window; your choice is kept across channels, VODs and restarts.",
         "**No access to photos and media:** the app no longer asks, and updating removes the access where it was allowed. A device that answered Allow before may get a new device ID and have to log in again.",
         "Tested on a Fire TV Stick 4K: live and VOD, with ExoPlayer and VLC."]),
+11:dict(title="Favourites on the TV, hold OK to add or remove, your own order", date="8 Dec 2026", code=2060111, status="latest (beta); tested on Fire OS 8",
+   short="**Favourites stay on the TV** (never sent to the provider), **hold OK** to add/remove on any list, **your own order** (list, name, date, custom), instant lists, favourites backup from a PC, empty-stream countdown, version on the start screen.",
+   new=["**Favourites are kept on the TV, not by the provider.** Channels and films you add or remove are never sent to the provider; your current favourites are copied once at the first start. Stored in the app's private storage (a few KB each, with a small logo or poster); no media permission.",
+        "**Favourites survive provider changes:** each one remembers its last 3 names and logos/posters, so it follows a channel that is renumbered, renamed, given a new logo or re-added (an SD channel that disappears moves to its HD version). One that can't be found is kept for 90 days, greyed out and marked *unavailable*, at the end of Favorites.",
+        "**Hold OK (about half a second)** on any channel or film to add or remove it, in every list, with a short message in the middle of the screen. Lists update at once and the cursor stays where it is.",
+        "**Your own order for favourite channels:** in Favorites, **Menu ☰** switches between *as in the channel list*, *by name*, *by date added* and *custom*; **⏪ / ⏩** move the highlighted channel up or down. Kept after restarts. A tip explains it the first 3 times Favorites opens.",
+        "The provider's **edit list** screen also saves favourites on the TV (hidden channels and parental control still go to the provider).",
+        "**Favourites backup from a Windows PC:** `installer\\Backup-Favourites.bat` and `Restore-Favourites.bat` copy only the favourites (not the login) over the network with adb.",
+        "**Channel that sends an empty stream:** instead of an endless *Connection error*, a countdown in the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't available right now.",
+        "**Version and build number** shown under the user ID on the start screen.",
+        "Beta: tested on a Fire TV Stick 4K (Fire OS 8). Please report anything odd; fix10 stays available."]),
 }
 # Romanian texts for the same releases (each release page shows English, then Română).
 RO={
@@ -117,13 +130,24 @@ RO={
         "**Sunet pe Eurosport 4K** (audio MP2, pe care ExoPlayer nu îl poate decoda pe Fire TV): trecerea automată la VLC din fix8 nu se declanșa; acum se declanșează. Testat: Eurosport 4K rulează cu sunet prin VLC (engleză, româna se poate alege) la 4K 50 Hz.",
         "Jurnalul arată fiecare pistă, starea playerului și fiecare eroare: `adb logcat -s DinboxFix`.",
         "Problemă cunoscută: opțiunile de format al imaginii nu funcționau corect cu niciun player (rezolvat în fix10)."]),
-10:dict(title="Formatul imaginii funcționează, Fit implicit, fără acces la media", date="5 dec. 2026", status="cea mai nouă; testată pe Fire OS 8",
+10:dict(title="Formatul imaginii funcționează, Fit implicit, fără acces la media", date="5 dec. 2026", status="versiunea anterioară (stabilă); testată pe Fire OS 8",
    short="**Formatul imaginii funcționează cu ambele playere** (Fit, Zoom, Fill, 16:9, 4:3), **Fit implicit** și ținut minte; **fără acces la fotografii și fișiere media**.",
    new=["**Aceleași cinci opțiuni de format cu ExoPlayer și VLC, live și VOD:** Fit (implicit; forma originală, benzi negre), Zoom (umple ecranul, taie marginile; mărește de 4/3 când imaginea umple deja ecranul), Fill (întindere), 16:9 și 4:3.",
         "Rezolvat: opțiunile care nu făceau nimic pe VLC, opțiunile care se adunau, alegerea uitată la fiecare schimbare de canal, lipsa 4:3 pe ExoPlayer și VLC care forța 16:9 la fiecare imagine.",
         "**Fit este implicit** peste tot, inclusiv în fereastra mică de previzualizare; alegerea ta se păstrează între canale, VOD-uri și reporniri.",
         "**Fără acces la fotografii și fișiere media:** aplicația nu îl mai cere, iar actualizarea îl elimină acolo unde fusese permis. Un dispozitiv la care s-a răspuns Allow poate primi un alt ID și poate fi nevoie să te autentifici din nou.",
         "Testat pe un Fire TV Stick 4K: live și VOD, cu ExoPlayer și VLC."]),
+11:dict(title="Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta", date="8 dec. 2026", status="cea mai nouă (beta); testată pe Fire OS 8",
+   short="**Favoritele rămân pe televizor** (nu mai ajung la furnizor), **OK ținut apăsat** adaugă/elimină în orice listă, **ordinea ta** (listă, nume, dată, personalizată), liste actualizate imediat, copie de siguranță a favoritelor de pe PC, numărătoare la flux gol, versiunea pe ecranul de start.",
+   new=["**Favoritele sunt păstrate pe televizor, nu la furnizor.** Canalele și filmele pe care le adaugi sau le elimini nu mai sunt trimise furnizorului; favoritele actuale sunt copiate o singură dată, la prima pornire. Sunt salvate în spațiul privat al aplicației (câțiva KB fiecare, cu o siglă sau un poster mic); fără acces la fișierele media.",
+        "**Favoritele rezistă schimbărilor furnizorului:** fiecare își amintește ultimele 3 nume și sigle/postere, așa că urmează un canal renumerotat, redenumit, cu siglă nouă sau adăugat din nou (un canal SD care dispare trece la varianta HD). Unul care nu mai poate fi găsit e păstrat 90 de zile, gri și marcat *indisponibil*, la finalul listei Favorite.",
+        "**Ține apăsat OK (cam o jumătate de secundă)** pe orice canal sau film ca să-l adaugi sau să-l elimini, în orice listă, cu un mesaj scurt în mijlocul ecranului. Listele se actualizează imediat, iar cursorul rămâne pe loc.",
+        "**Ordinea ta pentru canalele favorite:** în Favorite, **Meniu ☰** schimbă între *ca în lista canalelor*, *după nume*, *după data adăugării* și *personalizată*; **⏪ / ⏩** mută canalul selectat în sus sau în jos. Se păstrează după repornire. Un mesaj explică asta primele 3 dăți când deschizi Favorite.",
+        "Ecranul **edit list** al furnizorului salvează și el favoritele pe televizor (canalele ascunse și controlul parental merg în continuare la furnizor).",
+        "**Copie de siguranță a favoritelor de pe un PC cu Windows:** `installer\\Backup-Favourites.bat` și `Restore-Favourites.bat` copiază doar favoritele (nu și autentificarea) prin rețea, cu adb.",
+        "**Canal care trimite un flux gol:** în loc de un *Connection error* fără sfârșit, o numărătoare în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e disponibil acum.",
+        "**Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start.",
+        "Beta: testată pe un Fire TV Stick 4K (Fire OS 8). Te rog semnalează orice problemă; fix10 rămâne disponibilă."]),
 }
 LATEST=max(k for k in V if k in sums)
 # House rules: every published release needs an English (V) and a Romanian (RO) text; Romanian is the default.
@@ -134,13 +158,13 @@ if missing:
     sys.exit("STOP: fix%s needs an entry in V (English) and RO (Romanian) before the notes can be generated." % ", fix".join(map(str,missing)))
 for n in sorted(sums):
     if n not in CODES:
-        print("NOTE: fix%d has no Downloader code yet. Direct link to make one at go.aftvnews.com: %s" % (n, D % (n, n)))
+        print("NOTE: fix%d has no Downloader code yet. Direct link to make one at go.aftvnews.com: %s" % (n, link(n)))
 def body(n, sfx=''):
     v=V[n]; r=RO[n]; out=[]
     code=CODES.get(n)
     prev=[k for k in sorted(V,reverse=True) if k<n]
     # Romanian first (default), English second. The first bold line is also the release title.
-    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · versionCode %d · %s · stare: %s\n"%(n,r['title'],v['code'],r['date'],r['status']))
+    out.append("**Dinbox Reborn 2.6.1-%s: %s** · versionCode %d · %s · stare: %s\n"%(NAME[n],r['title'],v['code'],r['date'],r['status']))
     if code:
         out.append("## Cod Downloader / Downloader code: **%d**\n"%code)
     out.append("**Limba / Language:** [Română](#ro%s) · [English](#en%s)\n"%(sfx,sfx))
@@ -150,50 +174,50 @@ def body(n, sfx=''):
         out.append("> Există o versiune mai nouă: **[cea mai nouă versiune](%s/releases/latest)**. Această pagină rămâne, ca toate versiunile să poată fi descărcate în continuare.\n"%R)
     if code:
         out.append("Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **%d** și apasă **Go**, apoi **Install**.\n"%code)
-    out.append("### Nou în fix%d"%n)
+    out.append("### Nou în %s"%NAME[n])
     out+=["* "+b for b in r['new']]
     if prev:
         out.append("\n### Include și (tot ce au versiunile anterioare)")
-        out+=["* fix%d: %s"%(k,RO[k]['short']) for k in prev]
+        out+=["* %s: %s"%(NAME.get(k,"fix%d"%k),RO[k]['short']) for k in prev]
     out.append("\n### Instalare")
     out.append("* **E prima dată?** Urmează [ghidul pas cu pas pentru începători](%s/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows)."%R)
     if code:
-        out.append("* Pe televizor, în aplicația **Downloader**, tastează codul **%d** și apasă **Go**. Sau tastează adresa completă:\n  ```\n  %s\n  ```"%(code,D%(n,n)))
+        out.append("* Pe televizor, în aplicația **Downloader**, tastează codul **%d** și apasă **Go**. Sau tastează adresa completă:\n  ```\n  %s\n  ```"%(code,link(n)))
     else:
-        out.append("* Pe televizor, în aplicația **Downloader**, tastează:\n  ```\n  %s\n  ```"%(D%(n,n)))
+        out.append("* Pe televizor, în aplicația **Downloader**, tastează:\n  ```\n  %s\n  ```"%(link(n)))
     out.append("* Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.")
     out.append("* Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](%s/blob/main/README.md#setari)."%R)
-    out.append("\nSHA-256 pentru `Dinbox-2.6.1-fix%d.apk`: `%s`\n"%(n,sums[n]))
+    out.append("\nSHA-256 pentru `Dinbox-2.6.1-%s.apk`: `%s`\n"%(NAME[n],sums[n]))
     out.append("Istoricul complet: [Istoricul versiunilor](%s/blob/main/README.md#istoric)\n"%R)
     # ---- English
     out.append('---\n\n<a name="en%s"></a>\n\n## English\n'%sfx)
     if n!=LATEST:
         out.append("> A newer version is available: **[latest release](%s/releases/latest)**. This page is kept so every version stays downloadable.\n"%R)
-    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · %s · status: %s\n"%(n,v['title'],v['date'],v['status']))
+    out.append("**Dinbox Reborn 2.6.1-%s: %s** · %s · status: %s\n"%(NAME[n],v['title'],v['date'],v['status']))
     if code:
         out.append("On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **%d** and press **Go**, then **Install**.\n"%code)
-    out.append("### New in fix%d"%n)
+    out.append("### New in %s"%NAME[n])
     out+=["* "+b for b in v['new']]
     if prev:
         out.append("\n### Also included (everything from the earlier versions)")
-        out+=["* fix%d: %s"%(k,V[k]['short']) for k in prev]
+        out+=["* %s: %s"%(NAME.get(k,"fix%d"%k),V[k]['short']) for k in prev]
     out.append("\n### Install")
     out.append("* **New to this?** Follow the [step-by-step guide for beginners](%s/blob/main/installer/README.en.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC)."%R)
     if code:
-        out.append("* On the TV, in the **Downloader** app, type the code **%d** and press **Go**. Or type the full address:\n  ```\n  %s\n  ```"%(code,D%(n,n)))
+        out.append("* On the TV, in the **Downloader** app, type the code **%d** and press **Go**. Or type the full address:\n  ```\n  %s\n  ```"%(code,link(n)))
     else:
-        out.append("* On the TV, in the **Downloader** app, type:\n  ```\n  %s\n  ```"%(D%(n,n)))
+        out.append("* On the TV, in the **Downloader** app, type:\n  ```\n  %s\n  ```"%(link(n)))
     out.append("* Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.")
     out.append("* Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](%s/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound)."%R)
-    out.append("\nSHA-256 of `Dinbox-2.6.1-fix%d.apk`: `%s`\n"%(n,sums[n]))
+    out.append("\nSHA-256 of `Dinbox-2.6.1-%s.apk`: `%s`\n"%(NAME[n],sums[n]))
     out.append("Full history: [CHANGELOG](%s/blob/main/CHANGELOG.md)"%R)
     return "\n".join(out)+"\n"
 md=["# Note de versiune / Release notes\n","Fiecare versiune are o secțiune în română și una în engleză. / Every release has a Romanian and an English section.\n",
     "The text of every GitHub release, newest first. Each release lists **what is new in it and everything it includes from the earlier versions**, so the notes add up: the latest release describes the whole app.",
     "Generated from one list by `scripts/release-notes.py`; one file per release is in [`docs/release-notes/`](release-notes/). To put them on the GitHub release pages, run [`scripts/Update-Release-Notes.bat`](../scripts/Update-Release-Notes.bat) (uses your own GitHub login), or open each release, click **Edit** and paste the text.\n"]
 for n in sorted(sums,reverse=True):
-    md.append("---\n\n## v2.6.1-fix%d\n\n"%n+body(n,"-fix%d"%n))
-    open(os.path.join(OUT,'fix%d.md'%n),'w').write(body(n))
+    md.append("---\n\n## v2.6.1-%s\n\n"%NAME[n]+body(n,"-fix%d"%n))
+    open(os.path.join(OUT,'%s.md'%NAME[n]),'w').write(body(n))
 md.append("---\n\n## fix1 (not published as a release)\n\n* "+"\n* ".join(V[1]['new'])+"\n")
 open(os.path.join(ROOT,'docs','RELEASE-NOTES.md'),'w').write("\n".join(md))
 print("ok", sorted(sums))

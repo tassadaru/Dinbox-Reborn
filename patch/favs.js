@@ -1,0 +1,889 @@
+/* Dinbox Reborn fix11 - local favourites.
+ * Runs inside the provider's portal page. Favourites are kept on the TV (window.DfxFav, see dinboxfix/Favs.java)
+ * and never sent to the provider: adding/removing is answered here, and the favourite flags in every channel and
+ * film list are replaced with the TV's own. Each favourite keeps its last 3 names and logos/posters so it can be
+ * found again if the provider renumbers, renames or re-adds a channel or film. Favourites that can't be found are
+ * kept for 90 days, shown greyed out and marked unavailable. */
+(function () {
+    if (window.DfxFavs) return;
+    var J = window.DfxFav;
+    if (!J) { try { console.log('DFX favourites: storage interface missing'); } catch (e) { } return; }
+
+    var DAY = 864e5, KEEP_DAYS = 90, HIST = 3, FAKE = 1900000000;
+    var VIDEO_LIST = '/tvmiddleware/api/video/list/';
+
+    function log(s) { try { J.log(String(s)); } catch (e) { } }
+    function now() { return Date.now(); }
+
+    // ------------------------------------------------------------------ store
+    var S;
+    function blank() { return { v: 1, imported: { ch: false, vod: false }, ch: [], vod: [] }; }
+    try { S = JSON.parse(J.load() || 'null'); } catch (e) { S = null; }
+    if (!S || S.v !== 1 || !S.ch || !S.vod) S = blank();
+    if (!S.imported) S.imported = { ch: false, vod: false };
+
+    var saveTimer = null;
+    function save() {
+        if (saveTimer) return;
+        saveTimer = setTimeout(function () {
+            saveTimer = null;
+            try { J.save(JSON.stringify(S)); keepImages(); } catch (e) { log('save failed ' + e); }
+        }, 300);
+    }
+    function keepImages() {
+        var k = [];
+        S.ch.forEach(function (f) { f.logos.forEach(function (l) { k.push(l.k); }); });
+        S.vod.forEach(function (f) { f.posters.forEach(function (l) { k.push(l.k); }); });
+        J.keep(k.join('\n'));
+    }
+
+    // ------------------------------------------------------------------ helpers
+    function hs(s) { var h = 5381; s = String(s); for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+    function abs(u) {
+        if (!u || typeof u !== 'string' || /^data:/.test(u)) return '';
+        if (/^\/\//.test(u)) return location.protocol + u;
+        if (/^https?:/i.test(u)) return u;
+        return location.protocol + '//' + location.host + (u.charAt(0) === '/' ? '' : '/') + u;
+    }
+    function norm(n) {
+        n = String(n || '').toLowerCase();
+        try { n = n.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) { }
+        return n.replace(/[^a-z0-9Ѐ-ӿ]+/g, '');
+    }
+    function loose(n) { return norm(n).replace(/(fhd|uhd|hd|sd|4k|hevc|backup|bkp)+$/, ''); }
+    function pc(x) { x = x - ((x >>> 1) & 0x55555555); x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; }
+    function ham(a, b) {
+        if (!a || !b || a.length !== 16 || b.length !== 16) return 64;
+        return pc((parseInt(a.substr(0, 8), 16) ^ parseInt(b.substr(0, 8), 16)) >>> 0) + pc((parseInt(a.substr(8), 16) ^ parseInt(b.substr(8), 16)) >>> 0);
+    }
+    function first(a, x, max) { // put x at the front of history a, no duplicates, at most max
+        var id = function (y) { return y && typeof y === 'object' ? y.u : norm(y); };
+        a = a.filter(function (y) { return id(y) !== id(x); });
+        a.unshift(x);
+        return a.slice(0, max);
+    }
+    function flagVal(sample, on) { return typeof sample === 'boolean' ? !!on : (on ? 1 : 0); }
+    function truthy(v) { return v === true || v === 1 || v === '1' || v === 'true'; }
+    function pathOf(u) { return String(u || '').replace(/^https?:\/\/[^\/]+/, '').split('?')[0]; }
+    function img(u, kind) { return { u: u, h: J.hashOf(u) || '', k: kind + hs(u) }; }
+
+    // ------------------------------------------------------------------ channels
+    var LAST = null;          // last full channel list (raw objects from the provider)
+    var fakeMap = {};         // fake id -> favourite record (unavailable channels shown greyed)
+
+    function chanRec(id) { for (var i = 0; i < S.ch.length; i++) if (S.ch[i].id === id) return S.ch[i]; return null; }
+    function recByFake(id) { return fakeMap[id] || null; }
+
+    function addChannel(id) {
+        if (id >= FAKE) return;
+        var r = chanRec(id);
+        if (r) { r.miss = 0; save(); return; }
+        var c = LAST && LAST.byId[id];
+        r = { id: id, pos: c ? c.__i : 0, names: c ? [String(c.name)] : [], logos: [], added: now(), miss: 0 };
+        var u = c ? abs(c.icon) : '';
+        if (u) { var l = img(u, 'c'); r.logos.push(l); J.thumb(l.k, u, 96, 96); }
+        S.ch.push(r);
+        save();
+        log('channel favourite added ' + id + ' ' + (r.names[0] || ''));
+    }
+    function removeChannel(id) {
+        var r = id >= FAKE ? recByFake(id) : chanRec(id);
+        if (!r) return;
+        S.ch.splice(S.ch.indexOf(r), 1);
+        if (S.order && S.order.custom) S.order.custom = S.order.custom.filter(function (x) { return x !== r.id; });
+        save();
+        log('channel favourite removed ' + r.id + ' ' + (r.names[0] || ''));
+    }
+
+    function hasName(f, name) {
+        var n = norm(name);
+        for (var i = 0; i < f.names.length; i++) if (norm(f.names[i]) === n) return true;
+        return false;
+    }
+    function logoMatch(f, c, ctx) {
+        var u = abs(c.icon);
+        if (!u || ctx.byIcon[u].length > 1) return false;           // shared placeholder logo proves nothing
+        for (var i = 0; i < f.logos.length; i++) if (f.logos[i].u === u) return true;
+        var h = c.__h;
+        if (!h || ctx.hashCount[h] > 1) return false;
+        for (i = 0; i < f.logos.length; i++) if (f.logos[i].h && ham(f.logos[i].h, h) <= 6) return true;
+        return false;
+    }
+
+    /** Find every favourite in the provider's channel list; returns the set of favourite ids. */
+    function matchChannels(chans) {
+        var ctx = { byId: {}, byNorm: {}, byLoose: {}, byIcon: {}, hashCount: {} }, t = now(), changed = false, unhashed = [];
+        chans.forEach(function (c, i) {
+            c.__i = i;
+            ctx.byId[+c.id] = c;
+            (ctx.byNorm[norm(c.name)] = ctx.byNorm[norm(c.name)] || []).push(c);
+            (ctx.byLoose[loose(c.name)] = ctx.byLoose[loose(c.name)] || []).push(c);
+            var u = abs(c.icon);
+            if (u) {
+                (ctx.byIcon[u] = ctx.byIcon[u] || []).push(c);
+                c.__h = J.hashOf(u) || '';
+                if (c.__h) ctx.hashCount[c.__h] = (ctx.hashCount[c.__h] || 0) + 1; else unhashed.push(u);
+            }
+        });
+        var claimed = {}, rest = [];
+        function update(f, c, nameOk, logoOk, force) {
+            if (f.id !== +c.id) { log('channel favourite moved ' + f.id + ' -> ' + c.id + ' ' + c.name); f.id = +c.id; changed = true; }
+            if (f.pos !== c.__i) { f.pos = c.__i; changed = true; }
+            if (f.miss) { f.miss = 0; changed = true; log('channel favourite back ' + f.id + ' ' + c.name); }
+            if (!nameOk && (logoOk || force)) { f.names = first(f.names, String(c.name), HIST); changed = true; log('channel renamed ' + f.id + ' -> ' + c.name); }
+            var u = abs(c.icon);
+            if (u && !logoOk && (nameOk || force) && !(f.logos[0] && f.logos[0].u === u) && ctx.byIcon[u].length === 1) {
+                var l = img(u, 'c');
+                f.logos = first(f.logos, l, HIST);
+                J.thumb(l.k, u, 96, 96);
+                changed = true;
+                log('channel logo changed ' + f.id + ' ' + c.name);
+            }
+            claimed[f.id] = 1;
+        }
+        // 1. same id, and the name or the logo confirms it
+        S.ch.forEach(function (f) {
+            var c = ctx.byId[f.id];
+            if (c) {
+                var n = hasName(f, c.name), l = logoMatch(f, c, ctx);
+                if (n || l) { update(f, c, n, l); return; }
+            }
+            rest.push(f);
+        });
+        // 2. id gone or reused: search by name, then by logo
+        rest.forEach(function (f) {
+            var cand = [], seen = {}, viaName = true;
+            function add(c) { if (!seen[c.id] && !claimed[+c.id] && !chanRec(+c.id)) { seen[c.id] = 1; cand.push(c); } }
+            f.names.forEach(function (n) { (ctx.byNorm[norm(n)] || []).forEach(add); });
+            if (!cand.length) f.names.forEach(function (n) { (ctx.byLoose[loose(n)] || []).forEach(add); });
+            if (!cand.length) { viaName = false; chans.forEach(function (c) { if (logoMatch(f, c, ctx)) add(c); }); }
+            var pick = null;
+            if (cand.length === 1) pick = cand[0];
+            else if (cand.length > 1) {
+                var wl = cand.filter(function (c) { return logoMatch(f, c, ctx); }), pool = wl.length ? wl : cand;
+                pool.sort(function (a, b) { return Math.abs(a.__i - f.pos) - Math.abs(b.__i - f.pos); });
+                pick = pool[0];
+            }
+            if (pick) { update(f, pick, viaName, !viaName || logoMatch(f, pick, ctx)); return; }
+            var same = ctx.byId[f.id];
+            if (same && !claimed[f.id]) { update(f, same, false, false, true); return; }   // nothing else fits: the id decides
+            if (!f.miss) { f.miss = t; changed = true; log('channel favourite unavailable ' + f.id + ' ' + (f.names[0] || '')); }
+        });
+        var before = S.ch.length;
+        S.ch = S.ch.filter(function (f) { return !(f.miss && t - f.miss > KEEP_DAYS * DAY); });
+        if (S.ch.length !== before) { changed = true; log('dropped ' + (before - S.ch.length) + ' favourites unavailable for 90 days'); }
+        if (changed) save();
+        // fingerprints help only when something is unmatched; fetch them once (cached by logo address)
+        if (S.ch.some(function (f) { return f.miss; }) && unhashed.length && !matchChannels.hashing) {
+            matchChannels.hashing = true;
+            J.hashUrls(unhashed.join('\n'));
+        }
+        var ids = {};
+        S.ch.forEach(function (f) { if (!f.miss) ids[f.id] = 1; });
+        return ids;
+    }
+
+    function fakeChannel(tpl, f, flag) {
+        var o = {};
+        for (var k in tpl) {
+            if (!tpl.hasOwnProperty(k) || k.charAt(0) === '_') continue;
+            var v = tpl[k];
+            if (/url|stream|telemeter|option|hbb|program|drm|ads|archive|record|timeshift/i.test(k)) v = Array.isArray(v) ? [] : (typeof v === 'number' ? (/id$/.test(k) ? -1 : 0) : (typeof v === 'boolean' ? false : ''));
+            o[k] = v;
+        }
+        var id = FAKE + (f.id % 100000000);
+        fakeMap[id] = f;
+        var l = f.logos[0];
+        o.id = typeof tpl.id === 'string' ? String(id) : id;
+        o.name = '⊘ ' + (f.names[0] || '') + ' — unavailable';
+        o.icon = (l && J.img(l.k, true)) || '';
+        o.is_favorited = flag;
+        o.show_in_all = typeof tpl.show_in_all === 'string' ? '1' : (typeof tpl.show_in_all === 'boolean' ? true : 1);
+        o.is_hidden = typeof tpl.is_hidden === 'boolean' ? false : 0;
+        o.is_parent_control = typeof tpl.is_parent_control === 'boolean' ? false : 0;
+        o.category_id = -77;
+        o.additional_categories = [];
+        o.lcn_number = 0;
+        o.number = 0;
+        o.next_programs = [];
+        return o;
+    }
+
+    // After any favourite change: update the lists right away, without moving the cursor.
+    //  - normal list: redraw the rows only (the cursor stays);
+    //  - inside Favorites: rebuild the list (the row goes away) and put the cursor back at the same position.
+    var refreshTimer = null, menuLogged = false;
+    function menuOf(sc) {
+        var m = null;
+        try { m = sc.getFocusedMenu ? sc.getFocusedMenu() : null; } catch (e) { }
+        if (m && !menuLogged) {
+            menuLogged = true;
+            var fs = []; for (var k in m) if (typeof m[k] === 'function' && /select|item|index|focus|redraw|position|scroll/i.test(k)) fs.push(k);
+            log('menu functions: ' + fs.join(' '));
+        }
+        return m;
+    }
+    function getIndex(m) {
+        var names = ['getSelectedSourceItem', 'getSelectedItemIndex', 'getSelectedIndex', 'getSelectedItem', 'getIndex', 'getPosition'];
+        for (var i = 0; i < names.length; i++) {
+            try { if (m && typeof m[names[i]] === 'function') { var v = m[names[i]](); if (typeof v === 'number' && v >= 0) return { fn: names[i], i: v }; } } catch (e) { }
+        }
+        return null;
+    }
+    function setIndex(m, i) {
+        var names = ['setSelectedSourceItem', 'setSelectedItemIndex', 'setSelectedIndex', 'setSelectedItem', 'selectItem', 'setIndex', 'setPosition'];
+        for (var k = 0; k < names.length; k++) {
+            try { if (m && typeof m[names[k]] === 'function') { m[names[k]](i); return names[k]; } } catch (e) { }
+        }
+        return '';
+    }
+    function inFavourites(sc) {
+        try {
+            var c = sc.getSelectedCategory ? sc.getSelectedCategory() : null;
+            if (!c) return false;
+            return c.kind === 'favorites' || c.id === 'favorites' || /favou?rit|favorite|favorit/i.test(String(c.name || c.title || ''));
+        } catch (e) { return false; }
+    }
+    function refreshLists(why, kind) {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(function () {
+            var done = [];
+            try { App.data.refreshNumberOfFavoritedChannels && App.data.refreshNumberOfFavoritedChannels(); } catch (e) { }
+            try { if (kind !== 'film') { syncFavouritesInMemory(); orderFavourites(); } } catch (e) { log('order failed ' + e); }
+            try {
+                var d = App.display, sc = d.getCurrentScreen ? d.getCurrentScreen() : null, name = d.getCurrentScreenName ? d.getCurrentScreenName() : '';
+                if (sc) {
+                    var fav = inFavourites(sc);
+                    // sibseti tv screen: refreshChannelList(forceCache, forceRequestForAll, forceRequest, saveCursorSelection),
+                    // refreshChannelsMenu(saveCursorSelection); older designs ignore the extra arguments
+                    if (fav && typeof sc.refreshChannelList === 'function') { sc.refreshChannelList(true, false, false, true); done.push('refreshChannelList(keep cursor)'); }
+                    else if (fav && typeof sc.refreshVideoList === 'function') { sc.refreshVideoList(true); done.push('refreshVideoList'); }
+                    if (typeof sc.refreshChannelsMenu === 'function') { sc.refreshChannelsMenu(true); done.push('refreshChannelsMenu(keep cursor)'); }
+                    else if (typeof sc.redrawChannelsMenu === 'function') { sc.redrawChannelsMenu(true); done.push('redrawChannelsMenu'); }
+                    else if (!done.length && typeof sc.refresh === 'function') { sc.refresh(); done.push('refresh'); }
+                }
+                log('lists refreshed (' + why + ') on ' + name + ': ' + done.join(' '));
+            } catch (e) { log('refresh failed ' + e); }
+        }, 80);
+    }
+
+    // ---- favourites order (channels): 'number' (as in the channel list), 'name', 'date' (newest first), 'custom'
+    var ORDER_NAMES = {
+        number: 'ca în lista canalelor',
+        name: 'după nume (A–Z)',
+        date: 'după data adăugării (cele mai noi primele)',
+        custom: 'personalizată (⏪ ⏩ mută canalul)'
+    };
+    var ORDER_CYCLE = ['number', 'name', 'date', 'custom'];
+    function orderState() {
+        if (!S.order || !S.order.mode) S.order = { mode: 'number', custom: [] };
+        if (!S.order.custom) S.order.custom = [];
+        return S.order;
+    }
+    function favArray() {
+        try { var a = App.data.getProgramCategoryChannelList && App.data.getProgramCategoryChannelList('favorites'); return Array.isArray(a) ? a : null; } catch (e) { return null; }
+    }
+    function allArray() {
+        try { var a = App.data.getProgramCategoryChannelList && App.data.getProgramCategoryChannelList('all'); return Array.isArray(a) ? a : null; } catch (e) { return null; }
+    }
+    // make the portal's own lists match the TV's favourites (needed when it didn't update them itself)
+    function syncFavouritesInMemory() {
+        var all = allArray(), fav = favArray();
+        if (!all || !fav) return;
+        var want = {}; S.ch.forEach(function (f) { if (!f.miss) want[f.id] = 1; });
+        var have = {}; fav.forEach(function (c) { have[+c.id] = 1; });
+        all.forEach(function (c) {
+            var on = !!want[+c.id] || (+c.id >= FAKE && !!recByFake(+c.id));
+            if (c.is_favorited !== on) c.is_favorited = on;
+            if (on && !have[+c.id]) { fav.push(c); have[+c.id] = 1; }
+        });
+        for (var i = fav.length - 1; i >= 0; i--) {
+            var id = +fav[i].id;
+            if (!(want[id] || (id >= FAKE && recByFake(id)))) { fav[i].is_favorited = false; fav.splice(i, 1); }
+        }
+    }
+    function orderFavourites() {
+        var fav = favArray();
+        if (!fav || fav.length < 2) return;
+        var o = orderState(), added = {}, pos = {};
+        S.ch.forEach(function (f) { added[f.id] = f.added || 0; });
+        o.custom.forEach(function (id, i) { pos[id] = i; });
+        var col = null; try { col = new Intl.Collator('ro', { sensitivity: 'base', numeric: true }); } catch (e) { }
+        function cmpName(a, b) { return col ? col.compare(String(a.name), String(b.name)) : String(a.name).localeCompare(String(b.name)); }
+        fav.sort(function (a, b) {
+            var fa = +a.id >= FAKE, fb = +b.id >= FAKE;
+            if (fa !== fb) return fa ? 1 : -1;                      // unavailable ones always at the end
+            var r = 0;
+            if (o.mode === 'name') r = cmpName(a, b);
+            else if (o.mode === 'date') r = (added[+b.id] || 0) - (added[+a.id] || 0);
+            else if (o.mode === 'custom') {
+                var pa = +a.id in pos ? pos[+a.id] : 1e6 + (+a.number || 0), pb = +b.id in pos ? pos[+b.id] : 1e6 + (+b.number || 0);
+                r = pa - pb;
+            }
+            return r || ((+a.number || 0) - (+b.number || 0));
+        });
+    }
+    function setOrderMode(mode) {
+        var o = orderState();
+        o.mode = mode;
+        if (mode === 'custom' && !o.custom.length) { var fav = favArray(); if (fav) o.custom = fav.filter(function (c) { return +c.id < FAKE; }).map(function (c) { return +c.id; }); }
+        save();
+        popup('Ordinea favoritelor: ' + ORDER_NAMES[mode]);
+        log('favourites order: ' + mode);
+        refreshLists('order', 'channel');
+    }
+    function moveFavourite(sc, dir) {
+        var fav = favArray(), sel = null;
+        try { sel = sc.getSelectedChannel(); } catch (e) { }
+        if (!fav || !sel) return;
+        var real = fav.filter(function (c) { return +c.id < FAKE; });
+        var i = -1; for (var k = 0; k < real.length; k++) if (+real[k].id === +sel.id) { i = k; break; }
+        var j = i + dir;
+        if (i < 0 || j < 0 || j >= real.length) { popup(dir < 0 ? 'Este deja primul' : 'Este deja ultimul'); return; }
+        var t = real[i]; real[i] = real[j]; real[j] = t;
+        var o = orderState(); o.mode = 'custom'; o.custom = real.map(function (c) { return +c.id; });
+        save();
+        orderFavourites();
+        try { sc.refreshChannelsMenu(true); } catch (e) { }
+        try { if (dir < 0) sc.key_up(); else sc.key_down(); } catch (e) { }   // the cursor follows the channel
+        popup(String(sel.name) + ' \u2013 poziția ' + (j + 1) + ' din ' + real.length);
+        log('favourite moved ' + sel.id + ' to ' + (j + 1));
+    }
+
+    function listOf(d, key) { return d && Array.isArray(d[key]) ? d[key] : null; }
+
+    function onChannelList(d) {
+        var chans = listOf(d, 'channels');
+        if (!chans || !chans.length || +d.error) return;
+        var sample = chans[0].is_favorited;
+        if (!S.imported.ch) {                     // one-time import of the provider's favourites
+            LAST = { byId: {} };
+            chans.forEach(function (c, i) { c.__i = i; LAST.byId[+c.id] = c; });
+            chans.forEach(function (c) { if (truthy(c.is_favorited)) addChannel(+c.id); });
+            S.imported.ch = true;
+            save();
+            log('imported ' + S.ch.length + ' channel favourites from the provider; local from now on');
+        }
+        var ids = matchChannels(chans);
+        LAST = { byId: {}, chans: chans };
+        chans.forEach(function (c) { LAST.byId[+c.id] = c; c.is_favorited = flagVal(sample, ids[+c.id]); });
+        fakeMap = {};
+        S.ch.forEach(function (f) { if (f.miss) chans.push(fakeChannel(chans[0], f, flagVal(sample, true))); });
+        chans.forEach(function (c) { delete c.__i; delete c.__h; });
+        log('channel list: ' + Object.keys(ids).length + ' favourites, ' + S.ch.filter(function (f) { return f.miss; }).length + ' unavailable; ' + J.stats());
+    }
+
+    function localChannelIds() { return S.ch.filter(function (f) { return !f.miss; }).map(function (f) { return f.id; }); }
+
+    // ------------------------------------------------------------------ films
+    var VC = {};              // film id -> last seen list item (this session)
+    var vlTop = null;         // shape of the last real film list answer
+
+    function vodRec(id) { for (var i = 0; i < S.vod.length; i++) if (S.vod[i].id === id) return S.vod[i]; return null; }
+    function slim(v) {
+        var o = {};
+        for (var k in v) {
+            if (!v.hasOwnProperty(k)) continue;
+            var x = v[k];
+            if (k === 'actions' || k === 'url' || /^__/.test(k)) continue;
+            if (typeof x === 'string' && x.length > 400) x = x.substr(0, 400);
+            if (x && typeof x === 'object' && JSON.stringify(x).length > 600) continue;
+            o[k] = x;
+        }
+        return o;
+    }
+    function posterOf(v) { return abs(v && (v.thumbnail_small || v.thumbnail_big || v.poster || v.thumbnail)); }
+
+    function addFilm(id) {
+        if (id >= FAKE) return;
+        var r = vodRec(id), v = VC[id];
+        if (r) { r.miss = 0; save(); return; }
+        r = { id: id, title: v ? String(v.name || '') : '', year: v ? String(v.year || '') : '', names: v ? [String(v.name || '')] : [], posters: [], obj: v ? slim(v) : { id: id }, added: now(), miss: 0 };
+        var u = posterOf(v);
+        if (u) { var l = img(u, 'v'); r.posters.push(l); J.thumb(l.k, u, 80, 120); }
+        S.vod.push(r);
+        save();
+        log('film favourite added ' + id + ' ' + r.title);
+    }
+    function removeFilm(id) {
+        var r = vodRec(id);
+        if (!r) return;
+        S.vod.splice(S.vod.indexOf(r), 1);
+        save();
+        log('film favourite removed ' + id + ' ' + r.title);
+    }
+
+    /** A film the provider just sent: refresh the record, follow renames/new posters, find missing ones again. */
+    function seeFilm(v) {
+        var id = +v.id;
+        if (!id) return;
+        VC[id] = v;
+        var r = vodRec(id), u = posterOf(v);
+        if (!r) {                                   // a missing favourite that came back under a new id?
+            var n = norm(v.name), y = String(v.year || '');
+            for (var i = 0; i < S.vod.length; i++) {
+                var m = S.vod[i];
+                if (!m.miss || vodRec(id)) continue;
+                var nameOk = m.names.some(function (x) { return norm(x) === n; }) && (!m.year || !y || m.year === y);
+                var h = u ? J.hashOf(u) : '';
+                var posterOk = m.posters.some(function (p) { return p.u === u || (h && p.h && ham(p.h, h) <= 6); });
+                if (nameOk || (posterOk && m.year === y)) { log('film favourite moved ' + m.id + ' -> ' + id + ' ' + v.name); m.id = id; m.miss = 0; r = m; break; }
+            }
+            if (!r) return;
+        }
+        var changed = false;
+        if (r.miss) { r.miss = 0; changed = true; }
+        if (v.name && norm(v.name) !== norm(r.names[0])) { r.names = first(r.names, String(v.name), HIST); r.title = String(v.name); changed = true; }
+        if (v.year && String(v.year) !== r.year) { r.year = String(v.year); changed = true; }
+        if (u && !(r.posters[0] && r.posters[0].u === u)) { var l = img(u, 'v'); r.posters = first(r.posters, l, HIST); J.thumb(l.k, u, 80, 120); changed = true; }
+        if (v.name) { var so = slim(v); if (JSON.stringify(so) !== JSON.stringify(r.obj)) { r.obj = so; changed = true; } }
+        if (changed) save();
+    }
+
+    function favouriteFilmsAnswer(params) {
+        var limit = +params.limit || 20, page = +params.page || 1, t = now();
+        var before = S.vod.length;
+        S.vod = S.vod.filter(function (f) { return !(f.miss && t - f.miss > KEEP_DAYS * DAY); });
+        if (before !== S.vod.length) save();
+        var all = S.vod.slice().sort(function (a, b) { return b.added - a.added; });
+        var sample = vlTop && vlTop.sample;
+        var items = all.slice((page - 1) * limit, page * limit).map(function (f) {
+            var o = JSON.parse(JSON.stringify(f.obj || { id: f.id }));
+            o.id = typeof sample === 'string' ? String(f.id) : f.id;
+            if (!o.name) o.name = f.title || ('#' + f.id);
+            o.is_favorited = (vlTop && typeof vlTop.flag === 'boolean') ? true : 1;
+            if (f.miss) {
+                var p = f.posters[0], g = p ? J.img(p.k, true) : '';
+                o.name = '⊘ ' + (f.title || o.name) + ' — unavailable';
+                if (g) { o.thumbnail_small = g; o.thumbnail_big = g; }
+            }
+            return o;
+        });
+        var d = {};
+        if (vlTop && vlTop.keys) vlTop.keys.forEach(function (k) { d[k] = vlTop.top[k]; });
+        d.error = 0;
+        d.count = all.length;
+        d.videos = items;
+        log('film favourites served locally: ' + items.length + ' of ' + all.length);
+        return d;
+    }
+
+    // a favourite film whose page fails: mark it unavailable and look for it by title
+    function filmFailed(id) {
+        var r = vodRec(id);
+        if (!r) return;
+        if (!r.miss) { r.miss = now(); save(); log('film favourite unavailable ' + id + ' ' + r.title); }
+        if (r.lastSearch && now() - r.lastSearch < DAY) return;
+        r.lastSearch = now();
+        save();
+        passThrough(VIDEO_LIST, { search: r.title, limit: 20, page: 1, video_type: 'non_package' }, function (d) {
+            (listOf(d, 'videos') || []).forEach(seeFilm);
+        });
+    }
+
+    // ------------------------------------------------------------------ the portal's request function
+    var R = null, bypass = 0;
+    function passThrough(u, p, cb) { bypass++; try { R.call(App.data, u, p, cb); } finally { bypass--; } }
+    function reply(cb, obj) { setTimeout(function () { try { if (cb) cb(obj); } catch (e) { log('callback failed ' + e); } }, 20); }
+    function own(p, keys) { for (var k in p) if (p.hasOwnProperty(k) && keys.indexOf(k) < 0) return true; return false; }
+
+    function walkFlags(d, isVideo) {
+        // replace favourite flags in any list of channels/films in the answer
+        var seen = 0;
+        (function walk(o, depth) {
+            if (!o || typeof o !== 'object' || depth > 4) return;
+            if (Array.isArray(o)) { o.forEach(function (x) { walk(x, depth + 1); }); return; }
+            if ('is_favorited' in o && 'id' in o && typeof o.is_favorited !== 'object') {
+                var id = +o.id, on = isVideo ? !!(vodRec(id) && !vodRec(id).miss) : (id >= FAKE ? !!recByFake(id) : !!(chanRec(id) && !chanRec(id).miss));
+                if (isVideo) seeFilm(o);
+                o.is_favorited = flagVal(o.is_favorited, on || (isVideo && !!vodRec(+o.id)));
+                seen++;
+            }
+            for (var k in o) if (o.hasOwnProperty(k) && o[k] && typeof o[k] === 'object') walk(o[k], depth + 1);
+        })(d, 0);
+        if (!isVideo && d && Array.isArray(d.is_favorited)) {          // accountsettingsinfo: a plain list of ids
+            var str = typeof d.is_favorited[0] === 'string';
+            d.is_favorited = localChannelIds().map(function (i) { return str ? String(i) : i; });
+        }
+        return seen;
+    }
+
+    function wrap(u, params, cb) {
+        var p = pathOf(u), P = params && typeof params === 'object' ? params : null, isVideo = /video/.test(p);
+        if (bypass || !P) return null;
+
+        // ---- writes: never sent to the provider
+        if (/settings\/save\/?$/.test(p) && ('favorite_channel' in P || 'unfavorite_channel' in P)) {
+            if ('favorite_channel' in P) addChannel(+P.favorite_channel);
+            if ('unfavorite_channel' in P) removeChannel(+P.unfavorite_channel);
+            if (own(P, ['favorite_channel', 'unfavorite_channel'])) {
+                var rest = {}; for (var k in P) if (k !== 'favorite_channel' && k !== 'unfavorite_channel') rest[k] = P[k];
+                return { forward: rest };
+            }
+            reply(cb, { error: 0 });
+            refreshLists('channel favourite', 'channel');
+            return { done: true };
+        }
+        if (/video\/settings\/set\/?$/.test(p) && 'is_favorited' in P) {
+            if (truthy(P.is_favorited)) addFilm(+P.vid); else removeFilm(+P.vid);
+            if (own(P, ['vid', 'is_favorited'])) {
+                var r2 = {}; for (var k2 in P) if (k2 !== 'is_favorited') r2[k2] = P[k2];
+                refreshLists('film favourite', 'film');
+                return { forward: r2 };
+            }
+            reply(cb, { error: 0 });
+            refreshLists('film favourite', 'film');
+            return { done: true };
+        }
+        // ---- the Favorites "edit list" screen saves through account/channels/update: keep the favourite part here
+        if (/account\/channels\/update\/?$/.test(p)) {
+            var list = null;
+            for (var key in P) if (P.hasOwnProperty(key) && Array.isArray(P[key]) && P[key].length && P[key][0] && 'channel_id' in P[key][0]) list = P[key];
+            if (list) {
+                var n = 0;
+                list.forEach(function (it) {
+                    if (!('is_favorited' in it)) return;
+                    if (truthy(it.is_favorited) || it.is_favorited === true) addChannel(+it.channel_id); else removeChannel(+it.channel_id);
+                    delete it.is_favorited; n++;
+                });
+                log('edit list: ' + n + ' favourite changes kept on the TV; hidden/parental settings forwarded');
+                refreshLists('edit list', 'channel');
+                return { forward: P };
+            }
+        }
+        // ---- requests about an unavailable (greyed) channel
+        if (+P.cid >= FAKE) { reply(cb, { error: 404 }); return { done: true }; }
+        // ---- the films Favorites genre, from the TV
+        if (isVideo && /video\/list\/?$/.test(p) && truthy(P.favorited_only)) {
+            if (S.imported.vod) { reply(cb, favouriteFilmsAnswer(P)); return { done: true }; }
+            return null;   // import still pending: let this one through (it is imported on the way back)
+        }
+        return null;
+    }
+
+    function onAnswer(u, params, d) {
+        var p = pathOf(u), P = params || {}, isVideo = /video/.test(p);
+        if (!d || typeof d !== 'object') return;
+        if (isVideo && /video\/list\/?$/.test(p) && Array.isArray(d.videos)) {
+            var keys = []; for (var k in d) if (d.hasOwnProperty(k) && k !== 'videos' && k !== 'count' && k !== 'error') keys.push(k);
+            vlTop = { keys: keys, top: d, sample: d.videos[0] && d.videos[0].id, flag: d.videos[0] && d.videos[0].is_favorited };
+            if (truthy(P.favorited_only) && !S.imported.vod) importFilms(d, P);
+        }
+        if (/channel\/list\/?$/.test(p) && !P.search) onChannelList(d);
+        else walkFlags(d, isVideo);
+        if (isVideo && /video\/detail\/?$/.test(p)) {
+            if (+d.error) filmFailed(+P.vid || +P.id); else if (d.id) seeFilm(d);
+        }
+    }
+
+    function importFilms(d, P) {
+        (listOf(d, 'videos') || []).forEach(function (v) { VC[+v.id] = v; if (!vodRec(+v.id)) addFilm(+v.id); });
+        var count = +d.count || 0, page = +P.page || 1, limit = +P.limit || (d.videos || []).length || 20;
+        if (page * limit < count && page < 50) {
+            passThrough(VIDEO_LIST, { favorited_only: 1, limit: limit, page: page + 1, video_type: 'non_package' }, function (d2) { if (d2 && !+d2.error) importFilms(d2, { page: page + 1, limit: limit }); });
+            return;
+        }
+        S.imported.vod = true;
+        save();
+        log('imported ' + S.vod.length + ' film favourites from the provider; local from now on');
+    }
+
+    // The channel list's favourite key is the blue button, which Fire TV remotes don't have. The portal already
+    // routes a long press of OK to key_long_enter (off by default for this provider): make it toggle the favourite.
+    function patchKeys() {
+        try {
+            var s = window.App && App.tvChannelsScreen;
+            if (!s || typeof s.key_blue !== 'function') return false;
+            if (s.__dfxLong) return true;
+            s.key_long_enter = function () { log('long OK in the channel list: favourite on/off'); return this.key_blue.apply(this, arguments); };
+            s.__dfxLong = 1;
+            log('long OK in the channel list = favourite on/off');
+            return true;
+        } catch (e) { return false; }
+    }
+    // Dinbox's Java side detects the long press itself and calls the page's onLongKeyEnter(). Make a long OK add or
+    // remove a favourite on whatever list is on screen: find the screen's own favourite function (the one that
+    // calls the portal's favourite requests) and run it; otherwise fall back to the portal's own handler.
+    var FAV_RE = /requestSettingsSave(Un)?[Ff]avoriteChannel|requestVideoSettingsSetFavorite|requestCameraSettingsSetFavorite|is_favorited|[Ff]avou?rite/;
+    var favFnCache = {};
+    function favFunctionOf(screen, name) {
+        if (name in favFnCache) return favFnCache[name];
+        var best = null, score = -1, names = [];
+        for (var k in screen) {
+            if (!/^key_|[Ff]avou?rit/.test(k) || typeof screen[k] !== 'function' || /^key_long_/.test(k)) continue;
+            var src = '';
+            try { src = Function.prototype.toString.call(screen[k]); } catch (e) { }
+            if (!FAV_RE.test(src) && !/[Ff]avou?rit/.test(k)) continue;
+            // prefer a function that toggles (calls both add and remove requests), then colour keys, then anything
+            var sc = (/Unfavorite|is_favorited\s*\)\s*\{|is_favorited\?|\.is_favorited\)/.test(src) ? 4 : 0) + (/requestSettingsSave|requestVideoSettingsSetFavorite/.test(src) ? 2 : 0) + (k === 'key_blue' ? 1 : 0);
+            names.push(k + ':' + sc);
+            if (sc > score) { score = sc; best = k; }
+        }
+        log('long OK: favourite functions on screen ' + name + ': ' + (names.join(' ') || 'none'));
+        favFnCache[name] = score >= 2 ? best : null;   // must really call a favourite request
+        return favFnCache[name];
+    }
+    // A small message in the middle of the screen: fades in, stays ~1.5 s, fades out. Doesn't take the focus.
+    var noteEl = null, noteT1 = null, noteT2 = null, noteDismissOnKey = false;
+    function dismissTip() { if (noteDismissOnKey) { noteDismissOnKey = false; try { hideNote(); } catch (e) { } } }
+    try { document.addEventListener('keydown', dismissTip, true); } catch (e) { }
+    function centerNote(msg, ms) {
+        var b = document.body;
+        if (!b) return false;
+        if (!noteEl) {
+            noteEl = document.createElement('div');
+            noteEl.setAttribute('aria-live', 'polite');
+            noteEl.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;' +
+                'max-width:60%;padding:14px 28px;border-radius:12px;background:rgba(20,22,30,0.82);color:#fff;' +
+                'font:500 26px/1.3 Roboto,Arial,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.35);' +
+                'pointer-events:none;opacity:0;transition:opacity 220ms ease;white-space:pre-line;';
+            b.appendChild(noteEl);
+        }
+        noteEl.textContent = msg;
+        noteDismissOnKey = false;
+        clearTimeout(noteT1); clearTimeout(noteT2);
+        noteEl.style.display = 'block';
+        void noteEl.offsetWidth;            // restart the fade if a message is already showing
+        noteEl.style.opacity = '1';
+        if (ms !== 0) {
+            noteT1 = setTimeout(function () { noteEl.style.opacity = '0'; }, ms || 1600);
+            noteT2 = setTimeout(function () { noteEl.style.display = 'none'; }, (ms || 1600) + 300);
+        }
+        return true;
+    }
+    function hideNote() {
+        if (!noteEl) return;
+        clearTimeout(noteT1); clearTimeout(noteT2);
+        noteEl.style.opacity = '0';
+        noteT2 = setTimeout(function () { noteEl.style.display = 'none'; }, 300);
+    }
+    function popup(msg, ms) {
+        try { if (centerNote(String(msg), ms)) return; } catch (e) { log('note failed ' + e); }
+        try { if (J.toast) { J.toast(String(msg)); return; } } catch (e) { }
+        try { App.popupMessageScreen.setMessageText(msg); App.display.showPopupScreen('popup-message'); } catch (e) { log('popup failed ' + e); }
+    }
+    function lang(k, d) { try { var v = App.lang.get(k); return v && v !== k ? v : d; } catch (e) { return d; } }
+    // the highlighted channel or film on a screen, found through the screen's own getter
+    function selectedItem(screen) {
+        for (var k in screen) {
+            if (typeof screen[k] !== 'function' || !/^get(Selected|Current|Focused|Active)?(Channel|Video|Film|Movie|Item|Content|Element)?$/.test(k) || k === 'get') continue;
+            if (/Screen|Name|Id$|Index|Category|Mode|Genre/.test(k)) continue;
+            var o = null;
+            try { if (screen[k].length === 0) o = screen[k](); } catch (e) { }
+            if (o && typeof o === 'object' && 'id' in o && 'is_favorited' in o) return { fn: k, item: o };
+        }
+        return null;
+    }
+    function isFilm(o) { return 'thumbnail_small' in o || 'thumbnail_big' in o || 'actions' in o || 'kinopoisk_rating' in o || 'year' in o && !('icon' in o); }
+    function toggleItem(sel, where) {
+        var o = sel.item, id = +o.id, on = truthy(o.is_favorited) || o.is_favorited === true;
+        var nm = o.name || ('#' + id);
+        if (isFilm(o)) {
+            log('long OK on ' + where + ': film ' + id + ' ' + (on ? 'remove' : 'add') + ' (' + sel.fn + ')');
+            App.data.requestVideoSettingsSetFavorite({ vid: id, is_favorited: on ? 0 : 1 }, function (err) {
+                if (+err === 0) { o.is_favorited = !on; popup(nm + (on ? ' \u2013 ' + lang('video-unfavorited-msg', 'eliminat din favorite') : ' \u2013 ' + lang('video-favorited-msg', 'adăugat la favorite'))); }
+            });
+        } else {
+            log('long OK on ' + where + ': channel ' + id + ' ' + (on ? 'remove' : 'add') + ' (' + sel.fn + ')');
+            var f = on ? App.data.requestSettingsSaveUnfavoriteChannel : App.data.requestSettingsSaveFavoriteChannel;
+            f.call(App.data, { cid: id }, function (err) {
+                if (+err === 0) {
+                    o.is_favorited = !on;
+                    popup(lang('label-channel', 'Canal') + ' ' + nm + lang(on ? 'channel-unfavorited-msg' : 'channel-favorited-msg', on ? ' eliminat din favorite' : ' adăugat la favorite'));
+                }
+            });
+        }
+    }
+    function patchLongKey() {
+        var orig = window.onLongKeyEnter;
+        if (orig && orig.__dfx) return true;
+        var W = function () {
+            dismissTip();
+            var name = '?';
+            try {
+                var d = App.display; name = d.getCurrentScreenName ? d.getCurrentScreenName() : '?';
+                var pop = d.getCurrentPopupScreen ? d.getCurrentPopupScreen() : null, popOpen = false;
+                try { popOpen = !!(pop && pop.getId && Helper.isVisible(pop.getId())); } catch (e) { }
+                if (popOpen) { log('long OK on ' + name + ': popup open, ignored'); return; }
+                var screen = d.getCurrentScreen ? d.getCurrentScreen() : null;
+                if (!screen) { log('long OK: no screen'); return; }
+                var fn = favFunctionOf(screen, name);
+                if (fn) { log('long OK on ' + name + ': ' + fn); screen[fn](); return; }
+                var sel = selectedItem(screen);
+                if (sel) { toggleItem(sel, name); return; }
+                var names = [];
+                for (var k in screen) if (typeof screen[k] === 'function' && /select|current|focus|channel|video|item|favou?r|blue|enter/i.test(k)) names.push(k);
+                log('long OK on ' + name + ': nothing to favourite here; functions: ' + names.join(' '));
+            } catch (e) { log('long OK error ' + e); }
+        };
+        W.__dfx = 1;
+        window.onLongKeyEnter = W;
+        return typeof orig === 'function';
+    }
+    // Version and build number under the user ID on the start screen. The label is put INTO the page's top bar,
+    // right below the ID, so it is shown and hidden together with it (no guessing which screen is on display).
+    (function versionLabel() {
+        var text = '';
+        try { text = J.version ? J.version() : ''; } catch (e) { }
+        if (!text) return;
+        var lbl = null, idEl = null, logged = '';
+        function visible(e) {
+            return !!e && document.body.contains(e) && e.offsetParent !== null && e.offsetWidth > 0;
+        }
+        function findId() {
+            if (visible(idEl) && /^\d{4,12}$/.test((idEl.textContent || '').trim())) return idEl;
+            idEl = null;
+            var all = document.body ? document.body.getElementsByTagName('*') : [];
+            for (var i = 0; i < all.length; i++) {
+                var e = all[i];
+                if (e === lbl || e.children.length) continue;
+                if (!/^\d{4,12}$/.test((e.textContent || '').trim()) || !visible(e)) continue;
+                var r = e.getBoundingClientRect();
+                if (r.top >= 0 && r.top < window.innerHeight * 0.15 && r.left < window.innerWidth * 0.5) { idEl = e; break; }
+            }
+            return idEl;
+        }
+        function place() {
+            try {
+                var id = findId();
+                if (!id) return;
+                var parent = id.parentNode;
+                if (!lbl) {
+                    lbl = document.createElement('div');
+                    lbl.className = 'dfx-version';
+                    lbl.textContent = text;
+                    lbl.style.cssText = 'position:absolute;z-index:5;pointer-events:none;white-space:nowrap;margin:0;padding:0;' +
+                        'font:400 17px/1.2 Roboto,Arial,sans-serif;color:rgba(255,255,255,0.55);';
+                }
+                if (lbl.parentNode !== parent) {
+                    if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+                    parent.appendChild(lbl);
+                }
+                var left = id.offsetLeft, top = id.offsetTop + id.offsetHeight + 4;
+                if (id.offsetParent !== parent && id.offsetParent) {   // offsets relative to the parent
+                    var pr = parent.getBoundingClientRect(), ir = id.getBoundingClientRect();
+                    left = ir.left - pr.left; top = ir.bottom - pr.top + 4;
+                }
+                lbl.style.left = Math.round(left) + 'px';
+                lbl.style.top = Math.round(top) + 'px';
+                var where = (parent.id || parent.className || parent.tagName);
+                if (where !== logged) { logged = where; log('version label placed under the user ID (in ' + String(where).slice(0, 60) + ')'); }
+            } catch (e) { }
+        }
+        setInterval(place, 700);
+        log('version label: ' + text);
+    })();
+    var tipsShown = 0;
+    function favouritesHint(sc) {
+        if (!S.hints || S.hintsV !== 2) { S.hints = 0; S.hintsV = 2; }   // tip text/duration changed: show it again
+        if (S.hints >= 3 || tipsShown) return;
+        tipsShown = 1; S.hints++; save();
+        popup('Favorite: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută canalul \u00b7 OK ținut apăsat = elimină', 10000);
+        noteDismissOnKey = true;   // the tip goes away at the first button press
+    }
+    function patchAppKeys() {
+        var orig = window.onAppKeyEvent;
+        if (typeof orig !== 'function') return false;
+        if (orig.__dfx) return true;
+        var W = function (code) {
+            dismissTip();
+            try {
+                var d = App.display, name = d.getCurrentScreenName ? d.getCurrentScreenName() : '';
+                var sc = d.getCurrentScreen ? d.getCurrentScreen() : null;
+                var pop = d.getCurrentPopupScreen ? d.getCurrentPopupScreen() : null, popOpen = false;
+                try { popOpen = !!(pop && pop.getId && Helper.isVisible(pop.getId())); } catch (e) { }
+                if (sc && !popOpen && inFavourites(sc) && typeof sc.getSelectedChannel === 'function') {
+                    code = +code;
+                    if (code === 82) { var o = orderState(); setOrderMode(ORDER_CYCLE[(ORDER_CYCLE.indexOf(o.mode) + 1) % ORDER_CYCLE.length]); return; }
+                    if (code === 89) { moveFavourite(sc, -1); return; }
+                    if (code === 90) { moveFavourite(sc, +1); return; }
+                }
+            } catch (e) { log('key error ' + e); }
+            return orig.apply(this, arguments);
+        };
+        W.__dfx = 1;
+        window.onAppKeyEvent = W;
+        log('remote keys hooked (Favorites: menu = order, rewind/forward = move)');
+        return true;
+    }
+    if (!patchAppKeys()) { var ak = 0, ai = setInterval(function () { if (patchAppKeys() || ++ak > 240) clearInterval(ai); }, 500); }
+    // a short tip the first few times Favorites is opened
+    setInterval(function () {
+        try { var sc = App.display.getCurrentScreen(); if (sc && inFavourites(sc)) favouritesHint(sc); else tipsShown = 0; } catch (e) { }
+    }, 700);
+    patchLongKey();
+    if (!patchKeys()) { var kt = 0, ki = setInterval(function () { patchLongKey(); if (patchKeys() || ++kt > 240) clearInterval(ki); }, 500); }
+
+    function hook() {
+        try {
+            if (!window.App || !App.data || typeof App.data.request !== 'function' || App.data.request.__dfxFav) return false;
+            R = App.data.request;
+            var W = function (u, params, cb) {
+                var args = [].slice.call(arguments), w = null;
+                try { w = wrap(u, params, cb); } catch (e) { log('request hook error ' + e); }
+                if (w && w.done) return;
+                if (w && w.forward) args[1] = w.forward;
+                if (typeof cb === 'function' && !bypass) {
+                    var P = args[1];
+                    args[2] = function (d) {
+                        try { onAnswer(u, P, d); } catch (e) { log('answer hook error ' + e); }
+                        var res = cb.apply(this, arguments);
+                        if (/channel\/list\/?$/.test(pathOf(u))) { try { syncFavouritesInMemory(); orderFavourites(); } catch (e) { } }
+                        return res;
+                    };
+                }
+                return R.apply(this, args);
+            };
+            W.__dfxFav = 1;
+            App.data.request = W;
+            log('favourites active: ' + S.ch.length + ' channels, ' + S.vod.length + ' films stored; ' + J.stats());
+            if (!S.imported.vod) setTimeout(startFilmImport, 4000);
+            return true;
+        } catch (e) { log('hook failed ' + e); return false; }
+    }
+
+    function startFilmImport() {
+        if (S.imported.vod) return;
+        try {
+            if (!App.data.getAuthKey || !App.data.getAuthKey()) { setTimeout(startFilmImport, 3000); return; }
+            log('importing film favourites from the provider');
+            passThrough(VIDEO_LIST, { favorited_only: 1, limit: 50, page: 1, video_type: 'non_package' }, function (d) {
+                if (d && !+d.error && Array.isArray(d.videos)) importFilms(d, { page: 1, limit: 50 });
+                else log('film import failed, will retry next start');
+            });
+        } catch (e) { log('film import error ' + e); }
+    }
+
+    // ------------------------------------------------------------------ callbacks from DfxFav
+    window.DfxFavs = {
+        onThumb: function (key, hash) {
+            if (!hash) return;
+            var ch = false;
+            S.ch.forEach(function (f) { f.logos.forEach(function (l) { if (l.k === key && !l.h) { l.h = hash; ch = true; } }); });
+            S.vod.forEach(function (f) { f.posters.forEach(function (l) { if (l.k === key && !l.h) { l.h = hash; ch = true; } }); });
+            if (ch) save();
+        },
+        onHashes: function () {
+            matchChannels.hashing = false;
+            if (!LAST || !LAST.chans) return;
+            var real = LAST.chans.filter(function (c) { return +c.id < FAKE; });
+            var ids = matchChannels(real);
+            try {   // apply to the lists already on screen
+                var n = 0;
+                Object.keys(ids).forEach(function (id) { var c = App.data.getChannelById(+id); if (c && c.is_favorited !== true) { c.is_favorited = true; n++; } });
+                if (n) { App.data.refreshNumberOfFavoritedChannels(); log('found ' + n + ' favourites again by logo'); }
+            } catch (e) { }
+        },
+        // centered message from the Java side (player): ms = how long, 0 = until hidden
+        note: function (msg, ms) { try { centerNote(String(msg), +ms); } catch (e) { } },
+        hideNote: function () { try { hideNote(); } catch (e) { } },
+        // for tests and diagnostics
+        _store: function () { return S; },
+        _match: matchChannels,
+        _onChannelList: onChannelList,
+        _wrap: wrap,
+        _onAnswer: onAnswer
+    };
+
+    if (!hook()) { var tries = 0, iv = setInterval(function () { if (hook() || ++tries > 120) clearInterval(iv); }, 250); }
+})();

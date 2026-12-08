@@ -11,7 +11,8 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix10 | 2060110 | **2480019** | 5 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix11-beta | 2060111 | *soon* | 8 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix10 | 2060110 | **2480019** | 5 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
 | fix7 | 2060107 | **4194790** | 1 Dec 2026 | tested on Fire OS 8 | VLC |
@@ -22,7 +23,38 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix10 (versionCode 2060110) - 5 Dec 2026 - latest release
+## 2.6.1-fix11-beta (versionCode 2060111) - 8 Dec 2026 - latest release (beta)
+Download: [Dinbox-2.6.1-fix11-beta.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk)
+Also contains everything from fix1 to fix10 (below).
+
+* **Local favourites.** New class `dinboxfix.Favs` (JavaScript interface `DfxFav`, attached in `vy1.d`
+  after Dinbox's own interface) and the page script `assets/dinboxfix/favs.js` (injected from
+  `StbPlayer$d.onPageFinished`). The script wraps the portal's `App.data.request`: favourite writes
+  (`settings/save` favorite_channel / unfavorite_channel, `video/settings/set` is_favorited, and the
+  favourite part of `account/channels/update` from the *edit list* screen) are answered on the TV and
+  never sent; favourite flags in every channel and film list are replaced with the TV's own; the film
+  Favorites genre is served locally. One-time import of the provider's favourites at the first start.
+* **Matching across provider list changes:** each favourite keeps its ID, last 3 names and last 3
+  logos/posters (96×96 / 80×120 WebP, all packed in one file) with a 64-bit difference hash; matched by
+  ID + name/logo, then name, looser name (SD→HD), unique logo; unmatched ones are kept 90 days as greyed
+  placeholder entries (`⊘ … — unavailable`, no stream, requests answered `{error:404}`).
+* **Hold OK = add/remove favourite on any list:** Dinbox's Java side already turns a long OK into the
+  page call `onLongKeyEnter()`; the script routes it to the highlighted channel (`getSelectedChannel`) or
+  film (`getSelectedVideo`). Centered fading message; lists rebuilt at once with the cursor kept
+  (`refreshChannelList(true,false,false,true)`, `refreshChannelsMenu(true)`).
+* **Favourites order (channels):** list / name (Romanian collation) / date added / custom, applied in
+  place to the portal's Favorites list; Menu (`onAppKeyEvent(82)`) cycles it, ⏪/⏩ (89/90) move a channel.
+* **Favourites backup:** `dinboxfix.FavsProvider` (`content://tv.dinboxtv.stb.dinboxfix/store` and
+  `/thumbs`, permission `android.permission.DUMP`, so adb only), used by
+  `installer/Backup-Favourites.bat` and `Restore-Favourites.bat`.
+* **Empty stream:** an HLS playlist with no tags (ExoPlayer `ParserException` "could not identify any
+  tags") no longer switches to VLC or reaches the portal; `ExoPlay.Empty` shows a countdown and retries
+  every 10 s, 6 times, then a timeout message (hooks in `w10.i`, `w10.stop`, `w10.release`).
+* **Version label** (`Favs.version()`) under the user ID in the start screen's top bar.
+* Patch `0011-local-favourites.diff`; sources `patch/Favs.java`, `FavsProvider.java`, `ExoPlay.java`,
+  `favs.js`; simulation test `tests/favourites-sim.js` (node).
+
+## 2.6.1-fix10 (versionCode 2060110) - 5 Dec 2026 - previous version (stable)
 Download: [Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) · Downloader code **2480019**
 Also contains everything from fix1 to fix9 (below).
 

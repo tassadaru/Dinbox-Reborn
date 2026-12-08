@@ -83,6 +83,7 @@ public final class ExoPlay {
     public static void onState(w10 w, int state) {
         Log.i(TAG, "ExoPlayer state " + state + " (1 idle, 2 buffering, 3 ready, 4 ended)");
         if (state != 3) return;
+        Empty.playing();
         try {
             PlayerView pv = (PlayerView) field(w, "a");
             if (pv == null) return;
@@ -109,10 +110,11 @@ public final class ExoPlay {
         }
     }
 
-    /** w10$b.A: ExoPlayer error. Returns true if the channel is being replayed with VLC. */
+    /** w10$b.A: ExoPlayer error. Returns true if the channel is being replayed with VLC (or retried here). */
     public static boolean onError(w10 w, e00 e) {
         try {
             Log.w(TAG, "ExoPlayer error type " + e.g + ": " + e.getMessage(), e);
+            if (emptyPlaylist(e)) return Empty.failed();
             String why = formatProblem(e);
             if (why == null) return false;
             return toVlc(why);
@@ -128,6 +130,116 @@ public final class ExoPlay {
             return toVlc("media not supported");
         } catch (Throwable t) {
             return false;
+        }
+    }
+
+    // ---------------------------------------------------------------- empty stream (fix11)
+
+    /** The provider answered with an HLS playlist that has no tags at all (just "#EXTM3U"): nothing to play. */
+    private static boolean emptyPlaylist(e00 e) {
+        if (e.g != 0) return false;
+        for (Throwable t = e.getCause(); t != null; t = t.getCause()) {
+            if (t instanceof aw0) {
+                String m = String.valueOf(t.getMessage());
+                return m.indexOf("could not identify any tags") >= 0;
+            }
+            if (t.getCause() == t) break;
+        }
+        return false;
+    }
+
+    /** w10.i(url): a stream is being opened. */
+    public static void onUrl(String url) {
+        Empty.newUrl(url);
+    }
+
+    /** w10.stop / w10.release: playback stopped (channel change, leaving the player). */
+    public static void onStopped() {
+        Empty.stopped();
+    }
+
+    /**
+     * Empty stream: instead of switching players and retrying the same link every second or two, show a
+     * centered message with a countdown, retry the stream every 10 s, and give up after 6 tries (1 minute)
+     * with a centered timeout message. Any channel change or stop cancels it; a stream that starts cancels it.
+     */
+    static final class Empty implements Runnable {
+        static final int WAIT_S = 10, TRIES = 6;
+        static String url;          // the link being retried
+        static int tries;           // retries done for this link
+        static int left;            // seconds until the next retry
+        static boolean busy;        // our own retry is reopening the stream
+        static boolean timedOut;
+        static boolean waiting;     // a countdown is running: further errors of the same try are ignored
+        static final Empty TICK = new Empty();
+
+        static boolean failed() {
+            if (lastRx0 == null || lastUrl == null) return false;
+            if (!lastUrl.equals(url)) { url = lastUrl; tries = 0; timedOut = false; waiting = false; }
+            if (waiting) return true;
+            MAIN.removeCallbacks(TICK);
+            if (tries >= TRIES) {
+                if (!timedOut) {
+                    timedOut = true;
+                    Log.i(TAG, "empty stream: gave up after " + TRIES + " tries");
+                    Favs.note("Canalul nu este disponibil acum.\nÎncearcă mai târziu sau alege alt canal.", 8000);
+                }
+                return true;
+            }
+            left = WAIT_S;
+            waiting = true;
+            Log.i(TAG, "empty stream from the provider (playlist without content): retry " + (tries + 1) + "/" + TRIES + " in " + WAIT_S + " s");
+            MAIN.post(TICK);
+            return true;    // handled: no VLC switch, no error to the portal
+        }
+
+        @Override
+        public void run() {
+            if (url == null || lastRx0 == null) return;
+            if (left > 0) {
+                Favs.note("Canalul nu transmite momentan.\nReîncerc în " + left + " s (" + (tries + 1) + "/" + TRIES + ")", 0);
+                left--;
+                MAIN.postDelayed(this, 1000);
+                return;
+            }
+            tries++;
+            waiting = false;
+            Favs.note("Reîncerc… (" + tries + "/" + TRIES + ")", 0);
+            Log.i(TAG, "empty stream: retry " + tries + "/" + TRIES);
+            busy = true;
+            try {
+                FrameRate.generation++;
+                Object n = field(lastRx0, "n");
+                if (n instanceof fp1) ((fp1) n).i(url);
+                lastRx0.F();
+            } catch (Throwable t) {
+                Log.w(TAG, "empty stream retry failed", t);
+            } finally {
+                busy = false;
+            }
+        }
+
+        static void newUrl(String u) {
+            if (busy || url == null) return;
+            if (!url.equals(u)) cancel("another stream");
+        }
+
+        static void stopped() {
+            if (busy || url == null) return;
+            cancel("playback stopped");
+        }
+
+        static void playing() {
+            if (url == null) return;
+            if (tries > 0) Log.i(TAG, "empty stream: the channel plays again after " + tries + " retries");
+            cancel(null);
+        }
+
+        static void cancel(String why) {
+            MAIN.removeCallbacks(TICK);
+            if (why != null) Log.i(TAG, "empty stream: retries cancelled (" + why + ")");
+            if (!timedOut) Favs.hideNote();
+            url = null; tries = 0; timedOut = false; waiting = false;
         }
     }
 
