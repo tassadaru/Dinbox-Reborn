@@ -126,6 +126,10 @@ RO={
         "Testat pe un Fire TV Stick 4K: live și VOD, cu ExoPlayer și VLC."]),
 }
 LATEST=max(k for k in V if k in sums)
+# House rules: every published release needs a Downloader code and a Romanian text (Romanian is the default language).
+missing=[n for n in sums if n not in CODES or n not in RO or n not in V]
+if missing:
+    sys.exit("STOP: fix%s needs an entry in V (English), RO (Romanian) and CODES (Downloader code from go.aftvnews.com) before the notes can be generated." % ", fix".join(map(str,missing)))
 def body(n, sfx=''):
     v=V[n]; r=RO[n]; out=[]
     code=CODES.get(n)

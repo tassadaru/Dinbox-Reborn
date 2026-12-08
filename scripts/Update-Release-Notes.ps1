@@ -2,6 +2,7 @@
 # (v2.6.1-fixN) of tassadaru/Dinbox-Reborn, and sets each release title.
 # Uses the GitHub CLI (gh) with YOUR GitHub login. Nothing is changed until you answer y.
 $ErrorActionPreference = 'Stop'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8; $OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 $Repo  = 'tassadaru/Dinbox-Reborn'
 $Notes = Join-Path (Split-Path $PSScriptRoot -Parent) 'docs\release-notes'
 Write-Host "`n=== Update the GitHub release texts of $Repo ===`n" -ForegroundColor Cyan
@@ -23,7 +24,8 @@ $files = Get-ChildItem $Notes -Filter 'fix*.md' | Sort-Object { [int]($_.BaseNam
 if (-not $files) { Write-Host "No files in $Notes" -ForegroundColor Red; Read-Host 'Press Enter to close'; exit 1 }
 $plan = foreach ($f in $files) {
     $tag   = "v2.6.1-$($f.BaseName)"
-    $first = (Get-Content $f.FullName | Where-Object { $_ -match '^\*\*Dinbox Reborn' } | Select-Object -First 1)
+    # -Encoding UTF8: Windows PowerShell 5.1 otherwise reads the file as ANSI and garbles Romanian letters in the title
+    $first = (Get-Content $f.FullName -Encoding UTF8 | Where-Object { $_ -match '^\*\*Dinbox Reborn' } | Select-Object -First 1)
     $title = if ($first -match '^\*\*(Dinbox Reborn [^*]+)\*\*') { $Matches[1] } else { "Dinbox Reborn 2.6.1-$($f.BaseName)" }
     [pscustomobject]@{ Tag = $tag; Title = $title; File = $f.FullName }
 }
