@@ -7,21 +7,21 @@ A plain-language summary is in the [README's version history](README.md#version-
 code-level details in [docs/TECHNICAL.md](docs/TECHNICAL.md). Paste-ready GitHub release descriptions
 for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
-| Version | versionCode | Date | Status | Main player |
-|---|---|---|---|---|
-| fix10 | 2060110 | 5 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
-| fix9 | 2060109 | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
-| fix8 | 2060108 | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
-| fix7 | 2060107 | 1 Dec 2026 | tested on Fire OS 8 | VLC |
-| fix6 | 2060106 | 1 Dec 2026 | superseded by fix7 | VLC |
-| fix5 | 2060105 | 1 Dec 2026 | superseded | VLC |
-| fix4 | 2060104 | 1 Dec 2026 | superseded | VLC |
-| fix3 | 2060103 | 1 Dec 2026 | superseded (stayed at 60 Hz) | VLC |
-| fix2 | 2060102 | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
-| fix1 | 2060100 | 30 Nov 2026 | not published | ExoPlayer |
+| Version | versionCode | Downloader code | Date | Status | Main player |
+|---|---|---|---|---|---|
+| fix10 | 2060110 | **2480019** | 5 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
+| fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
+| fix7 | 2060107 | **4194790** | 1 Dec 2026 | tested on Fire OS 8 | VLC |
+| fix6 | 2060106 | **4293104** | 1 Dec 2026 | superseded by fix7 | VLC |
+| fix5 | 2060105 | **1307992** | 1 Dec 2026 | superseded | VLC |
+| fix4 | 2060104 | **7785890** | 1 Dec 2026 | superseded | VLC |
+| fix3 | 2060103 | **6545975** | 1 Dec 2026 | superseded (stayed at 60 Hz) | VLC |
+| fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
+| fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
 ## 2.6.1-fix10 (versionCode 2060110) - 5 Dec 2026 - latest release
-Download: [Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk)
+Download: [Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) · Downloader code **2480019**
 Also contains everything from fix1 to fix9 (below).
 
 * **Aspect ratio for both players, live and VOD.** New class `dinboxfix.Aspect`: one list of five
@@ -45,7 +45,7 @@ Also contains everything from fix1 to fix9 (below).
   (Fit 1920x800, Zoom 2592x1080, 4:3 1440x1080, 16:9 and Fill full screen).
 
 ## 2.6.1-fix9 (versionCode 2060109) - 1 Dec 2026 - superseded by fix10
-Download: [Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk)
+Download: [Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) · Downloader code **8127283**
 Also contains everything from fix1 to fix8 (below).
 
 * **All audio tracks of HLS streams reach the player.** ExoPlayer 2.14's TS reader identified HLS
@@ -64,7 +64,7 @@ Also contains everything from fix1 to fix8 (below).
 * Known problem (fixed in fix10): aspect-ratio options didn't work properly with either player.
 
 ## 2.6.1-fix8 (versionCode 2060108) - 1 Dec 2026 - superseded by fix9
-Download: [Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk)
+Download: [Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) · Downloader code **7533711**
 Also contains everything from fix1 to fix7 (below).
 
 * **ExoPlayer is the main player, VLC the fallback.** `no1.d()` always returns `exoplayer` (the
@@ -86,7 +86,7 @@ Also contains everything from fix1 to fix7 (below).
   audio track to ExoPlayer, so Dinbox's audio menu had nothing to choose.
 
 ## 2.6.1-fix7 (versionCode 2060107) - 1 Dec 2026 - last VLC-only version
-Download: [Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk)
+Download: [Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk) · Downloader code **4194790**
 Also contains everything from fix1 to fix6 (below).
 
 * **Frame-rate switch works on Fire OS 8.** Fire OS ignores `Surface.setFrameRate`, so the TV
@@ -100,7 +100,7 @@ Also contains everything from fix1 to fix6 (below).
   `android.media.AudioTrack`.
 
 ## 2.6.1-fix6 (versionCode 2060106) - 1 Dec 2026 - superseded by fix7 (stereo only and 60 Hz on Fire OS 8)
-Download: [Dinbox-2.6.1-fix6.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk)
+Download: [Dinbox-2.6.1-fix6.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk) · Downloader code **4293104**
 Also contains everything from fix1 to fix5 (below).
 
 * **Automatic surround track:** a few seconds after a channel starts, if another audio track in the
@@ -111,7 +111,7 @@ Also contains everything from fix1 to fix5 (below).
   output's accepted encodings and channel counts, plus the Fire TV surround setting.
 
 ## 2.6.1-fix5 (versionCode 2060105) - 1 Dec 2026
-Download: [Dinbox-2.6.1-fix5.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk)
+Download: [Dinbox-2.6.1-fix5.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk) · Downloader code **1307992**
 Also contains everything from fix1 to fix4 (below).
 
 * **Surround sound passthrough:** VLC now sends Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3,
@@ -122,7 +122,7 @@ Also contains everything from fix1 to fix4 (below).
   decides; *Stereo* / *Never* turns passthrough off.
 
 ## 2.6.1-fix4 (versionCode 2060104) - 1 Dec 2026
-Download: [Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk)
+Download: [Dinbox-2.6.1-fix4.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk) · Downloader code **7785890**
 Also contains everything from fix1 to fix3 (below).
 
 * Frame-rate matching now works on live channels. fix3 left the TV at 60 Hz: it read libVLC's track
@@ -134,7 +134,7 @@ Also contains everything from fix1 to fix3 (below).
 * Detailed logging with the tag `DinboxFix`.
 
 ## 2.6.1-fix3 (versionCode 2060103) - 1 Dec 2026 - superseded by fix4 (frame-rate switch did not work on live channels)
-Download: [Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk)
+Download: [Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) · Downloader code **6545975**
 Also contains everything from fix1 to fix2 (below).
 
 * **VLC is the default player** (`libvlc_mediacodec`): Dinbox's built-in libVLC 3.0.15 with hardware
@@ -146,7 +146,7 @@ Also contains everything from fix1 to fix2 (below).
 * ExoPlayer (fallback only) no longer sends frame-rate hints (it requested 23.976 Hz for PAL streams).
 
 ## 2.6.1-fix2 (versionCode 2060102) - 30 Nov 2026 - long-tested fallback
-Download: [Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk)
+Download: [Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) · Downloader code **4700553**
 Also contains fix1 (below).
 
 * **Auto-reconnect.** When a live stream fails (network, IO, behind live window, decoder), the

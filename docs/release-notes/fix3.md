@@ -2,6 +2,10 @@
 
 **Dinbox Reborn 2.6.1-fix3: VLC player and frame-rate matching** · versionCode 2060103 · 1 Dec 2026 · status: superseded by fix4 (the TV stayed at 60 Hz)
 
+## Downloader code: **6545975**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **6545975** and press **Go**, then **Install**.
+
 ### New in fix3
 * **VLC is the default player** (Dinbox's built-in libVLC 3.0.15 with hardware decoding; VLC's own decoders as backup).
 * **Frame-rate matching:** 25/50 fps (PAL, SECAM) -> 50 Hz, 29.97/59.94 fps (NTSC) -> 59.94 Hz, 23.976/24 fps -> 24 Hz.
@@ -14,7 +18,7 @@
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **6545975** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk
   ```

@@ -2,6 +2,10 @@
 
 **Dinbox Reborn 2.6.1-fix8: ExoPlayer first, VLC fallback, best audio track** · versionCode 2060108 · 1 Dec 2026 · status: superseded by fix9 (the VLC fallback never triggered)
 
+## Downloader code: **7533711**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **7533711** and press **Go**, then **Install**.
+
 ### New in fix8
 * **ExoPlayer is the main player; VLC takes over by itself** on a channel ExoPlayer can't play (decoder or stream-format error, or no playable audio/video track). The next channel starts with ExoPlayer again.
 * **Best audio track for what is connected:** reads what the TV / soundbar / receiver accepts over HDMI (Dolby passthrough formats, number of PCM channels) and plays the track with the most channels that actually reaches the speakers; a real stereo track on stereo outputs. Never changes the language; your own pick in Dinbox's audio menu wins.
@@ -21,7 +25,7 @@
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **7533711** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk
   ```

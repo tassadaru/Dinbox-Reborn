@@ -2,6 +2,10 @@
 
 **Dinbox Reborn 2.6.1-fix5: Surround sound passthrough** · versionCode 2060105 · 1 Dec 2026 · status: superseded
 
+## Downloader code: **1307992**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **1307992** and press **Go**, then **Install**.
+
 ### New in fix5
 * **Surround passthrough** with VLC: Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3, incl. Atmos), DTS, DTS-HD and Dolby TrueHD go untouched to the TV, soundbar or receiver; other formats are decoded to up to 8 channels.
 * The device's own surround setting decides (*Stereo* / *Never* = stereo).
@@ -15,7 +19,7 @@
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **1307992** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk
   ```

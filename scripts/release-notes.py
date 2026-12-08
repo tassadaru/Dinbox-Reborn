@@ -9,6 +9,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'docs', 'release-
 os.makedirs(OUT, exist_ok=True)
 R='https://github.com/tassadaru/Dinbox-Reborn'
 D=R+'/releases/download/v2.6.1-fix%d/Dinbox-2.6.1-fix%d.apk'
+# Downloader codes (AFTVnews URL shortener, aftv.news/<code>): each points to that release's APK.
+CODES={2:4700553,3:6545975,4:7785890,5:1307992,6:4293104,7:4194790,8:7533711,9:8127283,10:2480019}
 sums={}
 for l in open(os.path.join(ROOT,'releases','SHA256SUMS')):
     h,f=l.split(); sums[int(re.search(r'fix(\d+)',f).group(1))]=h
@@ -73,6 +75,9 @@ def body(n):
     if n!=LATEST:
         out.append("> A newer version is available: **[latest release](%s/releases/latest)**. This page is kept so every version stays downloadable.\n"%R)
     out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · versionCode %d · %s · status: %s\n"%(n,v['title'],v['code'],v['date'],v['status']))
+    if n in CODES:
+        out.append("## Downloader code: **%d**\n"%CODES[n])
+        out.append("On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **%d** and press **Go**, then **Install**.\n"%CODES[n])
     out.append("### New in fix%d"%n)
     out+=["* "+b for b in v['new']]
     prev=[k for k in sorted(V,reverse=True) if k<n]
@@ -81,7 +86,10 @@ def body(n):
         out+=["* fix%d: %s"%(k,V[k]['short']) for k in prev]
     out.append("\n### Install")
     out.append("* **New to this?** Follow the [step-by-step guide for beginners](%s/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC)."%R)
-    out.append("* On the TV, in the **Downloader** app, type:\n  ```\n  %s\n  ```"%(D%(n,n)))
+    if n in CODES:
+        out.append("* On the TV, in the **Downloader** app, type the code **%d** and press **Go**. Or type the full address:\n  ```\n  %s\n  ```"%(CODES[n],D%(n,n)))
+    else:
+        out.append("* On the TV, in the **Downloader** app, type:\n  ```\n  %s\n  ```"%(D%(n,n)))
     out.append("* Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.")
     out.append("* Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](%s#settings-on-your-tv-for-the-best-picture-and-sound)."%R)
     out.append("\nSHA-256 of `Dinbox-2.6.1-fix%d.apk`: `%s`\n"%(n,sums[n]))

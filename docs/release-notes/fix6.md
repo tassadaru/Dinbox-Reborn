@@ -2,6 +2,10 @@
 
 **Dinbox Reborn 2.6.1-fix6: 5.1 track chosen automatically** · versionCode 2060106 · 1 Dec 2026 · status: superseded by fix7
 
+## Downloader code: **4293104**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4293104** and press **Go**, then **Install**.
+
 ### New in fix6
 * A few seconds after a channel starts, if another audio track **in the same language** has more channels (5.1 vs stereo), it is played instead. Dolby Digital Plus > Dolby Digital > DTS at equal channels. The language never changes.
 * Every audio track and what the TV / soundbar accepts is logged.
@@ -16,7 +20,7 @@
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **4293104** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk
   ```

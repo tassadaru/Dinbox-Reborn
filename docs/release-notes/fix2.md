@@ -2,6 +2,10 @@
 
 **Dinbox Reborn 2.6.1-fix2: Auto-reconnect** · versionCode 2060102 · 30 Nov 2026 · status: long-tested fallback
 
+## Downloader code: **4700553**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4700553** and press **Go**, then **Install**.
+
 ### New in fix2
 * **Auto-reconnect:** when a stream fails (network drop, stalled server, "behind live window"), the app reconnects to the same channel by itself: up to 8 tries in 5 minutes (2, 4, 8, 16, 30 s apart). Before, the picture stayed black until you changed channel.
 * HTTP errors (e.g. 402 when a stream link expires) still go to the Dinbox portal, which fetches a fresh link in about 9 seconds.
@@ -12,7 +16,7 @@
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **4700553** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk
   ```

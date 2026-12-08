@@ -31,16 +31,16 @@ in to Dinbox).
 * If you already have an earlier *Dinbox Reborn* build, the new one installs on top and you stay
   logged in.
 
-**The download link** (you will type it in Way A or B):
+**The Downloader code** (you will type it in Way A or B): **2480019**
+
+It's a number, so it's quick to type with the remote, or say it with the voice remote. In
+Downloader it opens this download link, which you can also type in full if the code doesn't work:
 
 ```
 https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk
 ```
 
-**Tip for slow typing:** in Downloader you can instead type the short address
-`github.com/tassadaru/Dinbox-Reborn` and press **Go**. The project page opens inside Downloader;
-scroll down to **Download** and click **Dinbox-2.6.1-fix10.apk** (use the remote's arrow keys and
-the middle button to move and click).
+Codes for older versions are in the [download table](../README.md#download).
 
 ---
 
@@ -80,8 +80,8 @@ Skip this step if you already have Dinbox Reborn, or don't have Dinbox at all.
 ### A5. Download and install Dinbox Reborn
 
 1. Open **Downloader**. If it asks for permission to access files, choose **Allow**.
-2. In the address box, type the link from [Before you start](#before-you-start-read-this)
-   exactly, then press **Go**. (Or use the short-address tip.)
+2. In the address box, type the code **2480019** (from [Before you start](#before-you-start-read-this)),
+   then press **Go**. (Or type the full download link.)
 3. Wait for the download to finish (about 81 MB). An install screen appears. Choose **Install**.
 4. When it says *App installed*, choose **Done**. Downloader may offer to **Delete** the
    downloaded file; say **Delete** to free up space. The app stays installed.
@@ -125,8 +125,8 @@ apps > Dinbox > Uninstall**).
 ### B4. Download and install Dinbox Reborn
 
 1. Open **Downloader**. If it asks for permission to access files, choose **Allow**.
-2. Type the link from [Before you start](#before-you-start-read-this) exactly, then press **Go**.
-   (Or use the short-address tip.)
+2. Type the code **2480019** (from [Before you start](#before-you-start-read-this)), then press
+   **Go**. (Or type the full download link.)
 3. When the download finishes (about 81 MB), choose **Install**, then **Done**. Let Downloader
    delete the downloaded file to free up space.
 

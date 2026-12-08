@@ -2,6 +2,10 @@
 
 **Dinbox Reborn 2.6.1-fix4: Frame-rate matching on live channels** · versionCode 2060104 · 1 Dec 2026 · status: superseded
 
+## Downloader code: **7785890**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **7785890** and press **Go**, then **Install**.
+
 ### New in fix4
 * fix3 asked VLC for the frame rate once, too early, so the TV stayed at 60 Hz on live channels. fix4 asks again for about 12 s and, if the stream states none, **measures** the frame rate (about 3 s) and snaps it to 23.976 / 25 / 29.97 / 50 / 59.94.
 * Detailed log: `adb logcat -s DinboxFix`.
@@ -13,7 +17,7 @@
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **7785890** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk
   ```

@@ -9,6 +9,10 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 
 **Dinbox Reborn 2.6.1-fix10: Aspect ratio that works, Fit by default, no media access** · versionCode 2060110 · 5 Dec 2026 · status: latest; tested on Fire OS 8
 
+## Downloader code: **2480019**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **2480019** and press **Go**, then **Install**.
+
 ### New in fix10
 * **The same five aspect options with ExoPlayer and VLC, live and VOD:** Fit (default; original shape, black bars), Zoom (fills the screen, crops the edges; zooms in by 4/3 when the picture already fills it), Fill (stretch), 16:9 and 4:3.
 * Fixed: options doing nothing on VLC, options stacking, the choice forgotten at every channel change, no 4:3 on ExoPlayer, and VLC forcing 16:9 on every picture.
@@ -29,7 +33,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **2480019** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk
   ```
@@ -47,6 +51,10 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 > A newer version is available: **[latest release](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. This page is kept so every version stays downloadable.
 
 **Dinbox Reborn 2.6.1-fix9: All audio tracks in the menu, sound on Eurosport 4K** · versionCode 2060109 · 1 Dec 2026 · status: superseded by fix10 (aspect ratio broken)
+
+## Downloader code: **8127283**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **8127283** and press **Go**, then **Install**.
 
 ### New in fix9
 * **The sound menu has every audio track again.** On HLS channels ExoPlayer kept only one audio track per format, so the menu had nothing to choose. Now every track is there; the automatic best choice still happens, and you can always pick another.
@@ -66,7 +74,7 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **8127283** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk
   ```
@@ -84,6 +92,10 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 > A newer version is available: **[latest release](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. This page is kept so every version stays downloadable.
 
 **Dinbox Reborn 2.6.1-fix8: ExoPlayer first, VLC fallback, best audio track** · versionCode 2060108 · 1 Dec 2026 · status: superseded by fix9 (the VLC fallback never triggered)
+
+## Downloader code: **7533711**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **7533711** and press **Go**, then **Install**.
 
 ### New in fix8
 * **ExoPlayer is the main player; VLC takes over by itself** on a channel ExoPlayer can't play (decoder or stream-format error, or no playable audio/video track). The next channel starts with ExoPlayer again.
@@ -104,7 +116,7 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **7533711** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk
   ```
@@ -123,6 +135,10 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 **Dinbox Reborn 2.6.1-fix7: Frame rate and surround that work on Fire TV** · versionCode 2060107 · 1 Dec 2026 · status: last VLC-only version; tested on Fire OS 8
 
+## Downloader code: **4194790**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4194790** and press **Go**, then **Install**.
+
 ### New in fix7
 * **Refresh-rate switch on Fire OS 8:** Fire OS ignored the frame-rate hint; fix7 asks for the matching display mode directly (Amazon's method). Tested: 25 fps channel -> 4K at 50 Hz.
 * **Surround on Fire TV:** VLC used stereo-only OpenSL ES on every Amazon device, so passthrough and 5.1 never reached the soundbar. fix7 uses Android's normal audio output (AudioTrack). Tested on a Fire TV Stick 4K.
@@ -137,7 +153,7 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **4194790** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk
   ```
@@ -156,6 +172,10 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 **Dinbox Reborn 2.6.1-fix6: 5.1 track chosen automatically** · versionCode 2060106 · 1 Dec 2026 · status: superseded by fix7
 
+## Downloader code: **4293104**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4293104** and press **Go**, then **Install**.
+
 ### New in fix6
 * A few seconds after a channel starts, if another audio track **in the same language** has more channels (5.1 vs stereo), it is played instead. Dolby Digital Plus > Dolby Digital > DTS at equal channels. The language never changes.
 * Every audio track and what the TV / soundbar accepts is logged.
@@ -170,7 +190,7 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **4293104** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix6/Dinbox-2.6.1-fix6.apk
   ```
@@ -189,6 +209,10 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 **Dinbox Reborn 2.6.1-fix5: Surround sound passthrough** · versionCode 2060105 · 1 Dec 2026 · status: superseded
 
+## Downloader code: **1307992**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **1307992** and press **Go**, then **Install**.
+
 ### New in fix5
 * **Surround passthrough** with VLC: Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3, incl. Atmos), DTS, DTS-HD and Dolby TrueHD go untouched to the TV, soundbar or receiver; other formats are decoded to up to 8 channels.
 * The device's own surround setting decides (*Stereo* / *Never* = stereo).
@@ -202,7 +226,7 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **1307992** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix5/Dinbox-2.6.1-fix5.apk
   ```
@@ -221,6 +245,10 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 **Dinbox Reborn 2.6.1-fix4: Frame-rate matching on live channels** · versionCode 2060104 · 1 Dec 2026 · status: superseded
 
+## Downloader code: **7785890**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **7785890** and press **Go**, then **Install**.
+
 ### New in fix4
 * fix3 asked VLC for the frame rate once, too early, so the TV stayed at 60 Hz on live channels. fix4 asks again for about 12 s and, if the stream states none, **measures** the frame rate (about 3 s) and snaps it to 23.976 / 25 / 29.97 / 50 / 59.94.
 * Detailed log: `adb logcat -s DinboxFix`.
@@ -232,7 +260,7 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **7785890** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix4/Dinbox-2.6.1-fix4.apk
   ```
@@ -251,6 +279,10 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 **Dinbox Reborn 2.6.1-fix3: VLC player and frame-rate matching** · versionCode 2060103 · 1 Dec 2026 · status: superseded by fix4 (the TV stayed at 60 Hz)
 
+## Downloader code: **6545975**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **6545975** and press **Go**, then **Install**.
+
 ### New in fix3
 * **VLC is the default player** (Dinbox's built-in libVLC 3.0.15 with hardware decoding; VLC's own decoders as backup).
 * **Frame-rate matching:** 25/50 fps (PAL, SECAM) -> 50 Hz, 29.97/59.94 fps (NTSC) -> 59.94 Hz, 23.976/24 fps -> 24 Hz.
@@ -263,7 +295,7 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **6545975** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk
   ```
@@ -282,6 +314,10 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 **Dinbox Reborn 2.6.1-fix2: Auto-reconnect** · versionCode 2060102 · 30 Nov 2026 · status: long-tested fallback
 
+## Downloader code: **4700553**
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4700553** and press **Go**, then **Install**.
+
 ### New in fix2
 * **Auto-reconnect:** when a stream fails (network drop, stalled server, "behind live window"), the app reconnects to the same channel by itself: up to 8 tries in 5 minutes (2, 4, 8, 16, 30 s apart). Before, the picture stayed black until you changed channel.
 * HTTP errors (e.g. 402 when a stream link expires) still go to the Dinbox portal, which fetches a fresh link in about 9 seconds.
@@ -292,7 +328,7 @@ Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/C
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **4700553** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk
   ```
