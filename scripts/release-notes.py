@@ -126,10 +126,15 @@ RO={
         "Testat pe un Fire TV Stick 4K: live și VOD, cu ExoPlayer și VLC."]),
 }
 LATEST=max(k for k in V if k in sums)
-# House rules: every published release needs a Downloader code and a Romanian text (Romanian is the default language).
-missing=[n for n in sums if n not in CODES or n not in RO or n not in V]
+# House rules: every published release needs an English (V) and a Romanian (RO) text; Romanian is the default.
+# The Downloader code comes later: the APK must be on GitHub first, then the owner makes the code from its
+# direct link at go.aftvnews.com. Until then the notes are generated without a code (and say so).
+missing=[n for n in sums if n not in RO or n not in V]
 if missing:
-    sys.exit("STOP: fix%s needs an entry in V (English), RO (Romanian) and CODES (Downloader code from go.aftvnews.com) before the notes can be generated." % ", fix".join(map(str,missing)))
+    sys.exit("STOP: fix%s needs an entry in V (English) and RO (Romanian) before the notes can be generated." % ", fix".join(map(str,missing)))
+for n in sorted(sums):
+    if n not in CODES:
+        print("NOTE: fix%d has no Downloader code yet. Direct link to make one at go.aftvnews.com: %s" % (n, D % (n, n)))
 def body(n, sfx=''):
     v=V[n]; r=RO[n]; out=[]
     code=CODES.get(n)
