@@ -1,11 +1,11 @@
-**English** · Română: [istoricul versiunilor în română](README.ro.md#istoric)
+Română: [istoricul versiunilor în română](README.md#istoric) · **English**
 
 # Changelog
 
 All versions are kept here, newest first; nothing is removed when a new version comes out.
 Each version contains everything from the versions below it. Every published APK stays
 downloadable (links below, and in [`releases/`](releases/) with [checksums](releases/SHA256SUMS)).
-A plain-language summary is in the [README's version history](README.md#version-history), and the
+A plain-language summary is in the [README's version history](README.en.md#version-history), and the
 code-level details in [docs/TECHNICAL.md](docs/TECHNICAL.md). Paste-ready GitHub release descriptions
 for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 

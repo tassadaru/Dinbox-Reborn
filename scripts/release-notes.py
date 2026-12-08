@@ -129,38 +129,16 @@ LATEST=max(k for k in V if k in sums)
 def body(n, sfx=''):
     v=V[n]; r=RO[n]; out=[]
     code=CODES.get(n)
-    # language-neutral top: title, Downloader code, language links
-    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · versionCode %d · %s · status: %s\n"%(n,v['title'],v['code'],v['date'],v['status']))
-    if code:
-        out.append("## Downloader code / Cod Downloader: **%d**\n"%code)
-    out.append("**Language / Limba:** [English](#en%s) · [Română](#ro%s)\n"%(sfx,sfx))
-    # ---- English
-    out.append('<a name="en%s"></a>\n\n## English\n'%sfx)
-    if n!=LATEST:
-        out.append("> A newer version is available: **[latest release](%s/releases/latest)**. This page is kept so every version stays downloadable.\n"%R)
-    if code:
-        out.append("On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **%d** and press **Go**, then **Install**.\n"%code)
-    out.append("### New in fix%d"%n)
-    out+=["* "+b for b in v['new']]
     prev=[k for k in sorted(V,reverse=True) if k<n]
-    if prev:
-        out.append("\n### Also included (everything from the earlier versions)")
-        out+=["* fix%d: %s"%(k,V[k]['short']) for k in prev]
-    out.append("\n### Install")
-    out.append("* **New to this?** Follow the [step-by-step guide for beginners](%s/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC)."%R)
+    # Romanian first (default), English second. The first bold line is also the release title.
+    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · versionCode %d · %s · stare: %s\n"%(n,r['title'],v['code'],r['date'],r['status']))
     if code:
-        out.append("* On the TV, in the **Downloader** app, type the code **%d** and press **Go**. Or type the full address:\n  ```\n  %s\n  ```"%(code,D%(n,n)))
-    else:
-        out.append("* On the TV, in the **Downloader** app, type:\n  ```\n  %s\n  ```"%(D%(n,n)))
-    out.append("* Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.")
-    out.append("* Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](%s#settings-on-your-tv-for-the-best-picture-and-sound)."%R)
-    out.append("\nSHA-256 of `Dinbox-2.6.1-fix%d.apk`: `%s`\n"%(n,sums[n]))
-    out.append("Full history: [CHANGELOG](%s/blob/main/CHANGELOG.md)\n"%R)
+        out.append("## Cod Downloader / Downloader code: **%d**\n"%code)
+    out.append("**Limba / Language:** [Română](#ro%s) · [English](#en%s)\n"%(sfx,sfx))
     # ---- Română
-    out.append('---\n\n<a name="ro%s"></a>\n\n## Română\n'%sfx)
+    out.append('<a name="ro%s"></a>\n\n## Română\n'%sfx)
     if n!=LATEST:
         out.append("> Există o versiune mai nouă: **[cea mai nouă versiune](%s/releases/latest)**. Această pagină rămâne, ca toate versiunile să poată fi descărcate în continuare.\n"%R)
-    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · %s · stare: %s\n"%(n,r['title'],r['date'],r['status']))
     if code:
         out.append("Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **%d** și apasă **Go**, apoi **Install**.\n"%code)
     out.append("### Nou în fix%d"%n)
@@ -169,17 +147,39 @@ def body(n, sfx=''):
         out.append("\n### Include și (tot ce au versiunile anterioare)")
         out+=["* fix%d: %s"%(k,RO[k]['short']) for k in prev]
     out.append("\n### Instalare")
-    out.append("* **E prima dată?** Urmează [ghidul pas cu pas pentru începători](%s/blob/main/installer/README.ro.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows)."%R)
+    out.append("* **E prima dată?** Urmează [ghidul pas cu pas pentru începători](%s/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows)."%R)
     if code:
         out.append("* Pe televizor, în aplicația **Downloader**, tastează codul **%d** și apasă **Go**. Sau tastează adresa completă:\n  ```\n  %s\n  ```"%(code,D%(n,n)))
     else:
         out.append("* Pe televizor, în aplicația **Downloader**, tastează:\n  ```\n  %s\n  ```"%(D%(n,n)))
     out.append("* Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.")
-    out.append("* Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](%s/blob/main/README.ro.md#setari)."%R)
+    out.append("* Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](%s/blob/main/README.md#setari)."%R)
     out.append("\nSHA-256 pentru `Dinbox-2.6.1-fix%d.apk`: `%s`\n"%(n,sums[n]))
-    out.append("Istoricul complet: [Istoricul versiunilor](%s/blob/main/README.ro.md#istoric)"%R)
+    out.append("Istoricul complet: [Istoricul versiunilor](%s/blob/main/README.md#istoric)\n"%R)
+    # ---- English
+    out.append('---\n\n<a name="en%s"></a>\n\n## English\n'%sfx)
+    if n!=LATEST:
+        out.append("> A newer version is available: **[latest release](%s/releases/latest)**. This page is kept so every version stays downloadable.\n"%R)
+    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · %s · status: %s\n"%(n,v['title'],v['date'],v['status']))
+    if code:
+        out.append("On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **%d** and press **Go**, then **Install**.\n"%code)
+    out.append("### New in fix%d"%n)
+    out+=["* "+b for b in v['new']]
+    if prev:
+        out.append("\n### Also included (everything from the earlier versions)")
+        out+=["* fix%d: %s"%(k,V[k]['short']) for k in prev]
+    out.append("\n### Install")
+    out.append("* **New to this?** Follow the [step-by-step guide for beginners](%s/blob/main/installer/README.en.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC)."%R)
+    if code:
+        out.append("* On the TV, in the **Downloader** app, type the code **%d** and press **Go**. Or type the full address:\n  ```\n  %s\n  ```"%(code,D%(n,n)))
+    else:
+        out.append("* On the TV, in the **Downloader** app, type:\n  ```\n  %s\n  ```"%(D%(n,n)))
+    out.append("* Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.")
+    out.append("* Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](%s/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound)."%R)
+    out.append("\nSHA-256 of `Dinbox-2.6.1-fix%d.apk`: `%s`\n"%(n,sums[n]))
+    out.append("Full history: [CHANGELOG](%s/blob/main/CHANGELOG.md)"%R)
     return "\n".join(out)+"\n"
-md=["# Release notes / Note de versiune\n","Every release has an English and a Romanian section. / Fiecare versiune are o secțiune în engleză și una în română.\n",
+md=["# Note de versiune / Release notes\n","Fiecare versiune are o secțiune în română și una în engleză. / Every release has a Romanian and an English section.\n",
     "The text of every GitHub release, newest first. Each release lists **what is new in it and everything it includes from the earlier versions**, so the notes add up: the latest release describes the whole app.",
     "Generated from one list by `scripts/release-notes.py`; one file per release is in [`docs/release-notes/`](release-notes/). To put them on the GitHub release pages, run [`scripts/Update-Release-Notes.bat`](../scripts/Update-Release-Notes.bat) (uses your own GitHub login), or open each release, click **Edit** and paste the text.\n"]
 for n in sorted(sums,reverse=True):
