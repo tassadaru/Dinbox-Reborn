@@ -1,6 +1,12 @@
 **Dinbox Reborn 2.6.1-fix10: Aspect ratio that works, Fit by default, no media access** · versionCode 2060110 · 5 Dec 2026 · status: latest; tested on Fire OS 8
 
-## Downloader code: **2480019**
+## Downloader code / Cod Downloader: **2480019**
+
+**Language / Limba:** [English](#en) · [Română](#ro)
+
+<a name="en"></a>
+
+## English
 
 On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **2480019** and press **Go**, then **Install**.
 
@@ -34,3 +40,44 @@ On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app
 SHA-256 of `Dinbox-2.6.1-fix10.apk`: `386536c04f112e5f0c0d21c3a91495e027542834da3f4bf11b6e1196739b1393`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
+
+---
+
+<a name="ro"></a>
+
+## Română
+
+**Dinbox Reborn 2.6.1-fix10: Formatul imaginii funcționează, Fit implicit, fără acces la media** · 5 dec. 2026 · stare: cea mai nouă; testată pe Fire OS 8
+
+Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **2480019** și apasă **Go**, apoi **Install**.
+
+### Nou în fix10
+* **Aceleași cinci opțiuni de format cu ExoPlayer și VLC, live și VOD:** Fit (implicit; forma originală, benzi negre), Zoom (umple ecranul, taie marginile; mărește de 4/3 când imaginea umple deja ecranul), Fill (întindere), 16:9 și 4:3.
+* Rezolvat: opțiunile care nu făceau nimic pe VLC, opțiunile care se adunau, alegerea uitată la fiecare schimbare de canal, lipsa 4:3 pe ExoPlayer și VLC care forța 16:9 la fiecare imagine.
+* **Fit este implicit** peste tot, inclusiv în fereastra mică de previzualizare; alegerea ta se păstrează între canale, VOD-uri și reporniri.
+* **Fără acces la fotografii și fișiere media:** aplicația nu îl mai cere, iar actualizarea îl elimină acolo unde fusese permis. Un dispozitiv la care s-a răspuns Allow poate primi un alt ID și poate fi nevoie să te autentifici din nou.
+* Testat pe un Fire TV Stick 4K: live și VOD, cu ExoPlayer și VLC.
+
+### Include și (tot ce au versiunile anterioare)
+* fix9: **Toate pistele audio în meniul de sunet** pe canalele HLS, iar **trecerea la VLC chiar funcționează** (sunet pe Eurosport 4K și pe alte canale pe care ExoPlayer nu le poate reda).
+* fix8: **Întâi ExoPlayer, VLC ca rezervă automată**, și pista audio cu cele mai multe canale pe care difuzoarele tale le pot reda efectiv.
+* fix7: **Funcționează pe Fire TV / Fire OS 8:** televizorul chiar schimbă rata de reîmprospătare (modul de afișare), iar Dolby / 5.1 chiar ajung la soundbar (VLC folosea o ieșire doar stereo pe dispozitivele Amazon).
+* fix6: **Pista 5.1 aleasă automat** când un canal are și o pistă stereo în aceeași limbă.
+* fix5: **Surround passthrough:** Dolby Digital, Dolby Digital Plus (Atmos), DTS, DTS-HD și TrueHD ajung neatinse la televizor / soundbar / receiver.
+* fix4: **Potrivirea ratei de cadre funcționează pe canalele live:** întreabă din nou până se cunoaște rata de cadre a fluxului sau o măsoară.
+* fix3: **Playerul VLC și potrivirea ratei de cadre:** televizorul urmează canalul (25/50 fps -> 50 Hz, NTSC -> 59,94 Hz, film -> 24 Hz); gata cu 23,976 Hz pe canalele PAL.
+* fix2: **Reconectare automată:** după o întrerupere a rețelei imaginea revine singură, în loc să rămână neagră; rezolvată pierderea de fire de execuție la încărcare.
+* fix1: **Rezolvarea scurgerii de memorie:** ExoPlayer în locul playerului încorporat în Android, care făcea ca `mediaserver` din Fire OS să crească ~9 MB/min până când Dinbox era oprit forțat.
+
+### Instalare
+* **E prima dată?** Urmează [ghidul pas cu pas pentru începători](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.ro.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows).
+* Pe televizor, în aplicația **Downloader**, tastează codul **2480019** și apasă **Go**. Sau tastează adresa completă:
+  ```
+  https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk
+  ```
+* Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
+* Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.ro.md#setari).
+
+SHA-256 pentru `Dinbox-2.6.1-fix10.apk`: `386536c04f112e5f0c0d21c3a91495e027542834da3f4bf11b6e1196739b1393`
+
+Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.ro.md#istoric)

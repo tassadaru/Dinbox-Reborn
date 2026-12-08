@@ -1,3 +1,5 @@
+**English** · Română: [istoricul versiunilor în română](README.ro.md#istoric)
+
 # Changelog
 
 All versions are kept here, newest first; nothing is removed when a new version comes out.

@@ -69,15 +69,77 @@ V={
         "**No access to photos and media:** the app no longer asks, and updating removes the access where it was allowed. A device that answered Allow before may get a new device ID and have to log in again.",
         "Tested on a Fire TV Stick 4K: live and VOD, with ExoPlayer and VLC."]),
 }
+# Romanian texts for the same releases (each release page shows English, then Română).
+RO={
+1:dict(title="Rezolvarea scurgerii de memorie", date="30 nov. 2026", status="nepublicată",
+   short="**Rezolvarea scurgerii de memorie:** ExoPlayer în locul playerului încorporat în Android, care făcea ca `mediaserver` din Fire OS să crească ~9 MB/min până când Dinbox era oprit forțat.",
+   new=["ExoPlayer este playerul implicit, în locul playerului încorporat în Android, care făcea ca `mediaserver` din Fire OS să crească ~9 MB pe minut până când Dinbox era oprit forțat. Măsurat 2 ore pe 3 dispozitive: nicio scurgere."]),
+2:dict(title="Reconectare automată", date="30 nov. 2026", status="versiunea de rezervă testată mult timp",
+   short="**Reconectare automată:** după o întrerupere a rețelei imaginea revine singură, în loc să rămână neagră; rezolvată pierderea de fire de execuție la încărcare.",
+   new=["**Reconectare automată:** când un flux eșuează (cădere de rețea, server blocat, „behind live window”), aplicația se reconectează singură la același canal: până la 8 încercări în 5 minute (la 2, 4, 8, 16, 30 s distanță). Înainte, imaginea rămânea neagră până schimbai canalul.",
+        "Erorile HTTP (de ex. 402, când expiră linkul unui flux) merg în continuare la portalul Dinbox, care cere un link nou în aproximativ 9 secunde.",
+        "Rezolvată pierderea de fire de execuție (temporizatoare) în timpul încărcării (buffering)."]),
+3:dict(title="Playerul VLC și potrivirea ratei de cadre", date="1 dec. 2026", status="înlocuită de fix4 (televizorul rămânea la 60 Hz)",
+   short="**Playerul VLC și potrivirea ratei de cadre:** televizorul urmează canalul (25/50 fps -> 50 Hz, NTSC -> 59,94 Hz, film -> 24 Hz); gata cu 23,976 Hz pe canalele PAL.",
+   new=["**VLC este playerul implicit** (libVLC 3.0.15 inclus în Dinbox, cu decodare hardware; decodoarele VLC ca rezervă).",
+        "**Potrivirea ratei de cadre:** 25/50 fps (PAL, SECAM) -> 50 Hz, 29,97/59,94 fps (NTSC) -> 59,94 Hz, 23,976/24 fps -> 24 Hz.",
+        "Gata cu 23,976 Hz pe canalele PAL (venea de la indicația ExoPlayer din fix1/fix2).",
+        "Problemă cunoscută: pe canalele live schimbarea nu se producea (rezolvat în fix4)."]),
+4:dict(title="Potrivirea ratei de cadre pe canalele live", date="1 dec. 2026", status="înlocuită",
+   short="**Potrivirea ratei de cadre funcționează pe canalele live:** întreabă din nou până se cunoaște rata de cadre a fluxului sau o măsoară.",
+   new=["fix3 întreba VLC o singură dată, prea devreme, care e rata de cadre, așa că televizorul rămânea la 60 Hz pe canalele live. fix4 întreabă din nou timp de aproximativ 12 s și, dacă fluxul nu declară niciuna, **măsoară** rata de cadre (cam 3 s) și o rotunjește la 23,976 / 25 / 29,97 / 50 / 59,94.",
+        "Jurnal detaliat: `adb logcat -s DinboxFix`."]),
+5:dict(title="Sunet surround passthrough", date="1 dec. 2026", status="înlocuită",
+   short="**Surround passthrough:** Dolby Digital, Dolby Digital Plus (Atmos), DTS, DTS-HD și TrueHD ajung neatinse la televizor / soundbar / receiver.",
+   new=["**Surround passthrough** cu VLC: Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3, inclusiv Atmos), DTS, DTS-HD și Dolby TrueHD ajung neatinse la televizor, soundbar sau receiver; celelalte formate sunt decodate în până la 8 canale.",
+        "Decide setarea surround a dispozitivului (*Stereo* / *Never* = stereo).",
+        "Problemă cunoscută: pe Fire TV sunetul era tot stereo (rezolvat în fix7)."]),
+6:dict(title="Pista 5.1 aleasă automat", date="1 dec. 2026", status="înlocuită de fix7",
+   short="**Pista 5.1 aleasă automat** când un canal are și o pistă stereo în aceeași limbă.",
+   new=["La câteva secunde după ce pornește un canal, dacă altă pistă audio **în aceeași limbă** are mai multe canale (5.1 față de stereo), e redată aceea. La același număr de canale: Dolby Digital Plus > Dolby Digital > DTS. Limba nu se schimbă niciodată.",
+        "Fiecare pistă audio și ce acceptă televizorul / soundbar-ul sunt înregistrate în jurnal.",
+        "Probleme cunoscute: pe Fire TV tot doar stereo, iar pe Fire OS 8 televizorul poate rămâne la 60 Hz (ambele rezolvate în fix7)."]),
+7:dict(title="Rata de reîmprospătare și sunetul surround funcționează pe Fire TV", date="1 dec. 2026", status="ultima versiune doar cu VLC; testată pe Fire OS 8",
+   short="**Funcționează pe Fire TV / Fire OS 8:** televizorul chiar schimbă rata de reîmprospătare (modul de afișare), iar Dolby / 5.1 chiar ajung la soundbar (VLC folosea o ieșire doar stereo pe dispozitivele Amazon).",
+   new=["**Schimbarea ratei de reîmprospătare pe Fire OS 8:** Fire OS ignora indicația de rată de cadre; fix7 cere direct modul de afișare potrivit (metoda Amazon). Testat: canal de 25 fps -> 4K la 50 Hz.",
+        "**Surround pe Fire TV:** VLC folosea OpenSL ES, doar stereo, pe orice dispozitiv Amazon, așa că passthrough-ul și 5.1 nu ajungeau niciodată la soundbar. fix7 folosește ieșirea audio normală din Android (AudioTrack). Testat pe un Fire TV Stick 4K."]),
+8:dict(title="Întâi ExoPlayer, VLC ca rezervă, cea mai bună pistă audio", date="1 dec. 2026", status="înlocuită de fix9 (trecerea la VLC nu se declanșa)",
+   short="**Întâi ExoPlayer, VLC ca rezervă automată**, și pista audio cu cele mai multe canale pe care difuzoarele tale le pot reda efectiv.",
+   new=["**ExoPlayer este playerul principal; VLC preia singur** un canal pe care ExoPlayer nu îl poate reda (eroare de decodor sau de format al fluxului, ori nicio pistă audio/video redabilă). Canalul următor pornește iar cu ExoPlayer.",
+        "**Cea mai bună pistă audio pentru ce e conectat:** citește ce acceptă televizorul / soundbar-ul / receiverul prin HDMI (formatele Dolby passthrough, numărul de canale PCM) și redă pista cu cele mai multe canale care ajung efectiv la difuzoare; o pistă stereo adevărată pe ieșirile stereo. Nu schimbă niciodată limba; alegerea ta din meniul audio din Dinbox are prioritate.",
+        "**Dolby passthrough cu ExoPlayer:** decodoarele dispozitivului și HDMI passthrough sunt folosite primele, FFmpeg doar ca rezervă (transforma Dolby în PCM).",
+        "**Potrivirea ratei de cadre cu ambele playere;** indicația greșită a ExoPlayer (23,976 Hz) e dezactivată. Testat: canal de 25 fps -> 4K la 50 Hz.",
+        "Setarea de player din Dinbox nu mai e folosită (portalul își restaura mereu alegerea salvată).",
+        "Probleme cunoscute: trecerea la VLC nu se producea (fără sunet pe Eurosport 4K), iar canalele HLS arătau o singură pistă audio (ambele rezolvate în fix9)."]),
+9:dict(title="Toate pistele audio în meniu, sunet pe Eurosport 4K", date="1 dec. 2026", status="înlocuită de fix10 (formatul imaginii nu funcționa)",
+   short="**Toate pistele audio în meniul de sunet** pe canalele HLS, iar **trecerea la VLC chiar funcționează** (sunet pe Eurosport 4K și pe alte canale pe care ExoPlayer nu le poate reda).",
+   new=["**Meniul de sunet are din nou toate pistele audio.** Pe canalele HLS, ExoPlayer păstra o singură pistă audio pe format, așa că meniul nu avea din ce alege. Acum toate pistele sunt acolo; alegerea automată a celei mai bune rămâne și poți alege oricând alta.",
+        "**Sunet pe Eurosport 4K** (audio MP2, pe care ExoPlayer nu îl poate decoda pe Fire TV): trecerea automată la VLC din fix8 nu se declanșa; acum se declanșează. Testat: Eurosport 4K rulează cu sunet prin VLC (engleză, româna se poate alege) la 4K 50 Hz.",
+        "Jurnalul arată fiecare pistă, starea playerului și fiecare eroare: `adb logcat -s DinboxFix`.",
+        "Problemă cunoscută: opțiunile de format al imaginii nu funcționau corect cu niciun player (rezolvat în fix10)."]),
+10:dict(title="Formatul imaginii funcționează, Fit implicit, fără acces la media", date="5 dec. 2026", status="cea mai nouă; testată pe Fire OS 8",
+   short="**Formatul imaginii funcționează cu ambele playere** (Fit, Zoom, Fill, 16:9, 4:3), **Fit implicit** și ținut minte; **fără acces la fotografii și fișiere media**.",
+   new=["**Aceleași cinci opțiuni de format cu ExoPlayer și VLC, live și VOD:** Fit (implicit; forma originală, benzi negre), Zoom (umple ecranul, taie marginile; mărește de 4/3 când imaginea umple deja ecranul), Fill (întindere), 16:9 și 4:3.",
+        "Rezolvat: opțiunile care nu făceau nimic pe VLC, opțiunile care se adunau, alegerea uitată la fiecare schimbare de canal, lipsa 4:3 pe ExoPlayer și VLC care forța 16:9 la fiecare imagine.",
+        "**Fit este implicit** peste tot, inclusiv în fereastra mică de previzualizare; alegerea ta se păstrează între canale, VOD-uri și reporniri.",
+        "**Fără acces la fotografii și fișiere media:** aplicația nu îl mai cere, iar actualizarea îl elimină acolo unde fusese permis. Un dispozitiv la care s-a răspuns Allow poate primi un alt ID și poate fi nevoie să te autentifici din nou.",
+        "Testat pe un Fire TV Stick 4K: live și VOD, cu ExoPlayer și VLC."]),
+}
 LATEST=max(k for k in V if k in sums)
-def body(n):
-    v=V[n]; out=[]
+def body(n, sfx=''):
+    v=V[n]; r=RO[n]; out=[]
+    code=CODES.get(n)
+    # language-neutral top: title, Downloader code, language links
+    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · versionCode %d · %s · status: %s\n"%(n,v['title'],v['code'],v['date'],v['status']))
+    if code:
+        out.append("## Downloader code / Cod Downloader: **%d**\n"%code)
+    out.append("**Language / Limba:** [English](#en%s) · [Română](#ro%s)\n"%(sfx,sfx))
+    # ---- English
+    out.append('<a name="en%s"></a>\n\n## English\n'%sfx)
     if n!=LATEST:
         out.append("> A newer version is available: **[latest release](%s/releases/latest)**. This page is kept so every version stays downloadable.\n"%R)
-    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · versionCode %d · %s · status: %s\n"%(n,v['title'],v['code'],v['date'],v['status']))
-    if n in CODES:
-        out.append("## Downloader code: **%d**\n"%CODES[n])
-        out.append("On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **%d** and press **Go**, then **Install**.\n"%CODES[n])
+    if code:
+        out.append("On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **%d** and press **Go**, then **Install**.\n"%code)
     out.append("### New in fix%d"%n)
     out+=["* "+b for b in v['new']]
     prev=[k for k in sorted(V,reverse=True) if k<n]
@@ -86,20 +148,42 @@ def body(n):
         out+=["* fix%d: %s"%(k,V[k]['short']) for k in prev]
     out.append("\n### Install")
     out.append("* **New to this?** Follow the [step-by-step guide for beginners](%s/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC)."%R)
-    if n in CODES:
-        out.append("* On the TV, in the **Downloader** app, type the code **%d** and press **Go**. Or type the full address:\n  ```\n  %s\n  ```"%(CODES[n],D%(n,n)))
+    if code:
+        out.append("* On the TV, in the **Downloader** app, type the code **%d** and press **Go**. Or type the full address:\n  ```\n  %s\n  ```"%(code,D%(n,n)))
     else:
         out.append("* On the TV, in the **Downloader** app, type:\n  ```\n  %s\n  ```"%(D%(n,n)))
     out.append("* Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.")
     out.append("* Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](%s#settings-on-your-tv-for-the-best-picture-and-sound)."%R)
     out.append("\nSHA-256 of `Dinbox-2.6.1-fix%d.apk`: `%s`\n"%(n,sums[n]))
-    out.append("Full history: [CHANGELOG](%s/blob/main/CHANGELOG.md)"%R)
+    out.append("Full history: [CHANGELOG](%s/blob/main/CHANGELOG.md)\n"%R)
+    # ---- Română
+    out.append('---\n\n<a name="ro%s"></a>\n\n## Română\n'%sfx)
+    if n!=LATEST:
+        out.append("> Există o versiune mai nouă: **[cea mai nouă versiune](%s/releases/latest)**. Această pagină rămâne, ca toate versiunile să poată fi descărcate în continuare.\n"%R)
+    out.append("**Dinbox Reborn 2.6.1-fix%d: %s** · %s · stare: %s\n"%(n,r['title'],r['date'],r['status']))
+    if code:
+        out.append("Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **%d** și apasă **Go**, apoi **Install**.\n"%code)
+    out.append("### Nou în fix%d"%n)
+    out+=["* "+b for b in r['new']]
+    if prev:
+        out.append("\n### Include și (tot ce au versiunile anterioare)")
+        out+=["* fix%d: %s"%(k,RO[k]['short']) for k in prev]
+    out.append("\n### Instalare")
+    out.append("* **E prima dată?** Urmează [ghidul pas cu pas pentru începători](%s/blob/main/installer/README.ro.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows)."%R)
+    if code:
+        out.append("* Pe televizor, în aplicația **Downloader**, tastează codul **%d** și apasă **Go**. Sau tastează adresa completă:\n  ```\n  %s\n  ```"%(code,D%(n,n)))
+    else:
+        out.append("* Pe televizor, în aplicația **Downloader**, tastează:\n  ```\n  %s\n  ```"%(D%(n,n)))
+    out.append("* Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.")
+    out.append("* Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](%s/blob/main/README.ro.md#setari)."%R)
+    out.append("\nSHA-256 pentru `Dinbox-2.6.1-fix%d.apk`: `%s`\n"%(n,sums[n]))
+    out.append("Istoricul complet: [Istoricul versiunilor](%s/blob/main/README.ro.md#istoric)"%R)
     return "\n".join(out)+"\n"
-md=["# Release notes\n",
+md=["# Release notes / Note de versiune\n","Every release has an English and a Romanian section. / Fiecare versiune are o secțiune în engleză și una în română.\n",
     "The text of every GitHub release, newest first. Each release lists **what is new in it and everything it includes from the earlier versions**, so the notes add up: the latest release describes the whole app.",
     "Generated from one list by `scripts/release-notes.py`; one file per release is in [`docs/release-notes/`](release-notes/). To put them on the GitHub release pages, run [`scripts/Update-Release-Notes.bat`](../scripts/Update-Release-Notes.bat) (uses your own GitHub login), or open each release, click **Edit** and paste the text.\n"]
 for n in sorted(sums,reverse=True):
-    md.append("---\n\n## v2.6.1-fix%d\n\n"%n+body(n))
+    md.append("---\n\n## v2.6.1-fix%d\n\n"%n+body(n,"-fix%d"%n))
     open(os.path.join(OUT,'fix%d.md'%n),'w').write(body(n))
 md.append("---\n\n## fix1 (not published as a release)\n\n* "+"\n* ".join(V[1]['new'])+"\n")
 open(os.path.join(ROOT,'docs','RELEASE-NOTES.md'),'w').write("\n".join(md))

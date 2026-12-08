@@ -1,8 +1,14 @@
-> A newer version is available: **[latest release](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. This page is kept so every version stays downloadable.
-
 **Dinbox Reborn 2.6.1-fix2: Auto-reconnect** · versionCode 2060102 · 30 Nov 2026 · status: long-tested fallback
 
-## Downloader code: **4700553**
+## Downloader code / Cod Downloader: **4700553**
+
+**Language / Limba:** [English](#en) · [Română](#ro)
+
+<a name="en"></a>
+
+## English
+
+> A newer version is available: **[latest release](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. This page is kept so every version stays downloadable.
 
 On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4700553** and press **Go**, then **Install**.
 
@@ -26,3 +32,36 @@ On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app
 SHA-256 of `Dinbox-2.6.1-fix2.apk`: `91617b2cae0b304fc2d6230dd5d09b78fcbebbab1c9349427c60d78a1e94fab7`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
+
+---
+
+<a name="ro"></a>
+
+## Română
+
+> Există o versiune mai nouă: **[cea mai nouă versiune](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. Această pagină rămâne, ca toate versiunile să poată fi descărcate în continuare.
+
+**Dinbox Reborn 2.6.1-fix2: Reconectare automată** · 30 nov. 2026 · stare: versiunea de rezervă testată mult timp
+
+Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **4700553** și apasă **Go**, apoi **Install**.
+
+### Nou în fix2
+* **Reconectare automată:** când un flux eșuează (cădere de rețea, server blocat, „behind live window”), aplicația se reconectează singură la același canal: până la 8 încercări în 5 minute (la 2, 4, 8, 16, 30 s distanță). Înainte, imaginea rămânea neagră până schimbai canalul.
+* Erorile HTTP (de ex. 402, când expiră linkul unui flux) merg în continuare la portalul Dinbox, care cere un link nou în aproximativ 9 secunde.
+* Rezolvată pierderea de fire de execuție (temporizatoare) în timpul încărcării (buffering).
+
+### Include și (tot ce au versiunile anterioare)
+* fix1: **Rezolvarea scurgerii de memorie:** ExoPlayer în locul playerului încorporat în Android, care făcea ca `mediaserver` din Fire OS să crească ~9 MB/min până când Dinbox era oprit forțat.
+
+### Instalare
+* **E prima dată?** Urmează [ghidul pas cu pas pentru începători](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.ro.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows).
+* Pe televizor, în aplicația **Downloader**, tastează codul **4700553** și apasă **Go**. Sau tastează adresa completă:
+  ```
+  https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk
+  ```
+* Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
+* Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.ro.md#setari).
+
+SHA-256 pentru `Dinbox-2.6.1-fix2.apk`: `91617b2cae0b304fc2d6230dd5d09b78fcbebbab1c9349427c60d78a1e94fab7`
+
+Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.ro.md#istoric)

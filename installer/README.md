@@ -1,3 +1,5 @@
+**English** · [Română](README.ro.md)
+
 # How to install Dinbox Reborn: a step-by-step guide for beginners
 
 This guide installs **Dinbox Reborn** (Dinbox 2.6.1-fix10, the latest version) on:
@@ -240,14 +242,14 @@ debugging** back **OFF**.
 
 Already have Dinbox Reborn? A newer version installs **on top**, and you **stay logged in**:
 
-* **On the TV:** open Downloader and type the new link (the [project page](https://github.com/tassadaru/Dinbox-Reborn)
+* **On the TV:** open Downloader and type the new version's code or link (the [project page](https://github.com/tassadaru/Dinbox-Reborn)
   always shows the latest one at the top), then **Install**. You don't uninstall anything.
 * **With the PC:** download the ZIP again (C1) and run **Install-Dinbox.bat** (C5).
 
 Going back to an **older** Dinbox Reborn version is different: Android refuses to install a lower
 version on top, so uninstall Dinbox first, install the older one, and log in again. All older
 versions are listed on the [project page](https://github.com/tassadaru/Dinbox-Reborn#download).
-The long-tested fallback is **fix2**:
+The long-tested fallback is **fix2**: Downloader code **4700553**, or the link
 `https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk`
 
 ---
@@ -298,7 +300,7 @@ Only TV speakers or headphones? Leave the sound setting as it is: the app then p
 | **App not installed** when going back to an older version | Android doesn't install a lower version on top. Uninstall Dinbox first, then install the older one. |
 | **There was a problem parsing the package** (Downloader) | The download was incomplete. Delete it and download again; check the link is typed exactly. |
 | Downloader says it **can't install apps** | Allow it: A3 (Fire TV) or B2 (Google TV / Android TV). |
-| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix10.apk`). Or use the short-address tip. |
+| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix10.apk`). Or type the code **2480019** instead. |
 | **Could not connect** (PC installer) | Check that debugging is **ON** (C3), the IP is right (C4), and the PC and TV are on the same network. Run the installer again and **watch the TV** for the *Allow debugging* box. If you missed it, the installer waits about 30 seconds and gives up; just run it again. |
 | **Download failed** (adb) | The PC is offline, or a firewall or antivirus blocked `dl.google.com`. Do the manual steps under C2 (*Do it by hand*). |
 | **adb.exe is not validly signed by Google** | The download was damaged or tampered with, so the installer refused it. Run the installer again. If it repeats, do the manual steps under C2. |

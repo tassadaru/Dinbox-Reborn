@@ -1,3 +1,5 @@
+**English** · [Română](README.ro.md)
+
 # Dinbox Reborn: Dinbox for Fire TV, Fire Stick and Android TV
 
 An unofficial patched build of the **Dinbox** IPTV app (`tv.dinboxtv.stb` 2.6.1) that fixes
