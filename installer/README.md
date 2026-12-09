@@ -263,8 +263,8 @@ autentificat**:
   versiune nouă, pe ecranul de start vezi o fereastră: alege **Actualizează / Update**, așteaptă
   descărcarea (procentul apare în mijlocul ecranului), apoi apasă **Install**. Prima dată, Fire TV
   poate cere să permiți instalarea pentru Dinbox: *Settings > My Fire TV > Developer Options >
-  Install unknown apps > Dinbox*: **On** (fereastra are un buton care deschide setările), apoi
-  revino în Dinbox și apasă **Continuă / Continue**. **Mai târziu / Later** te întreabă la
+  Install unknown apps > Dinbox*: **On** (fereastra are un buton care deschide setările). Fire TV
+  închide Dinbox când activezi opțiunea: deschide Dinbox din nou și actualizarea continuă singură. **Mai târziu / Later** te întreabă la
   următoarea pornire; **Sari peste / Skip** nu mai întreabă pentru acea versiune.
 
 * **Pe televizor:** deschide Downloader și tastează codul sau linkul versiunii noi ([pagina

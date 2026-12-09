@@ -430,6 +430,13 @@ official Dinbox (which Android refuses over a build signed with another key).
     PendingIntent to a runtime receiver; `STATUS_PENDING_USER_ACTION` starts Fire OS's install screen,
     the other statuses show a centered message. Progress shows in the centered page message
     (`Favs.note`).
+  * Turning on *Install unknown apps* makes Fire OS kill the app ("REQUEST_INSTALL_PACKAGES changed").
+    So the verified session id is saved (prefs `sid`, `scode`, `sname`) before `commit()`; 6 s after the
+    next start `resumeSaved()` commits it again, or, if Fire OS already has it, starts
+    `android.content.pm.action.CONFIRM_INSTALL` with `EXTRA_SESSION_ID` for it: the install screen comes
+    back without a new download. The session is abandoned once the installed versionCode reaches it.
+    If the user went to the settings before downloading (prefs `go`), the next start downloads
+    without asking again.
   * Same package and signing key, so the update keeps the login, settings and favourites.
 * Log: `adb logcat -s DinboxFix | grep update:`.
 

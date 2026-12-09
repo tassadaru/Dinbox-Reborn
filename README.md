@@ -128,7 +128,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e
   disponibil acum. Schimbarea canalului oprește numărătoarea.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start (de exemplu
-  *Dinbox Reborn 2.6.1-fix11-beta (2060112)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060113)*).
 * **Actualizare automată de pe GitHub.** La aproximativ 30 de secunde după pornire (și la fiecare
   12 ore cât timp aplicația rămâne deschisă), Dinbox Reborn verifică dacă pe GitHub a apărut o
   versiune nouă. Dacă da, pe ecranul de start apare *Actualizare disponibilă* sub versiune și o
@@ -140,7 +140,9 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
     favoritele rămân.
   * **O singură dată**, Fire TV trebuie să permită ca Dinbox să instaleze aplicații:
     *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox*: **On**. Dacă nu e
-    permis, fereastra îți arată unde și are un buton care deschide setările.
+    permis, fereastra îți arată unde și are un buton care deschide setările. Fire TV închide Dinbox
+    când activezi opțiunea; deschide Dinbox din nou și actualizarea continuă singură (fără o nouă
+    descărcare, dacă fișierul era deja descărcat).
   * Se trimite o singură cerere simplă către GitHub (fără date despre dispozitiv sau despre tine).
     Actualizarea propusă de portalul furnizorului (care ar fi adus Dinbox oficial) este oprită.
   * Nu vrei actualizări? Apasă **Sari peste**; o poți instala oricând manual, ca înainte.

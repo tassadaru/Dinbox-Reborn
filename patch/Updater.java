@@ -43,7 +43,9 @@ import java.util.regex.Pattern;
  * Update: the APK is streamed from GitHub straight into an Android install session (no copy in storage),
  * its SHA-256 is checked against the release, then Fire OS shows its own install screen (press Install).
  * Same package and same signing key, so the login, settings and favourites stay.
- * Needs "Install unknown apps" allowed for Dinbox (Fire OS asks; the dialog explains where).
+ * Needs "Install unknown apps" allowed for Dinbox (Fire OS asks; the dialog explains where). Fire OS closes Dinbox
+ * when that switch is turned on, so a downloaded and checked update is kept (its install session id is saved)
+ * and, when Dinbox is opened again, the install screen comes back at once, without downloading again.
  *
  * Nothing about the device or the user is sent: one plain GET to GitHub, one download.
  * The provider portal's own updater (updateApp) is switched off (bool isAutoupdaterEnabled = false).
@@ -73,6 +75,7 @@ public final class Updater {
         if (started || v == null) return;
         started = true;
         app = v.getContext().getApplicationContext();
+        ui.postDelayed(new Runnable() { public void run() { resumeSaved(); } }, 6000);
         ui.postDelayed(new Runnable() {
             public void run() {
                 check();
@@ -86,7 +89,12 @@ public final class Updater {
         if (rUrl == null) return "";
         if (!asked && !busy && !skipped()) {
             asked = true;
-            ui.post(new Runnable() { public void run() { offer(); } });
+            if (continueAfterPermission()) {   // the user already chose Update, then turned on Install unknown apps
+                Log.i(TAG, "update: Install unknown apps is on now, continuing with " + rName);
+                ui.post(new Runnable() { public void run() { download(); } });
+            } else {
+                ui.post(new Runnable() { public void run() { offer(); } });
+            }
         }
         return busy ? "Se descarcă actualizarea…" : "Actualizare disponibilă: " + shortName(rName);
     }
@@ -171,9 +179,9 @@ public final class Updater {
         if (a == null) { download(); return; }
         String msg = "Fire TV trebuie să permită instalarea de către Dinbox (o singură dată):\n"
                 + "Setări → My Fire TV → Developer Options → Install unknown apps → Dinbox: ON.\n"
-                + "Apoi revino și apasă Continuă.\n\n"
+                + "Fire TV închide Dinbox când activezi opțiunea: deschide Dinbox din nou și actualizarea continuă singură.\n\n"
                 + "Fire TV must allow Dinbox to install apps (once): Settings → My Fire TV → "
-                + "Developer Options → Install unknown apps → Dinbox: ON. Then come back and press Continue.";
+                + "Developer Options → Install unknown apps → Dinbox: ON. Fire TV closes Dinbox when you turn it on: open Dinbox again and the update continues by itself.";
         try {
             new AlertDialog.Builder(a, 4)
                     .setTitle("Permisiune necesară / Permission needed")
@@ -192,6 +200,7 @@ public final class Updater {
     }
 
     private static void openUnknownSources() {
+        try { app.getSharedPreferences(PREFS, 0).edit().putLong("go", rCode).commit(); } catch (Throwable t) { }
         Activity a = activity();
         Context c = a != null ? a : app;
         try {
@@ -219,6 +228,7 @@ public final class Updater {
         new Thread(new Runnable() {
             public void run() {
                 PackageInstaller.Session s = null;
+                int sid = -1;
                 try {
                     long free = app.getFilesDir().getUsableSpace();
                     if (size > 0 && free < size * 2 + 50L * 1048576) {
@@ -229,7 +239,8 @@ public final class Updater {
                     PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(1);   // MODE_FULL_INSTALL
                     p.setAppPackageName(app.getPackageName());
                     if (size > 0) p.setSize(size);
-                    s = pi.openSession(pi.createSession(p));
+                    sid = pi.createSession(p);
+                    s = pi.openSession(sid);
                     HttpURLConnection c = open(url);
                     long total = size > 0 ? size : c.getContentLength();
                     MessageDigest md = MessageDigest.getInstance("SHA-256");
@@ -259,11 +270,9 @@ public final class Updater {
                         return;
                     }
                     Log.i(TAG, "update: downloaded " + done + " bytes, SHA-256 OK, asking Fire OS to install");
+                    app.getSharedPreferences(PREFS, 0).edit().putInt("sid", sid).putLong("scode", rCode).putString("sname", name).commit();
                     Favs.note("Descărcare completă. Apasă Install pe ecranul următor.\nDownload complete. Press Install on the next screen.", 0);
-                    listen();
-                    Intent i = new Intent(ACTION).setPackage(app.getPackageName());
-                    int flags = 0x08000000 | (Build.VERSION.SDK_INT >= 31 ? 0x02000000 : 0);   // UPDATE_CURRENT (+ MUTABLE on 12+)
-                    s.commit(PendingIntent.getBroadcast(app, 7001, i, flags).getIntentSender());
+                    commit(s);
                     s.close(); s = null;
                 } catch (Throwable t) {
                     Log.w(TAG, "update: download/install failed", t);
@@ -272,6 +281,68 @@ public final class Updater {
                 }
             }
         }, "dfx-update-download").start();
+    }
+
+    private static void commit(PackageInstaller.Session s) {
+        listen();
+        Intent i = new Intent(ACTION).setPackage(app.getPackageName());
+        int flags = 0x08000000 | (Build.VERSION.SDK_INT >= 31 ? 0x02000000 : 0);   // UPDATE_CURRENT (+ MUTABLE on 12+)
+        s.commit(PendingIntent.getBroadcast(app, 7001, i, flags).getIntentSender());
+    }
+
+    /** At start: an update downloaded and checked before Dinbox was closed (e.g. by turning on Install unknown apps). */
+    private static void resumeSaved() {
+        try {
+            SharedPreferences p = app.getSharedPreferences(PREFS, 0);
+            int sid = p.getInt("sid", -1);
+            if (sid < 0) return;
+            long code = p.getLong("scode", 0);
+            String name = p.getString("sname", "");
+            PackageInstaller pi = app.getPackageManager().getPackageInstaller();
+            PackageInfo me = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+            if (me.versionCode >= code || pi.getSessionInfo(sid) == null) {   // installed already, or the session is gone
+                try { pi.abandonSession(sid); } catch (Throwable t) { }
+                clearSaved();
+                Log.i(TAG, "update: saved session " + sid + " cleared (installed " + me.versionCode + ")");
+                return;
+            }
+            boolean allowed = true;
+            try { if (Build.VERSION.SDK_INT >= 26) allowed = app.getPackageManager().canRequestPackageInstalls(); } catch (Throwable t) { }
+            if (!allowed) { Log.i(TAG, "update: saved session " + sid + " waits for Install unknown apps"); return; }
+            busy = true; asked = true;
+            Log.i(TAG, "update: resuming saved session " + sid + " (" + name + "), no new download");
+            Favs.note("Continui actualizarea " + name + ". Apasă Install pe ecranul următor.\nContinuing the update. Press Install on the next screen.", 0);
+            try {
+                PackageInstaller.Session s = pi.openSession(sid);
+                commit(s);
+                s.close();
+            } catch (Throwable committed) {
+                // Already handed to Fire OS before Dinbox was closed: open its install screen for that session again.
+                Log.i(TAG, "update: session " + sid + " already committed (" + committed + "), reopening the install screen");
+                Intent c = new Intent("android.content.pm.action.CONFIRM_INSTALL").putExtra("android.content.pm.extra.SESSION_ID", sid);
+                Activity a = activity();
+                if (a != null) a.startActivity(c); else { c.addFlags(0x10000000); app.startActivity(c); }
+                listen();
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "update: resume failed", t);
+            clearSaved();
+            busy = false;
+        }
+    }
+
+    /** True once: Update was chosen for this version, then Fire OS closed Dinbox when Install unknown apps was turned on. */
+    private static boolean continueAfterPermission() {
+        try {
+            SharedPreferences p = app.getSharedPreferences(PREFS, 0);
+            if (p.getLong("go", 0) != rCode) return false;
+            p.edit().remove("go").commit();
+            return Build.VERSION.SDK_INT < 26 || app.getPackageManager().canRequestPackageInstalls();
+        } catch (Throwable t) { return false; }
+    }
+
+    private static void clearSaved() {
+        try { app.getSharedPreferences(PREFS, 0).edit().remove("sid").remove("scode").remove("sname").commit(); } catch (Throwable t) { }
     }
 
     /** Install session results: ask for the user's confirmation, or report the outcome. */
@@ -299,6 +370,7 @@ public final class Updater {
                     busy = false; asked = true;
                     Favs.note("Actualizare anulată.\nUpdate cancelled.", 3000);
                 } else {
+                    clearSaved();
                     fail("Instalarea a eșuat" + (m != null ? ": " + m : "") + ".\nInstall failed.");
                 }
             }

@@ -122,7 +122,7 @@ Newest first. Each version contains everything from the versions below it.
   the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't
   available right now. Changing channel stops it.
 * **Version and build number** shown under the user ID on the start screen (for example
-  *Dinbox Reborn 2.6.1-fix11-beta (2060112)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060113)*).
 * **Automatic update from GitHub.** About 30 seconds after the app starts (and every 12 hours
   while it stays open), Dinbox Reborn checks GitHub for a newer version. If there is one, the start
   screen shows *Update available* under the version, and a window with three buttons: **Update**,
@@ -132,7 +132,9 @@ Newest first. Each version contains everything from the versions below it.
     install screen: press **Install**. The login, settings and favourites stay.
   * **Once**, Fire TV must allow Dinbox to install apps:
     *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox*: **On**. If it isn't
-    allowed, the window tells you where and has a button that opens the settings.
+    allowed, the window tells you where and has a button that opens the settings. Fire TV closes
+    Dinbox when you turn it on; open Dinbox again and the update carries on by itself (without
+    downloading again if the file was already downloaded).
   * Only one plain request goes to GitHub (nothing about the device or you). The update offered by
     the provider's portal (which would bring back the official Dinbox) is switched off.
   * Don't want updates? Press **Skip**; you can always install by hand, as before.

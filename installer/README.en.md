@@ -245,7 +245,8 @@ Already have Dinbox Reborn? A newer version installs **on top**, and you **stay 
   for the download (the percentage shows in the middle of the screen), then press **Install**. The
   first time, Fire TV may ask you to allow installing for Dinbox: *Settings > My Fire TV >
   Developer Options > Install unknown apps > Dinbox*: **On** (the window has a button that opens
-  the settings), then come back to Dinbox and press **Continuă / Continue**. **Mai târziu / Later**
+  the settings). Fire TV closes Dinbox when you turn it on: open Dinbox again and the update carries
+  on by itself. **Mai târziu / Later**
   asks again at the next start; **Sari peste / Skip** never asks again for that version.
 
 * **On the TV:** open Downloader and type the new version's code or link (the [project page](https://github.com/tassadaru/Dinbox-Reborn)
