@@ -85,3 +85,5 @@ On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app
 SHA-256 of `Dinbox-2.6.1-fix10.apk`: `386536c04f112e5f0c0d21c3a91495e027542834da3f4bf11b6e1196739b1393`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
+
+<!-- dinbox-reborn-update versionCode=2060110 sha256=386536c04f112e5f0c0d21c3a91495e027542834da3f4bf11b6e1196739b1393 -->

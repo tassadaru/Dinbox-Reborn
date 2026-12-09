@@ -396,3 +396,40 @@ list (`v2/channel/list`), the film Favorites genre is `video/list` with `favorit
   label inside the top-bar element that holds the numeric user ID, so it shows and hides with it.
 * Tests: `node tests/favourites-sim.js` runs 25 simulated cases (import, add/remove, reorder, renamed and
   re-added channels, placeholders, SD/HD, 90 days, films, forwarded settings).
+
+## 13. fix11-beta: self-update from GitHub (`patch/0012-self-update.diff`)
+
+**Why.** Every new Dinbox Reborn had to be installed by hand (Downloader code or PC). The app's own
+updater (`i6.updateApp(url, version, installWhenDownloaded)`, `ru.dienet.wolfy.tv.androidstb.util.updater`)
+only runs when the provider's portal calls it, downloads whatever APK the portal points to, and compares
+the version with a fixed `"2.6.1"`, so it can't tell Reborn versions apart and could only ever offer the
+official Dinbox (which Android refuses over a build signed with another key).
+
+**What changed.**
+* `res/values/bools.xml`: `isAutoupdaterEnabled` = **false**, so `updateApp` answers
+  `{error:'update function is not available in this app'}` (the original's own switch).
+* `AndroidManifest.xml`: `android.permission.REQUEST_INSTALL_PACKAGES` (needed to open an install
+  session on Android 8+; the user still allows *Install unknown apps* for Dinbox once and confirms
+  each install).
+* `dinboxfix.Updater` (started from `Favs.inject`, i.e. when the portal page has loaded):
+  * 30 s later and every 12 h: `GET https://api.github.com/repos/tassadaru/Dinbox-Reborn/releases/latest`
+    (User-Agent `DinboxReborn-Updater`, nothing else sent). Drafts and pre-releases are ignored.
+  * The release text ends with an HTML comment `<!-- dinbox-reborn-update versionCode=N sha256=H -->`
+    (added by `scripts/release-notes.py`, so it is there after `Update-Release-Notes`). If the text has
+    no marker yet, the release counts only when its tag has a higher `fixN` than the installed
+    versionName, with the SHA-256 from the asset's GitHub `digest`. No SHA-256, no offer.
+  * Newer: `Favs.updateTick()` (called by the start-screen version label in `favs.js` every 0.7 s)
+    returns *Actualizare disponibilă: fixN*, appended to the label, and once per app start posts an
+    `AlertDialog` (dark device theme) with **Actualizează / Update**, **Mai târziu / Later**,
+    **Sari peste / Skip** (stored in prefs `dinboxfix_update`, key `skip` = versionCode).
+  * Update: if `canRequestPackageInstalls()` is false, a second dialog explains *Settings > My Fire TV >
+    Developer Options > Install unknown apps* and can open `MANAGE_UNKNOWN_APP_SOURCES`. Then
+    `PackageInstaller` session (MODE_FULL_INSTALL, `setAppPackageName`, `setSize`), the APK streamed
+    from `browser_download_url` straight into `openWrite("base.apk")` while hashing (no file in
+    storage; needs about twice the APK size free), SHA-256 compared, `commit()` with a
+    PendingIntent to a runtime receiver; `STATUS_PENDING_USER_ACTION` starts Fire OS's install screen,
+    the other statuses show a centered message. Progress shows in the centered page message
+    (`Favs.note`).
+  * Same package and signing key, so the update keeps the login, settings and favourites.
+* Log: `adb logcat -s DinboxFix | grep update:`.
+

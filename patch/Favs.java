@@ -114,6 +114,7 @@ public final class Favs {
             }
             if (script == null) script = readAsset(view.getContext(), "dinboxfix/favs.js");
             if (script != null) view.evaluateJavascript(script, null);
+            Updater.start(view);
         } catch (Throwable t) {
             Log.w(TAG, "favourites: inject failed", t);
         }
@@ -167,6 +168,12 @@ public final class Favs {
         } catch (Throwable t) {
             return "Dinbox Reborn";
         }
+    }
+
+    /** Start screen label: "update available" text (and the update dialog once per app start), see Updater. */
+    @JavascriptInterface
+    public String updateTick() {
+        try { return Updater.tick(); } catch (Throwable t) { return ""; }
     }
 
     /** A short message at the bottom of the screen (works whatever the portal's design). */

@@ -33,7 +33,7 @@ autentificat**.
 
 | Versiune | Cod Downloader | Descărcare (clic pentru a salva APK-ul) | Ce conține |
 |---|---|---|---|
-| **2.6.1-fix11-beta: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favoritele rămân pe televizor (nu mai ajung la furnizor) și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; plus tot din fix10 |
+| **2.6.1-fix11-beta: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favoritele rămân pe televizor (nu mai ajung la furnizor) și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
 | 2.6.1-fix10: stabilă | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Formatul imaginii funcționează cu ambele playere (Fit, Zoom, Fill, 16:9, 4:3), Fit implicit și ținut minte; fără acces la fișierele media; plus tot din fix9: toate pistele audio în meniu, VLC pentru canalele pe care ExoPlayer nu le poate reda, cea mai bună pistă audio, potrivirea ratei de cadre, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Opțiunile de format al imaginii nu funcționează corect (rezolvat în fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Înlocuită: trecerea la VLC nu se producea (fără sunet pe Eurosport 4K), iar canalele HLS arătau o singură pistă audio |
@@ -90,6 +90,7 @@ exacte diferă puțin de la un model la altul. *Stereo* / *Never* la surround î
 | Nu poți adăuga un canal la favorite din listă cu telecomanda Fire TV (nu are butonul albastru) | fix11-beta (OK ținut apăsat) |
 | Favoritele nu pot fi ordonate | fix11-beta |
 | *Connection error* fără sfârșit când furnizorul trimite un flux gol | fix11-beta (reîncercare la 10 s, de 6 ori) |
+| Fiecare versiune nouă trebuie instalată manual; portalul furnizorului poate propune Dinbox oficial | fix11-beta (actualizare automată de pe GitHub) |
 
 <a name="istoric"></a>
 ## Istoricul versiunilor
@@ -127,7 +128,22 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e
   disponibil acum. Schimbarea canalului oprește numărătoarea.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start (de exemplu
-  *Dinbox Reborn 2.6.1-fix11-beta (2060111)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060112)*).
+* **Actualizare automată de pe GitHub.** La aproximativ 30 de secunde după pornire (și la fiecare
+  12 ore cât timp aplicația rămâne deschisă), Dinbox Reborn verifică dacă pe GitHub a apărut o
+  versiune nouă. Dacă da, pe ecranul de start apare *Actualizare disponibilă* sub versiune și o
+  fereastră cu trei butoane: **Actualizează**, **Mai târziu** (te întreabă din nou la următoarea
+  pornire) și **Sari peste** (nu mai întreabă pentru acea versiune).
+  * La **Actualizează**, APK-ul se descarcă direct de pe GitHub (procentul apare în mijlocul
+    ecranului), este verificat (SHA-256 trebuie să fie identic cu cel al versiunii publicate), apoi
+    Fire TV îți arată ecranul lui de instalare: apasă **Install**. Autentificarea, setările și
+    favoritele rămân.
+  * **O singură dată**, Fire TV trebuie să permită ca Dinbox să instaleze aplicații:
+    *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox*: **On**. Dacă nu e
+    permis, fereastra îți arată unde și are un buton care deschide setările.
+  * Se trimite o singură cerere simplă către GitHub (fără date despre dispozitiv sau despre tine).
+    Actualizarea propusă de portalul furnizorului (care ar fi adus Dinbox oficial) este oprită.
+  * Nu vrei actualizări? Apasă **Sari peste**; o poți instala oricând manual, ca înainte.
 * Beta: testată pe un Fire TV Stick 4K (Fire OS 8). Te rog semnalează orice problemă.
 
 ### fix10: formatul imaginii funcționează, Fit implicit, fără acces la media

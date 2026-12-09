@@ -31,7 +31,7 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 
 | Version | Downloader code | Download (click to save the APK) | What's in it |
 |---|---|---|---|
-| **2.6.1-fix11-beta: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favourites stay on the TV (never sent to the provider) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; plus everything from fix10 |
+| **2.6.1-fix11-beta: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favourites stay on the TV (never sent to the provider) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
 | 2.6.1-fix10: stable | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio that works with both players (Fit, Zoom, Fill, 16:9, 4:3), Fit by default and remembered; no access to media files; plus everything from fix9: all audio tracks in the menu, VLC for channels ExoPlayer can't play, best audio track, frame-rate matching, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Aspect-ratio options don't work properly (fixed in fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Superseded: the switch to VLC never happened (no sound on Eurosport 4K), and HLS channels showed only one audio track |
@@ -85,6 +85,7 @@ The exact menu names vary a little between models. *Stereo* / *Never* for surrou
 | Can't add a channel to favourites from the list with a Fire TV remote (no blue button) | fix11-beta (hold OK) |
 | Favourites can't be reordered | fix11-beta |
 | Endless *Connection error* when the provider sends an empty stream | fix11-beta (retry every 10 s, 6 times) |
+| Every new version had to be installed by hand; the provider's portal could offer the official Dinbox | fix11-beta (automatic update from GitHub) |
 
 ## Version history
 
@@ -121,7 +122,20 @@ Newest first. Each version contains everything from the versions below it.
   the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't
   available right now. Changing channel stops it.
 * **Version and build number** shown under the user ID on the start screen (for example
-  *Dinbox Reborn 2.6.1-fix11-beta (2060111)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060112)*).
+* **Automatic update from GitHub.** About 30 seconds after the app starts (and every 12 hours
+  while it stays open), Dinbox Reborn checks GitHub for a newer version. If there is one, the start
+  screen shows *Update available* under the version, and a window with three buttons: **Update**,
+  **Later** (asks again at the next start) and **Skip** (never asks again for that version).
+  * On **Update** the APK is downloaded straight from GitHub (the percentage shows in the middle of
+    the screen), checked (its SHA-256 must match the published release), then Fire TV shows its own
+    install screen: press **Install**. The login, settings and favourites stay.
+  * **Once**, Fire TV must allow Dinbox to install apps:
+    *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox*: **On**. If it isn't
+    allowed, the window tells you where and has a button that opens the settings.
+  * Only one plain request goes to GitHub (nothing about the device or you). The update offered by
+    the provider's portal (which would bring back the official Dinbox) is switched off.
+  * Don't want updates? Press **Skip**; you can always install by hand, as before.
 * Beta: tested on a Fire TV Stick 4K (Fire OS 8). Please report anything odd.
 
 ### fix10: aspect ratio that works, Fit by default, no media access

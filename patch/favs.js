@@ -755,6 +755,10 @@
                     lbl.style.cssText = 'position:absolute;z-index:5;pointer-events:none;white-space:nowrap;margin:0;padding:0;' +
                         'font:400 17px/1.2 Roboto,Arial,sans-serif;color:rgba(255,255,255,0.55);';
                 }
+                var extra = '';
+                try { extra = J.updateTick ? J.updateTick() : ''; } catch (e) { }
+                var want = text + (extra ? '  \u00b7  ' + extra : '');
+                if (lbl.textContent !== want) lbl.textContent = want;
                 if (lbl.parentNode !== parent) {
                     if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
                     parent.appendChild(lbl);

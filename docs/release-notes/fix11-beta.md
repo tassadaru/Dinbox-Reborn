@@ -1,4 +1,4 @@
-**Dinbox Reborn 2.6.1-fix11-beta: Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta** · versionCode 2060111 · 8 dec. 2026 · stare: cea mai nouă (beta); testată pe Fire OS 8
+**Dinbox Reborn 2.6.1-fix11-beta: Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta** · versionCode 2060112 · 9 dec. 2026 · stare: cea mai nouă (beta); testată pe Fire OS 8
 
 **Limba / Language:** [Română](#ro) · [English](#en)
 
@@ -15,6 +15,7 @@
 * **Copie de siguranță a favoritelor de pe un PC cu Windows:** `installer\Backup-Favourites.bat` și `Restore-Favourites.bat` copiază doar favoritele (nu și autentificarea) prin rețea, cu adb.
 * **Canal care trimite un flux gol:** în loc de un *Connection error* fără sfârșit, o numărătoare în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e disponibil acum.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start.
+* **Actualizare automată de pe GitHub:** la circa 30 s după pornire (și la fiecare 12 ore cât aplicația rămâne deschisă) verifică dacă există o versiune Dinbox Reborn mai nouă. Dacă există, ecranul de start oferă **Actualizează / Mai târziu / Sari peste**. Actualizează descarcă APK-ul direct de pe GitHub, verifică SHA-256 față de versiunea publicată, iar Fire TV arată ecranul de instalare (apasă **Install**); autentificarea, setările și favoritele rămân. O singură dată, permite *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox*. Se trimite o singură cerere simplă către GitHub; actualizarea proprie a portalului furnizorului (Dinbox oficial) este oprită.
 * Beta: testată pe un Fire TV Stick 4K (Fire OS 8). Te rog semnalează orice problemă; fix10 rămâne disponibilă.
 
 ### Include și (tot ce au versiunile anterioare)
@@ -38,7 +39,7 @@
 * Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
 * Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#setari).
 
-SHA-256 pentru `Dinbox-2.6.1-fix11-beta.apk`: `551f7b8f139d49c7cd017abdd44ae3ff9724b1d296ebe01aa53a392330fbed3d`
+SHA-256 pentru `Dinbox-2.6.1-fix11-beta.apk`: `40783c43ee0c74db01ec60db533a9bf321e1b964431b683b8977d45135838776`
 
 Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#istoric)
 
@@ -48,7 +49,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 
 ## English
 
-**Dinbox Reborn 2.6.1-fix11-beta: Favourites on the TV, hold OK to add or remove, your own order** · 8 Dec 2026 · status: latest (beta); tested on Fire OS 8
+**Dinbox Reborn 2.6.1-fix11-beta: Favourites on the TV, hold OK to add or remove, your own order** · 9 Dec 2026 · status: latest (beta); tested on Fire OS 8
 
 ### New in fix11-beta
 * **Favourites are kept on the TV, not by the provider.** Channels and films you add or remove are never sent to the provider; your current favourites are copied once at the first start. Stored in the app's private storage (a few KB each, with a small logo or poster); no media permission.
@@ -59,6 +60,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 * **Favourites backup from a Windows PC:** `installer\Backup-Favourites.bat` and `Restore-Favourites.bat` copy only the favourites (not the login) over the network with adb.
 * **Channel that sends an empty stream:** instead of an endless *Connection error*, a countdown in the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't available right now.
 * **Version and build number** shown under the user ID on the start screen.
+* **Automatic update from GitHub:** about 30 s after the app starts (and every 12 h while it stays on) it checks for a newer Dinbox Reborn release. If there is one, the start screen offers **Update / Later / Skip**. Update downloads the APK straight from GitHub, checks its SHA-256 against the release, and Fire TV shows its install screen (press **Install**); login, settings and favourites stay. Once, allow *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox*. Only one plain request goes to GitHub; the provider portal's own updater (official Dinbox) is switched off.
 * Beta: tested on a Fire TV Stick 4K (Fire OS 8). Please report anything odd; fix10 stays available.
 
 ### Also included (everything from the earlier versions)
@@ -82,6 +84,8 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 * Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.
 * Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound).
 
-SHA-256 of `Dinbox-2.6.1-fix11-beta.apk`: `551f7b8f139d49c7cd017abdd44ae3ff9724b1d296ebe01aa53a392330fbed3d`
+SHA-256 of `Dinbox-2.6.1-fix11-beta.apk`: `40783c43ee0c74db01ec60db533a9bf321e1b964431b683b8977d45135838776`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
+
+<!-- dinbox-reborn-update versionCode=2060112 sha256=40783c43ee0c74db01ec60db533a9bf321e1b964431b683b8977d45135838776 -->

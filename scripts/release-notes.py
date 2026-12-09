@@ -70,8 +70,8 @@ V={
         "**Fit is the default** everywhere, including the small preview window; your choice is kept across channels, VODs and restarts.",
         "**No access to photos and media:** the app no longer asks, and updating removes the access where it was allowed. A device that answered Allow before may get a new device ID and have to log in again.",
         "Tested on a Fire TV Stick 4K: live and VOD, with ExoPlayer and VLC."]),
-11:dict(title="Favourites on the TV, hold OK to add or remove, your own order", date="8 Dec 2026", code=2060111, status="latest (beta); tested on Fire OS 8",
-   short="**Favourites stay on the TV** (never sent to the provider), **hold OK** to add/remove on any list, **your own order** (list, name, date, custom), instant lists, favourites backup from a PC, empty-stream countdown, version on the start screen.",
+11:dict(title="Favourites on the TV, hold OK to add or remove, your own order", date="9 Dec 2026", code=2060112, status="latest (beta); tested on Fire OS 8",
+   short="**Favourites stay on the TV** (never sent to the provider), **hold OK** to add/remove on any list, **your own order** (list, name, date, custom), instant lists, favourites backup from a PC, empty-stream countdown, version on the start screen, **automatic update from GitHub**.",
    new=["**Favourites are kept on the TV, not by the provider.** Channels and films you add or remove are never sent to the provider; your current favourites are copied once at the first start. Stored in the app's private storage (a few KB each, with a small logo or poster); no media permission.",
         "**Favourites survive provider changes:** each one remembers its last 3 names and logos/posters, so it follows a channel that is renumbered, renamed, given a new logo or re-added (an SD channel that disappears moves to its HD version). One that can't be found is kept for 90 days, greyed out and marked *unavailable*, at the end of Favorites.",
         "**Hold OK (about half a second)** on any channel or film to add or remove it, in every list, with a short message in the middle of the screen. Lists update at once and the cursor stays where it is.",
@@ -80,6 +80,7 @@ V={
         "**Favourites backup from a Windows PC:** `installer\\Backup-Favourites.bat` and `Restore-Favourites.bat` copy only the favourites (not the login) over the network with adb.",
         "**Channel that sends an empty stream:** instead of an endless *Connection error*, a countdown in the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't available right now.",
         "**Version and build number** shown under the user ID on the start screen.",
+        "**Automatic update from GitHub:** about 30 s after the app starts (and every 12 h while it stays on) it checks for a newer Dinbox Reborn release. If there is one, the start screen offers **Update / Later / Skip**. Update downloads the APK straight from GitHub, checks its SHA-256 against the release, and Fire TV shows its install screen (press **Install**); login, settings and favourites stay. Once, allow *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox*. Only one plain request goes to GitHub; the provider portal's own updater (official Dinbox) is switched off.",
         "Beta: tested on a Fire TV Stick 4K (Fire OS 8). Please report anything odd; fix10 stays available."]),
 }
 # Romanian texts for the same releases (each release page shows English, then Română).
@@ -137,8 +138,8 @@ RO={
         "**Fit este implicit** peste tot, inclusiv în fereastra mică de previzualizare; alegerea ta se păstrează între canale, VOD-uri și reporniri.",
         "**Fără acces la fotografii și fișiere media:** aplicația nu îl mai cere, iar actualizarea îl elimină acolo unde fusese permis. Un dispozitiv la care s-a răspuns Allow poate primi un alt ID și poate fi nevoie să te autentifici din nou.",
         "Testat pe un Fire TV Stick 4K: live și VOD, cu ExoPlayer și VLC."]),
-11:dict(title="Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta", date="8 dec. 2026", status="cea mai nouă (beta); testată pe Fire OS 8",
-   short="**Favoritele rămân pe televizor** (nu mai ajung la furnizor), **OK ținut apăsat** adaugă/elimină în orice listă, **ordinea ta** (listă, nume, dată, personalizată), liste actualizate imediat, copie de siguranță a favoritelor de pe PC, numărătoare la flux gol, versiunea pe ecranul de start.",
+11:dict(title="Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta", date="9 dec. 2026", status="cea mai nouă (beta); testată pe Fire OS 8",
+   short="**Favoritele rămân pe televizor** (nu mai ajung la furnizor), **OK ținut apăsat** adaugă/elimină în orice listă, **ordinea ta** (listă, nume, dată, personalizată), liste actualizate imediat, copie de siguranță a favoritelor de pe PC, numărătoare la flux gol, versiunea pe ecranul de start, **actualizare automată de pe GitHub**.",
    new=["**Favoritele sunt păstrate pe televizor, nu la furnizor.** Canalele și filmele pe care le adaugi sau le elimini nu mai sunt trimise furnizorului; favoritele actuale sunt copiate o singură dată, la prima pornire. Sunt salvate în spațiul privat al aplicației (câțiva KB fiecare, cu o siglă sau un poster mic); fără acces la fișierele media.",
         "**Favoritele rezistă schimbărilor furnizorului:** fiecare își amintește ultimele 3 nume și sigle/postere, așa că urmează un canal renumerotat, redenumit, cu siglă nouă sau adăugat din nou (un canal SD care dispare trece la varianta HD). Unul care nu mai poate fi găsit e păstrat 90 de zile, gri și marcat *indisponibil*, la finalul listei Favorite.",
         "**Ține apăsat OK (cam o jumătate de secundă)** pe orice canal sau film ca să-l adaugi sau să-l elimini, în orice listă, cu un mesaj scurt în mijlocul ecranului. Listele se actualizează imediat, iar cursorul rămâne pe loc.",
@@ -147,6 +148,7 @@ RO={
         "**Copie de siguranță a favoritelor de pe un PC cu Windows:** `installer\\Backup-Favourites.bat` și `Restore-Favourites.bat` copiază doar favoritele (nu și autentificarea) prin rețea, cu adb.",
         "**Canal care trimite un flux gol:** în loc de un *Connection error* fără sfârșit, o numărătoare în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e disponibil acum.",
         "**Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start.",
+        "**Actualizare automată de pe GitHub:** la circa 30 s după pornire (și la fiecare 12 ore cât aplicația rămâne deschisă) verifică dacă există o versiune Dinbox Reborn mai nouă. Dacă există, ecranul de start oferă **Actualizează / Mai târziu / Sari peste**. Actualizează descarcă APK-ul direct de pe GitHub, verifică SHA-256 față de versiunea publicată, iar Fire TV arată ecranul de instalare (apasă **Install**); autentificarea, setările și favoritele rămân. O singură dată, permite *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox*. Se trimite o singură cerere simplă către GitHub; actualizarea proprie a portalului furnizorului (Dinbox oficial) este oprită.",
         "Beta: testată pe un Fire TV Stick 4K (Fire OS 8). Te rog semnalează orice problemă; fix10 rămâne disponibilă."]),
 }
 LATEST=max(k for k in V if k in sums)
@@ -211,6 +213,8 @@ def body(n, sfx=''):
     out.append("* Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](%s/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound)."%R)
     out.append("\nSHA-256 of `Dinbox-2.6.1-%s.apk`: `%s`\n"%(NAME[n],sums[n]))
     out.append("Full history: [CHANGELOG](%s/blob/main/CHANGELOG.md)"%R)
+    # Read by the app's updater (dinboxfix.Updater): the build number and checksum of this release's APK.
+    out.append("\n<!-- dinbox-reborn-update versionCode=%d sha256=%s -->"%(v['code'],sums[n]))
     return "\n".join(out)+"\n"
 md=["# Note de versiune / Release notes\n","Fiecare versiune are o secțiune în română și una în engleză. / Every release has a Romanian and an English section.\n",
     "The text of every GitHub release, newest first. Each release lists **what is new in it and everything it includes from the earlier versions**, so the notes add up: the latest release describes the whole app.",

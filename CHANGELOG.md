@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix11-beta | 2060111 | *soon* | 8 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix11-beta | 2060112 | *soon* | 9 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
@@ -23,7 +23,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix11-beta (versionCode 2060111) - 8 Dec 2026 - latest release (beta)
+## 2.6.1-fix11-beta (versionCode 2060112) - 9 Dec 2026 - latest release (beta)
 Download: [Dinbox-2.6.1-fix11-beta.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk)
 Also contains everything from fix1 to fix10 (below).
 
@@ -51,7 +51,17 @@ Also contains everything from fix1 to fix10 (below).
   tags") no longer switches to VLC or reaches the portal; `ExoPlay.Empty` shows a countdown and retries
   every 10 s, 6 times, then a timeout message (hooks in `w10.i`, `w10.stop`, `w10.release`).
 * **Version label** (`Favs.version()`) under the user ID in the start screen's top bar.
-* Patch `0011-local-favourites.diff`; sources `patch/Favs.java`, `FavsProvider.java`, `ExoPlay.java`,
+* **Self-update from GitHub** (`dinboxfix.Updater`, patch `0012-self-update.diff`): 30 s after the portal
+  page loads, then every 12 h, one GET to `api.github.com/repos/tassadaru/Dinbox-Reborn/releases/latest`.
+  The release text carries `<!-- dinbox-reborn-update versionCode=N sha256=H -->` (written by
+  `scripts/release-notes.py`); without it, a higher fix number in the tag plus the asset's GitHub
+  `digest` count. If N > installed versionCode, the start-screen label adds *Actualizare disponibilă*
+  and an AlertDialog offers Update / Later / Skip (skip stored per versionCode). Update streams the
+  APK into a `PackageInstaller` session (no copy in storage), checks the SHA-256, commits; Fire OS's
+  install screen asks for confirmation. Manifest: `REQUEST_INSTALL_PACKAGES`. The portal's own
+  updater (`i6.updateApp`, downloads whatever APK the provider points to) is off:
+  `bool/isAutoupdaterEnabled` = false.
+* Patches `0011-local-favourites.diff` and `0012-self-update.diff`; sources `patch/Updater.java`, `patch/Favs.java`, `FavsProvider.java`, `ExoPlay.java`,
   `favs.js`; simulation test `tests/favourites-sim.js` (node).
 
 ## 2.6.1-fix10 (versionCode 2060110) - 5 Dec 2026 - previous version (stable)

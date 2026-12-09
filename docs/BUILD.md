@@ -29,12 +29,12 @@ git-ignored. Then the script:
    `0002-autoreconnect.smali.diff` (including `dinboxfix/AutoRecover.smali`),
    `0003-vlc-framerate.diff`, `0004-framerate-detection.diff`, `0005-audio-passthrough.diff`,
    `0006-surround-track.diff`, `0007-audiotrack-displaymode.diff`, `0008-exoplayer-main-vlc-fallback.diff`,
-   `0009-hls-audio-tracks-vlc-fallback-fix.diff`, `0010-aspect-ratio-no-storage.diff` and
-   `0011-local-favourites.diff`. The Java sources of the added classes are `patch/FrameRate.java`,
+   `0009-hls-audio-tracks-vlc-fallback-fix.diff`, `0010-aspect-ratio-no-storage.diff`,
+   `0011-local-favourites.diff` and `0012-self-update.diff`. The Java sources of the added classes are `patch/FrameRate.java`,
    `patch/AudioTracks.java`, `patch/ExoPlay.java`, `patch/HlsTracks.java`, `patch/Aspect.java`,
-   `patch/Favs.java` and `patch/FavsProvider.java`; the page script is `patch/favs.js`
+   `patch/Favs.java`, `patch/FavsProvider.java` and `patch/Updater.java`; the page script is `patch/favs.js`
    (`assets/dinboxfix/favs.js` in the APK).
-4. Sets versionCode 2060111 and versionName 2.6.1-fix11-beta.
+4. Sets versionCode 2060112 and versionName 2.6.1-fix11-beta.
 5. Rebuilds with apktool.
 6. Zipaligns and signs with v1, v2 and v3 signatures.
 

@@ -240,6 +240,14 @@ debugging** back **OFF**.
 
 Already have Dinbox Reborn? A newer version installs **on top**, and you **stay logged in**:
 
+* **Automatically (from fix11-beta):** Dinbox Reborn checks GitHub by itself when it starts. When a
+  new version is out, a window appears on the start screen: choose **Actualizează / Update**, wait
+  for the download (the percentage shows in the middle of the screen), then press **Install**. The
+  first time, Fire TV may ask you to allow installing for Dinbox: *Settings > My Fire TV >
+  Developer Options > Install unknown apps > Dinbox*: **On** (the window has a button that opens
+  the settings), then come back to Dinbox and press **Continuă / Continue**. **Mai târziu / Later**
+  asks again at the next start; **Sari peste / Skip** never asks again for that version.
+
 * **On the TV:** open Downloader and type the new version's code or link (the [project page](https://github.com/tassadaru/Dinbox-Reborn)
   always shows the latest one at the top), then **Install**. You don't uninstall anything.
 * **With the PC:** download the ZIP again (C1) and run **Install-Dinbox.bat** (C5).
