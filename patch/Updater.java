@@ -121,7 +121,7 @@ public final class Updater {
         new Thread(new Runnable() {
             public void run() {
                 try {
-                    PackageInfo me = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+                    PackageInfo me = installed();
                     JSONObject rel = new JSONObject(get(API));
                     String tag = rel.optString("tag_name", "");
                     String body = rel.optString("body", "");
@@ -164,7 +164,7 @@ public final class Updater {
         final Activity a = activity();
         if (a == null || rUrl == null) { asked = false; return; }
         String mine = "";
-        try { PackageInfo me = app.getPackageManager().getPackageInfo(app.getPackageName(), 0); mine = me.versionName + " (" + me.versionCode + ")"; } catch (Throwable t) { }
+        try { PackageInfo me = installed(); mine = me.versionName + " (" + me.versionCode + ")"; } catch (Throwable t) { }
         String mb = rSize > 0 ? Math.round(rSize / 1048576.0) + " MB" : "";
         String code = rCode == Long.MAX_VALUE ? "" : " (" + rCode + ")";
         String msg = "Este disponibilă o versiune nouă: Dinbox Reborn " + rName + code + ".\n"
@@ -192,9 +192,7 @@ public final class Updater {
     }
 
     private static void checkPermissionThenDownload() {
-        boolean allowed = true;
-        try { if (Build.VERSION.SDK_INT >= 26) allowed = app.getPackageManager().canRequestPackageInstalls(); } catch (Throwable t) { }
-        if (allowed) { download(); return; }
+        if (canInstall()) { download(); return; }
         final Activity a = activity();
         if (a == null) { download(); return; }
         String msg = "Fire TV trebuie să permită instalarea de către Dinbox (o singură dată):\n"
@@ -319,16 +317,14 @@ public final class Updater {
             long code = p.getLong("scode", 0);
             String name = p.getString("sname", "");
             PackageInstaller pi = app.getPackageManager().getPackageInstaller();
-            PackageInfo me = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+            PackageInfo me = installed();
             if (me.versionCode >= code || pi.getSessionInfo(sid) == null) {   // installed already, or the session is gone
                 try { pi.abandonSession(sid); } catch (Throwable t) { }
                 clearSaved();
                 Log.i(TAG, "update: saved session " + sid + " cleared (installed " + me.versionCode + ")");
                 return;
             }
-            boolean allowed = true;
-            try { if (Build.VERSION.SDK_INT >= 26) allowed = app.getPackageManager().canRequestPackageInstalls(); } catch (Throwable t) { }
-            if (!allowed) { Log.i(TAG, "update: saved session " + sid + " waits for Install unknown apps"); return; }
+            if (!canInstall()) { Log.i(TAG, "update: saved session " + sid + " waits for Install unknown apps"); return; }
             busy = true; asked = true;
             Log.i(TAG, "update: resuming saved session " + sid + " (" + name + "), no new download");
             Favs.note("Continui actualizarea " + name + ". Apasă Install pe ecranul următor.\nContinuing the update. Press Install on the next screen.", 0);
@@ -351,13 +347,22 @@ public final class Updater {
         }
     }
 
+    /** Fire OS allows Dinbox to install apps ("Install unknown apps"); always true before Android 8. */
+    private static boolean canInstall() {
+        try { return Build.VERSION.SDK_INT < 26 || app.getPackageManager().canRequestPackageInstalls(); } catch (Throwable t) { return true; }
+    }
+
+    private static PackageInfo installed() throws Exception {
+        return app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+    }
+
     /** True once: Update was chosen for this version, then Fire OS closed Dinbox when Install unknown apps was turned on. */
     private static boolean continueAfterPermission() {
         try {
             SharedPreferences p = app.getSharedPreferences(PREFS, 0);
             if (p.getLong("go", 0) != rCode) return false;
             p.edit().remove("go").commit();
-            return Build.VERSION.SDK_INT < 26 || app.getPackageManager().canRequestPackageInstalls();
+            return canInstall();
         } catch (Throwable t) { return false; }
     }
 

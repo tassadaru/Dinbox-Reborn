@@ -122,7 +122,7 @@ Newest first. Each version contains everything from the versions below it.
   the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't
   available right now. Changing channel stops it.
 * **Version and build number** shown under the user ID on the start screen (for example
-  *Dinbox Reborn 2.6.1-fix11-beta (2060114)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060115)*).
 * **At start, in this order:** 1. checks GitHub for a newer version; 2. loads the provider's channel
   list and checks what changed since the last start (new, gone, renamed channels, broken entries);
   3. refreshes the favourites (follows the ones that moved or were renamed). If your favourites were

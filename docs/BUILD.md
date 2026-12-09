@@ -34,7 +34,7 @@ git-ignored. Then the script:
    `patch/AudioTracks.java`, `patch/ExoPlay.java`, `patch/HlsTracks.java`, `patch/Aspect.java`,
    `patch/Favs.java`, `patch/FavsProvider.java` and `patch/Updater.java`; the page script is `patch/favs.js`
    (`assets/dinboxfix/favs.js` in the APK).
-4. Sets versionCode 2060114 and versionName 2.6.1-fix11-beta.
+4. Sets versionCode 2060115 and versionName 2.6.1-fix11-beta.
 5. Rebuilds with apktool.
 6. Zipaligns and signs with v1, v2 and v3 signatures.
 

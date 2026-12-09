@@ -9,7 +9,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 
 ## v2.6.1-fix11-beta
 
-**Dinbox Reborn 2.6.1-fix11-beta: Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta** · versionCode 2060114 · 9 dec. 2026 · stare: cea mai nouă (beta); testată pe Fire OS 8
+**Dinbox Reborn 2.6.1-fix11-beta: Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta** · versionCode 2060115 · 9 dec. 2026 · stare: cea mai nouă (beta); testată pe Fire OS 8
 
 **Limba / Language:** [Română](#ro-fix11) · [English](#en-fix11)
 
@@ -51,7 +51,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 * Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
 * Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#setari).
 
-SHA-256 pentru `Dinbox-2.6.1-fix11-beta.apk`: `a8e9faedcd7b597102d87ba04c265d975345011d13363c35764ffc16f6e1086f`
+SHA-256 pentru `Dinbox-2.6.1-fix11-beta.apk`: `60304b719dc833ef5feb992259d8efc507652c3ecdc57184ca8b7480cc8cf99d`
 
 Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#istoric)
 
@@ -97,11 +97,11 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 * Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.
 * Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound).
 
-SHA-256 of `Dinbox-2.6.1-fix11-beta.apk`: `a8e9faedcd7b597102d87ba04c265d975345011d13363c35764ffc16f6e1086f`
+SHA-256 of `Dinbox-2.6.1-fix11-beta.apk`: `60304b719dc833ef5feb992259d8efc507652c3ecdc57184ca8b7480cc8cf99d`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
 
-<!-- dinbox-reborn-update versionCode=2060114 sha256=a8e9faedcd7b597102d87ba04c265d975345011d13363c35764ffc16f6e1086f -->
+<!-- dinbox-reborn-update versionCode=2060115 sha256=60304b719dc833ef5feb992259d8efc507652c3ecdc57184ca8b7480cc8cf99d -->
 
 ---
 

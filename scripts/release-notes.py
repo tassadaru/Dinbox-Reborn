@@ -70,7 +70,7 @@ V={
         "**Fit is the default** everywhere, including the small preview window; your choice is kept across channels, VODs and restarts.",
         "**No access to photos and media:** the app no longer asks, and updating removes the access where it was allowed. A device that answered Allow before may get a new device ID and have to log in again.",
         "Tested on a Fire TV Stick 4K: live and VOD, with ExoPlayer and VLC."]),
-11:dict(title="Favourites on the TV, hold OK to add or remove, your own order", date="9 Dec 2026", code=2060114, status="latest (beta); tested on Fire OS 8",
+11:dict(title="Favourites on the TV, hold OK to add or remove, your own order", date="9 Dec 2026", code=2060115, status="latest (beta); tested on Fire OS 8",
    short="**Favourites stay on the TV** (never sent to the provider), **hold OK** to add/remove on any list, **your own order** (list, name, date, custom), instant lists, favourites backup from a PC, empty-stream countdown, version on the start screen, **automatic update from GitHub**, fixed start-up order (update check, channel list check, favourites).",
    new=["**Favourites are kept on the TV, not by the provider.** Channels and films you add or remove are never sent to the provider; your current favourites are copied once at the first start. Stored in the app's private storage (a few KB each, with a small logo or poster); no media permission.",
         "**Favourites survive provider changes:** each one remembers its last 3 names and logos/posters, so it follows a channel that is renumbered, renamed, given a new logo or re-added (an SD channel that disappears moves to its HD version). One that can't be found is kept for 90 days, greyed out and marked *unavailable*, at the end of Favorites.",

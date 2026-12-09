@@ -11,7 +11,7 @@ diff -ruN -x apktool.yml -x build p11/AndroidManifest.xml p12/AndroidManifest.xm
      <permission android:name="tv.dinboxtv.stb.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
 diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinboxfix/favs.js
 --- p11/assets/dinboxfix/favs.js	2026-12-08 20:20:08.021557526 +0000
-+++ p12/assets/dinboxfix/favs.js	2026-12-09 07:16:56.490310177 +0000
++++ p12/assets/dinboxfix/favs.js	2026-12-09 07:26:57.606409943 +0000
 @@ -111,7 +111,9 @@
      }
  
@@ -53,7 +53,40 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
          });
          var before = S.ch.length;
          S.ch = S.ch.filter(function (f) { return !(f.miss && t - f.miss > KEEP_DAYS * DAY); });
-@@ -352,9 +355,45 @@
+@@ -212,31 +215,7 @@
+     // After any favourite change: update the lists right away, without moving the cursor.
+     //  - normal list: redraw the rows only (the cursor stays);
+     //  - inside Favorites: rebuild the list (the row goes away) and put the cursor back at the same position.
+-    var refreshTimer = null, menuLogged = false;
+-    function menuOf(sc) {
+-        var m = null;
+-        try { m = sc.getFocusedMenu ? sc.getFocusedMenu() : null; } catch (e) { }
+-        if (m && !menuLogged) {
+-            menuLogged = true;
+-            var fs = []; for (var k in m) if (typeof m[k] === 'function' && /select|item|index|focus|redraw|position|scroll/i.test(k)) fs.push(k);
+-            log('menu functions: ' + fs.join(' '));
+-        }
+-        return m;
+-    }
+-    function getIndex(m) {
+-        var names = ['getSelectedSourceItem', 'getSelectedItemIndex', 'getSelectedIndex', 'getSelectedItem', 'getIndex', 'getPosition'];
+-        for (var i = 0; i < names.length; i++) {
+-            try { if (m && typeof m[names[i]] === 'function') { var v = m[names[i]](); if (typeof v === 'number' && v >= 0) return { fn: names[i], i: v }; } } catch (e) { }
+-        }
+-        return null;
+-    }
+-    function setIndex(m, i) {
+-        var names = ['setSelectedSourceItem', 'setSelectedItemIndex', 'setSelectedIndex', 'setSelectedItem', 'selectItem', 'setIndex', 'setPosition'];
+-        for (var k = 0; k < names.length; k++) {
+-            try { if (m && typeof m[names[k]] === 'function') { m[names[k]](i); return names[k]; } } catch (e) { }
+-        }
+-        return '';
+-    }
++    var refreshTimer = null;
+     function inFavourites(sc) {
+         try {
+             var c = sc.getSelectedCategory ? sc.getSelectedCategory() : null;
+@@ -352,9 +331,45 @@
  
      function listOf(d, key) { return d && Array.isArray(d[key]) ? d[key] : null; }
  
@@ -99,15 +132,35 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
          var sample = chans[0].is_favorited;
          if (!S.imported.ch) {                     // one-time import of the provider's favourites
              LAST = { byId: {} };
-@@ -371,6 +410,7 @@
+@@ -371,6 +386,7 @@
          S.ch.forEach(function (f) { if (f.miss) chans.push(fakeChannel(chans[0], f, flagVal(sample, true))); });
          chans.forEach(function (c) { delete c.__i; delete c.__h; });
          log('channel list: ' + Object.keys(ids).length + ' favourites, ' + S.ch.filter(function (f) { return f.miss; }).length + ' unavailable; ' + J.stats());
-+        if (rep) { startupDone = true; startupReport(rep); setTimeout(function () { refreshLists('startup', 'channel'); }, 300); }
++        if (rep) { startupDone = true; startupReport(rep); }   // the hook then syncs and orders the favourites (step 3)
      }
  
      function localChannelIds() { return S.ch.filter(function (f) { return !f.miss; }).map(function (f) { return f.id; }); }
-@@ -755,6 +795,10 @@
+@@ -588,19 +604,6 @@
+         log('imported ' + S.vod.length + ' film favourites from the provider; local from now on');
+     }
+ 
+-    // The channel list's favourite key is the blue button, which Fire TV remotes don't have. The portal already
+-    // routes a long press of OK to key_long_enter (off by default for this provider): make it toggle the favourite.
+-    function patchKeys() {
+-        try {
+-            var s = window.App && App.tvChannelsScreen;
+-            if (!s || typeof s.key_blue !== 'function') return false;
+-            if (s.__dfxLong) return true;
+-            s.key_long_enter = function () { log('long OK in the channel list: favourite on/off'); return this.key_blue.apply(this, arguments); };
+-            s.__dfxLong = 1;
+-            log('long OK in the channel list = favourite on/off');
+-            return true;
+-        } catch (e) { return false; }
+-    }
+     // Dinbox's Java side detects the long press itself and calls the page's onLongKeyEnter(). Make a long OK add or
+     // remove a favourite on whatever list is on screen: find the screen's own favourite function (the one that
+     // calls the portal's favourite requests) and run it; otherwise fall back to the portal's own handler.
+@@ -755,6 +758,10 @@
                      lbl.style.cssText = 'position:absolute;z-index:5;pointer-events:none;white-space:nowrap;margin:0;padding:0;' +
                          'font:400 17px/1.2 Roboto,Arial,sans-serif;color:rgba(255,255,255,0.55);';
                  }
@@ -118,17 +171,22 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  if (lbl.parentNode !== parent) {
                      if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
                      parent.appendChild(lbl);
-@@ -814,12 +858,32 @@
+@@ -811,8 +818,25 @@
+     setInterval(function () {
+         try { var sc = App.display.getCurrentScreen(); if (sc && inFavourites(sc)) favouritesHint(sc); else tipsShown = 0; } catch (e) { }
+     }, 700);
++    // the portal may set its own onLongKeyEnter after this script runs: re-apply for the first 2 minutes
      patchLongKey();
-     if (!patchKeys()) { var kt = 0, ki = setInterval(function () { patchLongKey(); if (patchKeys() || ++kt > 240) clearInterval(ki); }, 500); }
- 
+-    if (!patchKeys()) { var kt = 0, ki = setInterval(function () { patchLongKey(); if (patchKeys() || ++kt > 240) clearInterval(ki); }, 500); }
++    var kt = 0, ki = setInterval(function () { patchLongKey(); if (++kt > 240) clearInterval(ki); }, 500);
++
 +    // ---- startup order: 1. update check (Java, starts when the app opens), 2. channel list, 3. favourites
 +    var T0 = now(), gateOpen = false, held = [];
 +    function updateDone() { try { return !J.updateState || J.updateState() !== 'checking'; } catch (e) { return true; } }
 +    function openGate(why) {
 +        if (gateOpen) return;
 +        gateOpen = true;
-+        log('startup 1/3: update check ' + why + ' (' + (now() - T0) + ' ms after the page loaded)');
++        if (window.App && App.data) log('startup 1/3: update check ' + why + ' (' + (now() - T0) + ' ms after the page loaded)');
 +        var h = held; held = [];
 +        h.forEach(function (a) { try { App.data.request.apply(App.data, a); } catch (e) { log('held channel list failed ' + e); } });
 +    }
@@ -137,10 +195,10 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
 +        else if (now() - T0 > 8000) openGate('still running after 8 s, not waiting longer');
 +        else setTimeout(waitUpdate, 150);
 +    })();
-+
+ 
      function hook() {
          try {
-             if (!window.App || !App.data || typeof App.data.request !== 'function' || App.data.request.__dfxFav) return false;
+@@ -820,6 +844,10 @@
              R = App.data.request;
              var W = function (u, params, cb) {
                  var args = [].slice.call(arguments), w = null;
@@ -2614,7 +2672,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$1.smali p12/smali/dinboxfix/Updater$1.smali
 --- p11/smali/dinboxfix/Updater$1.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$1.smali	2026-12-09 07:16:56.488777224 +0000
++++ p12/smali/dinboxfix/Updater$1.smali	2026-12-09 07:26:57.604819488 +0000
 @@ -0,0 +1,51 @@
 +.class Ldinboxfix/Updater$1;
 +.super Ljava/lang/Object;
@@ -2669,7 +2727,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$1.smali p12/smali/
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali/dinboxfix/Updater$10.smali
 --- p11/smali/dinboxfix/Updater$10.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$10.smali	2026-12-09 07:16:56.488797920 +0000
++++ p12/smali/dinboxfix/Updater$10.smali	2026-12-09 07:26:57.604839794 +0000
 @@ -0,0 +1,736 @@
 +.class Ldinboxfix/Updater$10;
 +.super Ljava/lang/Object;
@@ -2710,7 +2768,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +    .end annotation
 +
 +    .prologue
-+    .line 248
++    .line 246
 +    iput-wide p1, p0, Ldinboxfix/Updater$10;->val$size:J
 +
 +    iput-object p3, p0, Ldinboxfix/Updater$10;->val$url:Ljava/lang/String;
@@ -2730,12 +2788,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +    .locals 18
 +
 +    .prologue
-+    .line 250
++    .line 248
 +    const/4 v4, 0x0
 +
-+    .line 253
++    .line 251
 +    :try_start_0
-+    invoke-static {}, Ldinboxfix/Updater;->access$500()Landroid/content/Context;
++    invoke-static {}, Ldinboxfix/Updater;->access$1800()Landroid/content/Context;
 +
 +    move-result-object v2
 +
@@ -2747,7 +2805,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    move-result-wide v2
 +
-+    .line 254
++    .line 252
 +    move-object/from16 v0, p0
 +
 +    iget-wide v6, v0, Ldinboxfix/Updater$10;->val$size:J
@@ -2774,7 +2832,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    if-gez v5, :cond_0
 +
-+    .line 255
++    .line 253
 +    new-instance v5, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
@@ -2817,15 +2875,15 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    move-result-object v2
 +
-+    invoke-static {v2}, Ldinboxfix/Updater;->access$1800(Ljava/lang/String;)V
++    invoke-static {v2}, Ldinboxfix/Updater;->access$1900(Ljava/lang/String;)V
 +
-+    .line 302
++    .line 300
 +    :goto_0
 +    return-void
 +
-+    .line 258
++    .line 256
 +    :cond_0
-+    invoke-static {}, Ldinboxfix/Updater;->access$500()Landroid/content/Context;
++    invoke-static {}, Ldinboxfix/Updater;->access$1800()Landroid/content/Context;
 +
 +    move-result-object v2
 +
@@ -2837,15 +2895,15 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    move-result-object v2
 +
-+    .line 259
++    .line 257
 +    new-instance v3, Landroid/content/pm/PackageInstaller$SessionParams;
 +
 +    const/4 v5, 0x1
 +
 +    invoke-direct {v3, v5}, Landroid/content/pm/PackageInstaller$SessionParams;-><init>(I)V
 +
-+    .line 260
-+    invoke-static {}, Ldinboxfix/Updater;->access$500()Landroid/content/Context;
++    .line 258
++    invoke-static {}, Ldinboxfix/Updater;->access$1800()Landroid/content/Context;
 +
 +    move-result-object v5
 +
@@ -2855,7 +2913,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    invoke-virtual {v3, v5}, Landroid/content/pm/PackageInstaller$SessionParams;->setAppPackageName(Ljava/lang/String;)V
 +
-+    .line 261
++    .line 259
 +    move-object/from16 v0, p0
 +
 +    iget-wide v6, v0, Ldinboxfix/Updater$10;->val$size:J
@@ -2872,30 +2930,30 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    invoke-virtual {v3, v6, v7}, Landroid/content/pm/PackageInstaller$SessionParams;->setSize(J)V
 +
-+    .line 262
++    .line 260
 +    :cond_1
 +    invoke-virtual {v2, v3}, Landroid/content/pm/PackageInstaller;->createSession(Landroid/content/pm/PackageInstaller$SessionParams;)I
 +
 +    move-result v10
 +
-+    .line 263
++    .line 261
 +    invoke-virtual {v2, v10}, Landroid/content/pm/PackageInstaller;->openSession(I)Landroid/content/pm/PackageInstaller$Session;
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
 +    move-result-object v2
 +
-+    .line 264
++    .line 262
 +    :try_start_1
 +    move-object/from16 v0, p0
 +
 +    iget-object v3, v0, Ldinboxfix/Updater$10;->val$url:Ljava/lang/String;
 +
-+    invoke-static {v3}, Ldinboxfix/Updater;->access$1900(Ljava/lang/String;)Ljava/net/HttpURLConnection;
++    invoke-static {v3}, Ldinboxfix/Updater;->access$2000(Ljava/lang/String;)Ljava/net/HttpURLConnection;
 +
 +    move-result-object v3
 +
-+    .line 265
++    .line 263
 +    move-object/from16 v0, p0
 +
 +    iget-wide v4, v0, Ldinboxfix/Updater$10;->val$size:J
@@ -2910,7 +2968,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    iget-wide v8, v0, Ldinboxfix/Updater$10;->val$size:J
 +
-+    .line 266
++    .line 264
 +    :goto_1
 +    const-string v4, "SHA-256"
 +
@@ -2918,12 +2976,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    move-result-object v11
 +
-+    .line 267
++    .line 265
 +    invoke-virtual {v3}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
 +
 +    move-result-object v12
 +
-+    .line 268
++    .line 266
 +    const-string v3, "base.apk"
 +
 +    const-wide/16 v4, 0x0
@@ -2941,17 +2999,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    move-result-object v13
 +
-+    .line 269
++    .line 267
 +    const/high16 v3, 0x10000
 +
 +    new-array v14, v3, [B
 +
-+    .line 270
++    .line 268
 +    const-wide/16 v4, 0x0
 +
 +    const/4 v3, -0x1
 +
-+    .line 271
++    .line 269
 +    :goto_3
 +    invoke-virtual {v12, v14}, Ljava/io/InputStream;->read([B)I
 +
@@ -2959,22 +3017,22 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    if-lez v6, :cond_8
 +
-+    .line 272
++    .line 270
 +    const/4 v7, 0x0
 +
 +    invoke-virtual {v13, v14, v7, v6}, Ljava/io/OutputStream;->write([BII)V
 +
-+    .line 273
++    .line 271
 +    const/4 v7, 0x0
 +
 +    invoke-virtual {v11, v14, v7, v6}, Ljava/security/MessageDigest;->update([BII)V
 +
-+    .line 274
++    .line 272
 +    int-to-long v6, v6
 +
 +    add-long/2addr v6, v4
 +
-+    .line 275
++    .line 273
 +    const-wide/16 v4, 0x0
 +
 +    cmp-long v4, v8, v4
@@ -2989,7 +3047,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    long-to-int v4, v4
 +
-+    .line 276
++    .line 274
 +    :goto_4
 +    if-eq v4, v3, :cond_3
 +
@@ -2999,7 +3057,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    if-gez v4, :cond_3
 +
-+    .line 278
++    .line 276
 +    :cond_2
 +    if-ltz v4, :cond_7
 +
@@ -3053,7 +3111,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    move-result-object v3
 +
-+    .line 279
++    .line 277
 +    :goto_5
 +    new-instance v5, Ljava/lang/StringBuilder;
 +
@@ -3102,10 +3160,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +    :cond_3
 +    move-wide v4, v6
 +
-+    .line 281
++    .line 279
 +    goto/16 :goto_3
 +
-+    .line 265
++    .line 263
 +    :cond_4
 +    invoke-virtual {v3}, Ljava/net/HttpURLConnection;->getContentLength()I
 +
@@ -3115,19 +3173,19 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    goto/16 :goto_1
 +
-+    .line 268
++    .line 266
 +    :cond_5
 +    const-wide/16 v6, -0x1
 +
 +    goto/16 :goto_2
 +
-+    .line 275
++    .line 273
 +    :cond_6
 +    const/4 v4, -0x1
 +
 +    goto :goto_4
 +
-+    .line 278
++    .line 276
 +    :cond_7
 +    new-instance v3, Ljava/lang/StringBuilder;
 +
@@ -3155,26 +3213,26 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    goto :goto_5
 +
-+    .line 282
++    .line 280
 +    :cond_8
 +    invoke-virtual {v12}, Ljava/io/InputStream;->close()V
 +
-+    .line 283
++    .line 281
 +    invoke-virtual {v2, v13}, Landroid/content/pm/PackageInstaller$Session;->fsync(Ljava/io/OutputStream;)V
 +
-+    .line 284
++    .line 282
 +    invoke-virtual {v13}, Ljava/io/OutputStream;->close()V
 +
-+    .line 285
++    .line 283
 +    invoke-virtual {v11}, Ljava/security/MessageDigest;->digest()[B
 +
 +    move-result-object v3
 +
-+    invoke-static {v3}, Ldinboxfix/Updater;->access$2000([B)Ljava/lang/String;
++    invoke-static {v3}, Ldinboxfix/Updater;->access$2100([B)Ljava/lang/String;
 +
 +    move-result-object v3
 +
-+    .line 286
++    .line 284
 +    move-object/from16 v0, p0
 +
 +    iget-object v6, v0, Ldinboxfix/Updater$10;->val$sha:Ljava/lang/String;
@@ -3185,20 +3243,20 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    if-nez v6, :cond_a
 +
-+    .line 287
++    .line 285
 +    invoke-virtual {v2}, Landroid/content/pm/PackageInstaller$Session;->abandon()V
 +    :try_end_1
 +    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
 +
 +    const/4 v4, 0x0
 +
-+    .line 288
++    .line 286
 +    :try_start_2
 +    const-string v2, "Desc\u0103rcarea nu corespunde (SHA-256 gre\u0219it), nu instalez. \u00cencearc\u0103 mai t\u00e2rziu.\nThe download doesn\'t match the release (wrong SHA-256); not installed."
 +
-+    invoke-static {v2}, Ldinboxfix/Updater;->access$1800(Ljava/lang/String;)V
++    invoke-static {v2}, Ldinboxfix/Updater;->access$1900(Ljava/lang/String;)V
 +
-+    .line 289
++    .line 287
 +    const-string v2, "DinboxFix"
 +
 +    new-instance v5, Ljava/lang/StringBuilder;
@@ -3239,13 +3297,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    goto/16 :goto_0
 +
-+    .line 297
++    .line 295
 +    :catch_0
 +    move-exception v2
 +
 +    move-object v3, v2
 +
-+    .line 298
++    .line 296
 +    :goto_6
 +    const-string v2, "DinboxFix"
 +
@@ -3253,7 +3311,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    invoke-static {v2, v5, v3}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 +
-+    .line 299
++    .line 297
 +    if-eqz v4, :cond_9
 +
 +    :try_start_3
@@ -3261,7 +3319,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +    :try_end_3
 +    .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_2
 +
-+    .line 300
++    .line 298
 +    :cond_9
 +    :goto_7
 +    new-instance v2, Ljava/lang/StringBuilder;
@@ -3296,11 +3354,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    move-result-object v2
 +
-+    invoke-static {v2}, Ldinboxfix/Updater;->access$1800(Ljava/lang/String;)V
++    invoke-static {v2}, Ldinboxfix/Updater;->access$1900(Ljava/lang/String;)V
 +
 +    goto/16 :goto_0
 +
-+    .line 292
++    .line 290
 +    :cond_a
 +    :try_start_4
 +    const-string v3, "DinboxFix"
@@ -3331,8 +3389,8 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    invoke-static {v3, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 293
-+    invoke-static {}, Ldinboxfix/Updater;->access$500()Landroid/content/Context;
++    .line 291
++    invoke-static {}, Ldinboxfix/Updater;->access$1800()Landroid/content/Context;
 +
 +    move-result-object v3
 +
@@ -3376,24 +3434,24 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    invoke-interface {v3}, Landroid/content/SharedPreferences$Editor;->commit()Z
 +
-+    .line 294
++    .line 292
 +    const-string v3, "Desc\u0103rcare complet\u0103. Apas\u0103 Install pe ecranul urm\u0103tor.\nDownload complete. Press Install on the next screen."
 +
 +    const/4 v4, 0x0
 +
 +    invoke-static {v3, v4}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
 +
-+    .line 295
-+    invoke-static {v2}, Ldinboxfix/Updater;->access$2100(Landroid/content/pm/PackageInstaller$Session;)V
++    .line 293
++    invoke-static {v2}, Ldinboxfix/Updater;->access$2200(Landroid/content/pm/PackageInstaller$Session;)V
 +
-+    .line 296
++    .line 294
 +    invoke-virtual {v2}, Landroid/content/pm/PackageInstaller$Session;->close()V
 +    :try_end_4
 +    .catch Ljava/lang/Throwable; {:try_start_4 .. :try_end_4} :catch_1
 +
 +    goto/16 :goto_0
 +
-+    .line 297
++    .line 295
 +    :catch_1
 +    move-exception v3
 +
@@ -3401,7 +3459,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +
 +    goto/16 :goto_6
 +
-+    .line 299
++    .line 297
 +    :catch_2
 +    move-exception v2
 +
@@ -3409,7 +3467,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$10.smali p12/smali
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali/dinboxfix/Updater$11.smali
 --- p11/smali/dinboxfix/Updater$11.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$11.smali	2026-12-09 07:16:56.488819386 +0000
++++ p12/smali/dinboxfix/Updater$11.smali	2026-12-09 07:26:57.604859574 +0000
 @@ -0,0 +1,270 @@
 +.class Ldinboxfix/Updater$11;
 +.super Landroid/content/BroadcastReceiver;
@@ -3432,7 +3490,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +    .locals 0
 +
 +    .prologue
-+    .line 372
++    .line 377
 +    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
 +
 +    return-void
@@ -3446,7 +3504,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +    .prologue
 +    const/4 v6, 0x0
 +
-+    .line 374
++    .line 379
 +    const-string v0, "android.content.pm.extra.STATUS"
 +
 +    const/16 v1, -0x3e7
@@ -3455,14 +3513,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +
 +    move-result v1
 +
-+    .line 375
++    .line 380
 +    const-string v0, "android.content.pm.extra.STATUS_MESSAGE"
 +
 +    invoke-virtual {p2, v0}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v2
 +
-+    .line 376
++    .line 381
 +    const-string v3, "DinboxFix"
 +
 +    new-instance v0, Ljava/lang/StringBuilder;
@@ -3510,12 +3568,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +
 +    invoke-static {v3, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 377
++    .line 382
 +    const/4 v0, -0x1
 +
 +    if-ne v1, v0, :cond_3
 +
-+    .line 378
++    .line 383
 +    const-string v0, "android.intent.extra.INTENT"
 +
 +    invoke-virtual {p2, v0}, Landroid/content/Intent;->getParcelableExtra(Ljava/lang/String;)Landroid/os/Parcelable;
@@ -3524,41 +3582,41 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +
 +    check-cast v0, Landroid/content/Intent;
 +
-+    .line 379
++    .line 384
 +    if-eqz v0, :cond_0
 +
-+    .line 381
++    .line 386
 +    :try_start_0
-+    invoke-static {}, Ldinboxfix/Updater;->access$2200()Landroid/app/Activity;
++    invoke-static {}, Ldinboxfix/Updater;->access$2300()Landroid/app/Activity;
 +
 +    move-result-object v1
 +
-+    .line 382
++    .line 387
 +    if-eqz v1, :cond_2
 +
 +    invoke-virtual {v1, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
-+    .line 396
++    .line 401
 +    :cond_0
 +    :goto_1
 +    return-void
 +
-+    .line 376
++    .line 381
 +    :cond_1
 +    const-string v0, ""
 +
 +    goto :goto_0
 +
-+    .line 383
++    .line 388
 +    :cond_2
 +    const/high16 v1, 0x10000000
 +
 +    :try_start_1
 +    invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 +
-+    invoke-static {}, Ldinboxfix/Updater;->access$500()Landroid/content/Context;
++    invoke-static {}, Ldinboxfix/Updater;->access$1800()Landroid/content/Context;
 +
 +    move-result-object v1
 +
@@ -3568,7 +3626,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +
 +    goto :goto_1
 +
-+    .line 384
++    .line 389
 +    :catch_0
 +    move-exception v0
 +
@@ -3580,40 +3638,40 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +
 +    const-string v0, "Nu pot deschide ecranul de instalare.\nCan\'t open the install screen."
 +
-+    invoke-static {v0}, Ldinboxfix/Updater;->access$1800(Ljava/lang/String;)V
++    invoke-static {v0}, Ldinboxfix/Updater;->access$1900(Ljava/lang/String;)V
 +
 +    goto :goto_1
 +
-+    .line 386
++    .line 391
 +    :cond_3
 +    if-nez v1, :cond_4
 +
-+    .line 387
++    .line 392
 +    const-string v0, "Actualizare instalat\u0103. Dinbox reporne\u0219te.\nUpdate installed."
 +
 +    const/16 v1, 0xfa0
 +
 +    invoke-static {v0, v1}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
 +
-+    .line 388
-+    invoke-static {v6}, Ldinboxfix/Updater;->access$2302(Z)Z
++    .line 393
++    invoke-static {v6}, Ldinboxfix/Updater;->access$2402(Z)Z
 +
 +    goto :goto_1
 +
-+    .line 389
++    .line 394
 +    :cond_4
 +    const/4 v0, 0x3
 +
 +    if-ne v1, v0, :cond_5
 +
-+    .line 390
-+    invoke-static {v6}, Ldinboxfix/Updater;->access$2302(Z)Z
++    .line 395
++    invoke-static {v6}, Ldinboxfix/Updater;->access$2402(Z)Z
 +
 +    const/4 v0, 0x1
 +
-+    invoke-static {v0}, Ldinboxfix/Updater;->access$2402(Z)Z
++    invoke-static {v0}, Ldinboxfix/Updater;->access$2502(Z)Z
 +
-+    .line 391
++    .line 396
 +    const-string v0, "Actualizare anulat\u0103.\nUpdate cancelled."
 +
 +    const/16 v1, 0xbb8
@@ -3622,11 +3680,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +
 +    goto :goto_1
 +
-+    .line 393
++    .line 398
 +    :cond_5
-+    invoke-static {}, Ldinboxfix/Updater;->access$2500()V
++    invoke-static {}, Ldinboxfix/Updater;->access$2600()V
 +
-+    .line 394
++    .line 399
 +    new-instance v0, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -3672,7 +3730,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +
 +    move-result-object v0
 +
-+    invoke-static {v0}, Ldinboxfix/Updater;->access$1800(Ljava/lang/String;)V
++    invoke-static {v0}, Ldinboxfix/Updater;->access$1900(Ljava/lang/String;)V
 +
 +    goto :goto_1
 +
@@ -3683,7 +3741,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$11.smali p12/smali
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$2.smali p12/smali/dinboxfix/Updater$2.smali
 --- p11/smali/dinboxfix/Updater$2.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$2.smali	2026-12-09 07:16:56.488829937 +0000
++++ p12/smali/dinboxfix/Updater$2.smali	2026-12-09 07:26:57.604872516 +0000
 @@ -0,0 +1,41 @@
 +.class Ldinboxfix/Updater$2;
 +.super Ljava/lang/Object;
@@ -3728,7 +3786,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$2.smali p12/smali/
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$3.smali p12/smali/dinboxfix/Updater$3.smali
 --- p11/smali/dinboxfix/Updater$3.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$3.smali	2026-12-09 07:16:56.488837768 +0000
++++ p12/smali/dinboxfix/Updater$3.smali	2026-12-09 07:26:57.604882456 +0000
 @@ -0,0 +1,41 @@
 +.class Ldinboxfix/Updater$3;
 +.super Ljava/lang/Object;
@@ -3773,7 +3831,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$3.smali p12/smali/
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$4.smali p12/smali/dinboxfix/Updater$4.smali
 --- p11/smali/dinboxfix/Updater$4.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$4.smali	2026-12-09 07:16:56.488847117 +0000
++++ p12/smali/dinboxfix/Updater$4.smali	2026-12-09 07:26:57.604893124 +0000
 @@ -0,0 +1,41 @@
 +.class Ldinboxfix/Updater$4;
 +.super Ljava/lang/Object;
@@ -3818,8 +3876,8 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$4.smali p12/smali/
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$5.smali p12/smali/dinboxfix/Updater$5.smali
 --- p11/smali/dinboxfix/Updater$5.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$5.smali	2026-12-09 07:16:56.488859544 +0000
-@@ -0,0 +1,588 @@
++++ p12/smali/dinboxfix/Updater$5.smali	2026-12-09 07:26:57.604903883 +0000
+@@ -0,0 +1,570 @@
 +.class Ldinboxfix/Updater$5;
 +.super Ljava/lang/Object;
 +.source "Updater.java"
@@ -3860,36 +3918,16 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$5.smali p12/smali/
 +
 +    const/4 v1, 0x0
 +
-+    const/4 v2, 0x0
-+
 +    const/4 v11, 0x2
 +
 +    .line 124
 +    :try_start_0
-+    invoke-static {}, Ldinboxfix/Updater;->access$500()Landroid/content/Context;
-+
-+    move-result-object v0
-+
-+    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
-+
-+    move-result-object v0
-+
-+    invoke-static {}, Ldinboxfix/Updater;->access$500()Landroid/content/Context;
-+
-+    move-result-object v3
-+
-+    invoke-virtual {v3}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
-+
-+    move-result-object v3
-+
-+    const/4 v6, 0x0
-+
-+    invoke-virtual {v0, v3, v6}, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
++    invoke-static {}, Ldinboxfix/Updater;->access$500()Landroid/content/pm/PackageInfo;
 +
 +    move-result-object v7
 +
 +    .line 125
-+    new-instance v3, Lorg/json/JSONObject;
++    new-instance v2, Lorg/json/JSONObject;
 +
 +    const-string v0, "https://api.github.com/repos/tassadaru/Dinbox-Reborn/releases/latest"
 +
@@ -3897,45 +3935,45 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$5.smali p12/smali/
 +
 +    move-result-object v0
 +
-+    invoke-direct {v3, v0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
++    invoke-direct {v2, v0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 +
 +    .line 126
 +    const-string v0, "tag_name"
 +
-+    const-string v6, ""
++    const-string v3, ""
 +
-+    invoke-virtual {v3, v0, v6}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    invoke-virtual {v2, v0, v3}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v0
 +
 +    .line 127
-+    const-string v6, "body"
++    const-string v3, "body"
 +
-+    const-string v8, ""
++    const-string v6, ""
 +
-+    invoke-virtual {v3, v6, v8}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    invoke-virtual {v2, v3, v6}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v8
 +
 +    .line 128
-+    const-string v6, "draft"
++    const-string v3, "draft"
 +
-+    invoke-virtual {v3, v6}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z
++    invoke-virtual {v2, v3}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z
 +
-+    move-result v6
++    move-result v3
 +
-+    if-nez v6, :cond_0
++    if-nez v3, :cond_0
 +
-+    const-string v6, "prerelease"
++    const-string v3, "prerelease"
 +
-+    invoke-virtual {v3, v6}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z
++    invoke-virtual {v2, v3}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 +
-+    move-result v6
++    move-result v3
 +
-+    if-eqz v6, :cond_1
++    if-eqz v3, :cond_1
 +
 +    .line 157
 +    :cond_0
@@ -3948,15 +3986,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$5.smali p12/smali/
 +    .line 129
 +    :cond_1
 +    :try_start_1
-+    const-string v6, "assets"
++    const-string v3, "assets"
 +
-+    invoke-virtual {v3, v6}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
++    invoke-virtual {v2, v3}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 +
 +    move-result-object v9
 +
++    .line 131
++    const/4 v2, 0x0
++
 +    move v6, v2
 +
-+    .line 131
 +    :goto_1
 +    if-eqz v9, :cond_b
 +
@@ -4410,7 +4450,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$5.smali p12/smali/
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$6.smali p12/smali/dinboxfix/Updater$6.smali
 --- p11/smali/dinboxfix/Updater$6.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$6.smali	2026-12-09 07:16:56.488871010 +0000
++++ p12/smali/dinboxfix/Updater$6.smali	2026-12-09 07:26:57.604918170 +0000
 @@ -0,0 +1,41 @@
 +.class Ldinboxfix/Updater$6;
 +.super Ljava/lang/Object;
@@ -4455,7 +4495,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$6.smali p12/smali/
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$7.smali p12/smali/dinboxfix/Updater$7.smali
 --- p11/smali/dinboxfix/Updater$7.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$7.smali	2026-12-09 07:16:56.488878355 +0000
++++ p12/smali/dinboxfix/Updater$7.smali	2026-12-09 07:26:57.604927981 +0000
 @@ -0,0 +1,41 @@
 +.class Ldinboxfix/Updater$7;
 +.super Ljava/lang/Object;
@@ -4500,7 +4540,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$7.smali p12/smali/
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$8.smali p12/smali/dinboxfix/Updater$8.smali
 --- p11/smali/dinboxfix/Updater$8.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$8.smali	2026-12-09 07:16:56.488885451 +0000
++++ p12/smali/dinboxfix/Updater$8.smali	2026-12-09 07:26:57.604937565 +0000
 @@ -0,0 +1,41 @@
 +.class Ldinboxfix/Updater$8;
 +.super Ljava/lang/Object;
@@ -4526,7 +4566,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$8.smali p12/smali/
 +    .locals 0
 +
 +    .prologue
-+    .line 212
++    .line 210
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
 +    return-void
@@ -4538,14 +4578,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$8.smali p12/smali/
 +    .locals 0
 +
 +    .prologue
-+    .line 213
++    .line 211
 +    invoke-static {}, Ldinboxfix/Updater;->access$1700()V
 +
 +    return-void
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$9.smali p12/smali/dinboxfix/Updater$9.smali
 --- p11/smali/dinboxfix/Updater$9.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater$9.smali	2026-12-09 07:16:56.488892411 +0000
++++ p12/smali/dinboxfix/Updater$9.smali	2026-12-09 07:26:57.604951455 +0000
 @@ -0,0 +1,41 @@
 +.class Ldinboxfix/Updater$9;
 +.super Ljava/lang/Object;
@@ -4571,7 +4611,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$9.smali p12/smali/
 +    .locals 0
 +
 +    .prologue
-+    .line 209
++    .line 207
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
 +    return-void
@@ -4583,15 +4623,15 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$9.smali p12/smali/
 +    .locals 0
 +
 +    .prologue
-+    .line 210
++    .line 208
 +    invoke-static {}, Ldinboxfix/Updater;->access$300()V
 +
 +    return-void
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/dinboxfix/Updater.smali
 --- p11/smali/dinboxfix/Updater.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Updater.smali	2026-12-09 07:16:56.488902735 +0000
-@@ -0,0 +1,2599 @@
++++ p12/smali/dinboxfix/Updater.smali	2026-12-09 07:26:57.604963343 +0000
+@@ -0,0 +1,2591 @@
 +.class public final Ldinboxfix/Updater;
 +.super Ljava/lang/Object;
 +.source "Updater.java"
@@ -4808,7 +4848,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    return-void
 +.end method
 +
-+.method static synthetic access$1800(Ljava/lang/String;)V
++.method static synthetic access$1800()Landroid/content/Context;
++    .locals 1
++
++    .prologue
++    .line 53
++    sget-object v0, Ldinboxfix/Updater;->app:Landroid/content/Context;
++
++    return-object v0
++.end method
++
++.method static synthetic access$1900(Ljava/lang/String;)V
 +    .locals 0
 +
 +    .prologue
@@ -4818,7 +4868,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    return-void
 +.end method
 +
-+.method static synthetic access$1900(Ljava/lang/String;)Ljava/net/HttpURLConnection;
++.method static synthetic access$200()V
++    .locals 0
++
++    .prologue
++    .line 53
++    invoke-static {}, Ldinboxfix/Updater;->resumeSaved()V
++
++    return-void
++.end method
++
++.method static synthetic access$2000(Ljava/lang/String;)Ljava/net/HttpURLConnection;
 +    .locals 1
 +    .annotation system Ldalvik/annotation/Throws;
 +        value = {
@@ -4835,17 +4895,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    return-object v0
 +.end method
 +
-+.method static synthetic access$200()V
-+    .locals 0
-+
-+    .prologue
-+    .line 53
-+    invoke-static {}, Ldinboxfix/Updater;->resumeSaved()V
-+
-+    return-void
-+.end method
-+
-+.method static synthetic access$2000([B)Ljava/lang/String;
++.method static synthetic access$2100([B)Ljava/lang/String;
 +    .locals 1
 +
 +    .prologue
@@ -4857,7 +4907,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    return-object v0
 +.end method
 +
-+.method static synthetic access$2100(Landroid/content/pm/PackageInstaller$Session;)V
++.method static synthetic access$2200(Landroid/content/pm/PackageInstaller$Session;)V
 +    .locals 0
 +
 +    .prologue
@@ -4867,7 +4917,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    return-void
 +.end method
 +
-+.method static synthetic access$2200()Landroid/app/Activity;
++.method static synthetic access$2300()Landroid/app/Activity;
 +    .locals 1
 +
 +    .prologue
@@ -4879,7 +4929,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    return-object v0
 +.end method
 +
-+.method static synthetic access$2302(Z)Z
++.method static synthetic access$2402(Z)Z
 +    .locals 0
 +
 +    .prologue
@@ -4889,7 +4939,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    return p0
 +.end method
 +
-+.method static synthetic access$2402(Z)Z
++.method static synthetic access$2502(Z)Z
 +    .locals 0
 +
 +    .prologue
@@ -4899,7 +4949,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    return p0
 +.end method
 +
-+.method static synthetic access$2500()V
++.method static synthetic access$2600()V
 +    .locals 0
 +
 +    .prologue
@@ -4929,12 +4979,19 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    return-void
 +.end method
 +
-+.method static synthetic access$500()Landroid/content/Context;
++.method static synthetic access$500()Landroid/content/pm/PackageInfo;
 +    .locals 1
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
 +
 +    .prologue
 +    .line 53
-+    sget-object v0, Ldinboxfix/Updater;->app:Landroid/content/Context;
++    invoke-static {}, Ldinboxfix/Updater;->installed()Landroid/content/pm/PackageInfo;
++
++    move-result-object v0
 +
 +    return-object v0
 +.end method
@@ -5004,17 +5061,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .prologue
 +    const/4 v2, 0x0
 +
-+    .line 420
++    .line 425
 +    sget-object v0, Ldinboxfix/Updater;->view:Landroid/webkit/WebView;
 +
-+    .line 421
++    .line 426
 +    if-eqz v0, :cond_1
 +
 +    invoke-virtual {v0}, Landroid/webkit/WebView;->getContext()Landroid/content/Context;
 +
 +    move-result-object v0
 +
-+    .line 422
++    .line 427
 +    :goto_0
 +    const/4 v3, 0x0
 +
@@ -5027,7 +5084,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    if-eqz v1, :cond_0
 +
-+    .line 423
++    .line 428
 +    instance-of v0, v1, Landroid/app/Activity;
 +
 +    if-eqz v0, :cond_3
@@ -5042,7 +5099,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    if-eqz v0, :cond_2
 +
-+    .line 427
++    .line 432
 +    :cond_0
 +    :goto_2
 +    return-object v2
@@ -5050,10 +5107,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    :cond_1
 +    move-object v0, v2
 +
-+    .line 421
++    .line 426
 +    goto :goto_0
 +
-+    .line 423
++    .line 428
 +    :cond_2
 +    check-cast v1, Landroid/app/Activity;
 +
@@ -5061,25 +5118,68 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    goto :goto_2
 +
-+    .line 424
++    .line 429
 +    :cond_3
 +    instance-of v0, v1, Landroid/content/ContextWrapper;
 +
 +    if-eqz v0, :cond_0
 +
-+    .line 425
++    .line 430
 +    check-cast v1, Landroid/content/ContextWrapper;
 +
 +    invoke-virtual {v1}, Landroid/content/ContextWrapper;->getBaseContext()Landroid/content/Context;
 +
 +    move-result-object v1
 +
-+    .line 422
++    .line 427
 +    add-int/lit8 v0, v3, 0x1
 +
 +    move v3, v0
 +
 +    goto :goto_1
++.end method
++
++.method private static canInstall()Z
++    .locals 3
++
++    .prologue
++    const/4 v0, 0x1
++
++    .line 352
++    :try_start_0
++    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
++
++    const/16 v2, 0x1a
++
++    if-lt v1, v2, :cond_0
++
++    sget-object v1, Ldinboxfix/Updater;->app:Landroid/content/Context;
++
++    invoke-virtual {v1}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Landroid/content/pm/PackageManager;->canRequestPackageInstalls()Z
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    move-result v1
++
++    if-eqz v1, :cond_1
++
++    :cond_0
++    :goto_0
++    return v0
++
++    :cond_1
++    const/4 v0, 0x0
++
++    goto :goto_0
++
++    :catch_0
++    move-exception v1
++
++    goto :goto_0
 +.end method
 +
 +.method private static check()V
@@ -5109,58 +5209,37 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    .prologue
 +    .line 195
-+    const/4 v0, 0x1
-+
-+    .line 196
-+    :try_start_0
-+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
-+
-+    const/16 v2, 0x1a
-+
-+    if-lt v1, v2, :cond_0
-+
-+    sget-object v1, Ldinboxfix/Updater;->app:Landroid/content/Context;
-+
-+    invoke-virtual {v1}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
-+
-+    move-result-object v1
-+
-+    invoke-virtual {v1}, Landroid/content/pm/PackageManager;->canRequestPackageInstalls()Z
-+    :try_end_0
-+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_1
++    invoke-static {}, Ldinboxfix/Updater;->canInstall()Z
 +
 +    move-result v0
 +
-+    .line 197
-+    :cond_0
-+    :goto_0
-+    if-eqz v0, :cond_1
++    if-eqz v0, :cond_0
 +
 +    invoke-static {}, Ldinboxfix/Updater;->download()V
 +
-+    .line 220
-+    :goto_1
++    .line 218
++    :goto_0
 +    return-void
 +
-+    .line 198
-+    :cond_1
++    .line 196
++    :cond_0
 +    invoke-static {}, Ldinboxfix/Updater;->activity()Landroid/app/Activity;
 +
 +    move-result-object v0
 +
-+    .line 199
-+    if-nez v0, :cond_2
++    .line 197
++    if-nez v0, :cond_1
 +
 +    invoke-static {}, Ldinboxfix/Updater;->download()V
 +
-+    goto :goto_1
++    goto :goto_0
 +
-+    .line 200
-+    :cond_2
++    .line 198
++    :cond_1
 +    const-string v1, "Fire TV trebuie s\u0103 permit\u0103 instalarea de c\u0103tre Dinbox (o singur\u0103 dat\u0103):\nSet\u0103ri \u2192 My Fire TV \u2192 Developer Options \u2192 Install unknown apps \u2192 Dinbox: ON.\nFire TV \u00eenchide Dinbox c\u00e2nd activezi op\u021biunea: deschide Dinbox din nou \u0219i actualizarea continu\u0103 singur\u0103.\n\nFire TV must allow Dinbox to install apps (once): Settings \u2192 My Fire TV \u2192 Developer Options \u2192 Install unknown apps \u2192 Dinbox: ON. Fire TV closes Dinbox when you turn it on: open Dinbox again and the update continues by itself."
 +
-+    .line 206
-+    :try_start_1
++    .line 204
++    :try_start_0
 +    new-instance v2, Landroid/app/AlertDialog$Builder;
 +
 +    const/4 v3, 0x4
@@ -5169,12 +5248,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    const-string v0, "Permisiune necesar\u0103 / Permission needed"
 +
-+    .line 207
++    .line 205
 +    invoke-virtual {v2, v0}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
 +
-+    .line 208
++    .line 206
 +    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
@@ -5185,7 +5264,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    invoke-direct {v2}, Ldinboxfix/Updater$9;-><init>()V
 +
-+    .line 209
++    .line 207
 +    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
@@ -5196,7 +5275,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    invoke-direct {v2}, Ldinboxfix/Updater$8;-><init>()V
 +
-+    .line 212
++    .line 210
 +    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNeutralButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
@@ -5205,30 +5284,24 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    const/4 v2, 0x0
 +
-+    .line 215
++    .line 213
 +    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
 +
-+    .line 216
++    .line 214
 +    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
-+    :try_end_1
-+    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
-+    goto :goto_1
++    goto :goto_0
 +
-+    .line 217
++    .line 215
 +    :catch_0
 +    move-exception v0
 +
-+    .line 218
++    .line 216
 +    invoke-static {}, Ldinboxfix/Updater;->download()V
-+
-+    goto :goto_1
-+
-+    .line 196
-+    :catch_1
-+    move-exception v1
 +
 +    goto :goto_0
 +.end method
@@ -5237,7 +5310,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .locals 3
 +
 +    .prologue
-+    .line 365
++    .line 370
 +    :try_start_0
 +    sget-object v0, Ldinboxfix/Updater;->app:Landroid/content/Context;
 +
@@ -5275,11 +5348,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
-+    .line 366
++    .line 371
 +    :goto_0
 +    return-void
 +
-+    .line 365
++    .line 370
 +    :catch_0
 +    move-exception v0
 +
@@ -5290,10 +5363,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .locals 4
 +
 +    .prologue
-+    .line 307
++    .line 305
 +    invoke-static {}, Ldinboxfix/Updater;->listen()V
 +
-+    .line 308
++    .line 306
 +    new-instance v0, Landroid/content/Intent;
 +
 +    const-string v1, "tv.dinboxtv.stb.dinboxfix.INSTALL_STATUS"
@@ -5310,7 +5383,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    move-result-object v1
 +
-+    .line 309
++    .line 307
 +    const/high16 v2, 0x8000000
 +
 +    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
@@ -5324,7 +5397,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    :goto_0
 +    or-int/2addr v0, v2
 +
-+    .line 310
++    .line 308
 +    sget-object v2, Ldinboxfix/Updater;->app:Landroid/content/Context;
 +
 +    const/16 v3, 0x1b59
@@ -5339,10 +5412,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    invoke-virtual {p0, v0}, Landroid/content/pm/PackageInstaller$Session;->commit(Landroid/content/IntentSender;)V
 +
-+    .line 311
++    .line 309
 +    return-void
 +
-+    .line 309
++    .line 307
 +    :cond_0
 +    const/4 v0, 0x0
 +
@@ -5355,7 +5428,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .prologue
 +    const/4 v0, 0x0
 +
-+    .line 357
++    .line 362
 +    :try_start_0
 +    sget-object v1, Ldinboxfix/Updater;->app:Landroid/content/Context;
 +
@@ -5367,7 +5440,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    move-result-object v1
 +
-+    .line 358
++    .line 363
 +    const-string v2, "go"
 +
 +    const-wide/16 v4, 0x0
@@ -5380,15 +5453,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    cmp-long v2, v2, v4
 +
-+    if-eqz v2, :cond_1
++    if-eqz v2, :cond_0
 +
-+    .line 361
-+    :cond_0
++    .line 366
 +    :goto_0
 +    return v0
 +
-+    .line 359
-+    :cond_1
++    .line 364
++    :cond_0
 +    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 +
 +    move-result-object v1
@@ -5401,33 +5473,16 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->commit()Z
 +
-+    .line 360
-+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
-+
-+    const/16 v2, 0x1a
-+
-+    if-lt v1, v2, :cond_2
-+
-+    sget-object v1, Ldinboxfix/Updater;->app:Landroid/content/Context;
-+
-+    invoke-virtual {v1}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
-+
-+    move-result-object v1
-+
-+    invoke-virtual {v1}, Landroid/content/pm/PackageManager;->canRequestPackageInstalls()Z
++    .line 365
++    invoke-static {}, Ldinboxfix/Updater;->canInstall()Z
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
-+    move-result v1
-+
-+    if-eqz v1, :cond_0
-+
-+    :cond_2
-+    const/4 v0, 0x1
++    move-result v0
 +
 +    goto :goto_0
 +
-+    .line 361
++    .line 366
 +    :catch_0
 +    move-exception v1
 +
@@ -5438,7 +5493,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .locals 7
 +
 +    .prologue
-+    .line 244
++    .line 242
 +    sget-boolean v0, Ldinboxfix/Updater;->busy:Z
 +
 +    if-nez v0, :cond_0
@@ -5447,28 +5502,28 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    if-nez v0, :cond_1
 +
-+    .line 304
++    .line 302
 +    :cond_0
 +    :goto_0
 +    return-void
 +
-+    .line 245
++    .line 243
 +    :cond_1
 +    const/4 v0, 0x1
 +
 +    sput-boolean v0, Ldinboxfix/Updater;->busy:Z
 +
-+    .line 246
++    .line 244
 +    sget-object v4, Ldinboxfix/Updater;->rUrl:Ljava/lang/String;
 +
 +    sget-object v6, Ldinboxfix/Updater;->rSha:Ljava/lang/String;
 +
 +    sget-object v5, Ldinboxfix/Updater;->rName:Ljava/lang/String;
 +
-+    .line 247
++    .line 245
 +    sget-wide v2, Ldinboxfix/Updater;->rSize:J
 +
-+    .line 248
++    .line 246
 +    new-instance v0, Ljava/lang/Thread;
 +
 +    new-instance v1, Ldinboxfix/Updater$10;
@@ -5479,7 +5534,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    invoke-direct {v0, v1, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 +
-+    .line 303
++    .line 301
 +    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
 +
 +    goto :goto_0
@@ -5489,17 +5544,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .locals 1
 +
 +    .prologue
-+    .line 406
++    .line 411
 +    const/4 v0, 0x0
 +
 +    sput-boolean v0, Ldinboxfix/Updater;->busy:Z
 +
-+    .line 407
++    .line 412
 +    const/16 v0, 0x1f40
 +
 +    invoke-static {p0, v0}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
 +
-+    .line 408
++    .line 413
 +    return-void
 +.end method
 +
@@ -5507,7 +5562,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .locals 2
 +
 +    .prologue
-+    .line 431
++    .line 436
 +    sget-object v0, Ldinboxfix/Updater;->FIX:Ljava/util/regex/Pattern;
 +
 +    if-nez p0, :cond_0
@@ -5519,7 +5574,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    move-result-object v0
 +
-+    .line 432
++    .line 437
 +    invoke-virtual {v0}, Ljava/util/regex/Matcher;->find()Z
 +
 +    move-result v1
@@ -5554,27 +5609,27 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .end annotation
 +
 +    .prologue
-+    .line 454
++    .line 459
 +    invoke-static {p0}, Ldinboxfix/Updater;->open(Ljava/lang/String;)Ljava/net/HttpURLConnection;
 +
 +    move-result-object v0
 +
-+    .line 455
++    .line 460
 +    invoke-virtual {v0}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
 +
 +    move-result-object v0
 +
-+    .line 456
++    .line 461
 +    new-instance v1, Ljava/io/ByteArrayOutputStream;
 +
 +    invoke-direct {v1}, Ljava/io/ByteArrayOutputStream;-><init>()V
 +
-+    .line 457
++    .line 462
 +    const/16 v2, 0x4000
 +
 +    new-array v2, v2, [B
 +
-+    .line 458
++    .line 463
 +    :cond_0
 +    invoke-virtual {v0, v2}, Ljava/io/InputStream;->read([B)I
 +
@@ -5594,11 +5649,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    if-le v3, v4, :cond_0
 +
-+    .line 459
++    .line 464
 +    :cond_1
 +    invoke-virtual {v0}, Ljava/io/InputStream;->close()V
 +
-+    .line 460
++    .line 465
 +    const-string v0, "UTF-8"
 +
 +    invoke-virtual {v1, v0}, Ljava/io/ByteArrayOutputStream;->toString(Ljava/lang/String;)Ljava/lang/String;
@@ -5614,12 +5669,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .prologue
 +    const/4 v1, 0x0
 +
-+    .line 464
++    .line 469
 +    new-instance v2, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 +
-+    .line 465
++    .line 470
 +    array-length v3, p0
 +
 +    move v0, v1
@@ -5653,9 +5708,40 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    goto :goto_0
 +
-+    .line 466
++    .line 471
 +    :cond_0
 +    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++.method private static installed()Landroid/content/pm/PackageInfo;
++    .locals 3
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .prologue
++    .line 356
++    sget-object v0, Ldinboxfix/Updater;->app:Landroid/content/Context;
++
++    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/Updater;->app:Landroid/content/Context;
++
++    invoke-virtual {v1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
++
++    move-result-object v1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2}, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
 +
 +    move-result-object v0
 +
@@ -5666,27 +5752,27 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .locals 4
 +
 +    .prologue
-+    .line 370
++    .line 375
 +    sget-boolean v0, Ldinboxfix/Updater;->receiverOn:Z
 +
 +    if-eqz v0, :cond_0
 +
-+    .line 403
++    .line 408
 +    :goto_0
 +    return-void
 +
-+    .line 371
++    .line 376
 +    :cond_0
 +    const/4 v0, 0x1
 +
 +    sput-boolean v0, Ldinboxfix/Updater;->receiverOn:Z
 +
-+    .line 372
++    .line 377
 +    new-instance v0, Ldinboxfix/Updater$11;
 +
 +    invoke-direct {v0}, Ldinboxfix/Updater$11;-><init>()V
 +
-+    .line 399
++    .line 404
 +    :try_start_0
 +    new-instance v1, Landroid/content/IntentFilter;
 +
@@ -5694,7 +5780,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    invoke-direct {v1, v2}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
 +
-+    .line 400
++    .line 405
 +    sget v2, Landroid/os/Build$VERSION;->SDK_INT:I
 +
 +    const/16 v3, 0x21
@@ -5711,7 +5797,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    goto :goto_0
 +
-+    .line 402
++    .line 407
 +    :catch_0
 +    move-exception v0
 +
@@ -5723,7 +5809,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    goto :goto_0
 +
-+    .line 401
++    .line 406
 +    :cond_1
 +    :try_start_1
 +    sget-object v2, Ldinboxfix/Updater;->app:Landroid/content/Context;
@@ -5766,21 +5852,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    .line 167
 +    :try_start_0
-+    sget-object v1, Ldinboxfix/Updater;->app:Landroid/content/Context;
-+
-+    invoke-virtual {v1}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
-+
-+    move-result-object v1
-+
-+    sget-object v2, Ldinboxfix/Updater;->app:Landroid/content/Context;
-+
-+    invoke-virtual {v2}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
-+
-+    move-result-object v2
-+
-+    const/4 v4, 0x0
-+
-+    invoke-virtual {v1, v2, v4}, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
++    invoke-static {}, Ldinboxfix/Updater;->installed()Landroid/content/pm/PackageInfo;
 +
 +    move-result-object v1
 +
@@ -6105,7 +6177,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .end annotation
 +
 +    .prologue
-+    .line 442
++    .line 447
 +    new-instance v0, Ljava/net/URL;
 +
 +    invoke-direct {v0, p0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
@@ -6116,29 +6188,29 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    check-cast v0, Ljava/net/HttpURLConnection;
 +
-+    .line 443
++    .line 448
 +    const/16 v1, 0x3a98
 +
 +    invoke-virtual {v0, v1}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 +
-+    .line 444
++    .line 449
 +    const/16 v1, 0x7530
 +
 +    invoke-virtual {v0, v1}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
 +
-+    .line 445
++    .line 450
 +    const/4 v1, 0x1
 +
 +    invoke-virtual {v0, v1}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
 +
-+    .line 446
++    .line 451
 +    const-string v1, "User-Agent"
 +
 +    const-string v2, "DinboxReborn-Updater"
 +
 +    invoke-virtual {v0, v1, v2}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 +
-+    .line 447
++    .line 452
 +    const-string v2, "Accept"
 +
 +    const-string v1, "https://api.github.com/"
@@ -6154,12 +6226,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    :goto_0
 +    invoke-virtual {v0, v2, v1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 +
-+    .line 448
++    .line 453
 +    invoke-virtual {v0}, Ljava/net/HttpURLConnection;->getResponseCode()I
 +
 +    move-result v1
 +
-+    .line 449
++    .line 454
 +    div-int/lit8 v2, v1, 0x64
 +
 +    const/4 v3, 0x2
@@ -6190,13 +6262,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    throw v0
 +
-+    .line 447
++    .line 452
 +    :cond_0
 +    const-string v1, "application/octet-stream"
 +
 +    goto :goto_0
 +
-+    .line 450
++    .line 455
 +    :cond_1
 +    return-object v0
 +.end method
@@ -6205,7 +6277,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .locals 6
 +
 +    .prologue
-+    .line 223
++    .line 221
 +    :try_start_0
 +    sget-object v0, Ldinboxfix/Updater;->app:Landroid/content/Context;
 +
@@ -6233,18 +6305,18 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_2
 +
-+    .line 224
++    .line 222
 +    :goto_0
 +    invoke-static {}, Ldinboxfix/Updater;->activity()Landroid/app/Activity;
 +
 +    move-result-object v1
 +
-+    .line 225
++    .line 223
 +    if-eqz v1, :cond_1
 +
 +    move-object v0, v1
 +
-+    .line 227
++    .line 225
 +    :goto_1
 +    :try_start_1
 +    new-instance v2, Landroid/content/Intent;
@@ -6281,39 +6353,39 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    invoke-direct {v2, v3, v4}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
 +
-+    .line 228
++    .line 226
 +    if-nez v1, :cond_0
 +
 +    const/high16 v3, 0x10000000
 +
 +    invoke-virtual {v2, v3}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 +
-+    .line 229
++    .line 227
 +    :cond_0
 +    invoke-virtual {v0, v2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
 +
-+    .line 230
++    .line 228
 +    const/4 v2, 0x0
 +
 +    sput-boolean v2, Ldinboxfix/Updater;->asked:Z
 +    :try_end_1
 +    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
 +
-+    .line 241
++    .line 239
 +    :goto_2
 +    return-void
 +
-+    .line 225
++    .line 223
 +    :cond_1
 +    sget-object v0, Ldinboxfix/Updater;->app:Landroid/content/Context;
 +
 +    goto :goto_1
 +
-+    .line 232
++    .line 230
 +    :catch_0
 +    move-exception v2
 +
-+    .line 234
++    .line 232
 +    :try_start_2
 +    new-instance v2, Landroid/content/Intent;
 +
@@ -6321,18 +6393,18 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    invoke-direct {v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 +
-+    .line 235
++    .line 233
 +    if-nez v1, :cond_2
 +
 +    const/high16 v1, 0x10000000
 +
 +    invoke-virtual {v2, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 +
-+    .line 236
++    .line 234
 +    :cond_2
 +    invoke-virtual {v0, v2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
 +
-+    .line 237
++    .line 235
 +    const/4 v0, 0x0
 +
 +    sput-boolean v0, Ldinboxfix/Updater;->asked:Z
@@ -6341,11 +6413,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    goto :goto_2
 +
-+    .line 238
++    .line 236
 +    :catch_1
 +    move-exception v0
 +
-+    .line 239
++    .line 237
 +    const-string v0, "Deschide manual: Set\u0103ri \u2192 My Fire TV \u2192 Developer Options \u2192 Install unknown apps \u2192 Dinbox"
 +
 +    const/16 v1, 0x1f40
@@ -6354,7 +6426,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    goto :goto_2
 +
-+    .line 223
++    .line 221
 +    :catch_2
 +    move-exception v0
 +
@@ -6406,133 +6478,117 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +.end method
 +
 +.method private static resumeSaved()V
-+    .locals 11
++    .locals 9
 +
 +    .prologue
-+    const/4 v0, 0x1
++    const/4 v8, 0x0
 +
-+    const/4 v10, 0x0
++    .line 314
++    :try_start_0
++    sget-object v0, Ldinboxfix/Updater;->app:Landroid/content/Context;
++
++    const-string v1, "dinboxfix_update"
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
++
++    move-result-object v0
++
++    .line 315
++    const-string v1, "sid"
++
++    const/4 v2, -0x1
++
++    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
++
++    move-result v1
 +
 +    .line 316
-+    :try_start_0
-+    sget-object v1, Ldinboxfix/Updater;->app:Landroid/content/Context;
++    if-gez v1, :cond_0
 +
-+    const-string v2, "dinboxfix_update"
-+
-+    const/4 v3, 0x0
-+
-+    invoke-virtual {v1, v2, v3}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-+
-+    move-result-object v1
-+
-+    .line 317
-+    const-string v2, "sid"
-+
-+    const/4 v3, -0x1
-+
-+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-+
-+    move-result v2
-+
-+    .line 318
-+    if-gez v2, :cond_0
-+
-+    .line 352
++    .line 348
 +    :goto_0
 +    return-void
 +
-+    .line 319
++    .line 317
 +    :cond_0
-+    const-string v3, "scode"
++    const-string v2, "scode"
 +
 +    const-wide/16 v4, 0x0
 +
-+    invoke-interface {v1, v3, v4, v5}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
++    invoke-interface {v0, v2, v4, v5}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 +
-+    move-result-wide v4
++    move-result-wide v2
 +
-+    .line 320
-+    const-string v3, "sname"
++    .line 318
++    const-string v4, "sname"
 +
-+    const-string v6, ""
++    const-string v5, ""
 +
-+    invoke-interface {v1, v3, v6}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    invoke-interface {v0, v4, v5}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
-+    move-result-object v1
++    move-result-object v0
 +
-+    .line 321
-+    sget-object v3, Ldinboxfix/Updater;->app:Landroid/content/Context;
++    .line 319
++    sget-object v4, Ldinboxfix/Updater;->app:Landroid/content/Context;
 +
-+    invoke-virtual {v3}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
-+
-+    move-result-object v3
-+
-+    invoke-virtual {v3}, Landroid/content/pm/PackageManager;->getPackageInstaller()Landroid/content/pm/PackageInstaller;
-+
-+    move-result-object v3
-+
-+    .line 322
-+    sget-object v6, Ldinboxfix/Updater;->app:Landroid/content/Context;
-+
-+    invoke-virtual {v6}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
-+
-+    move-result-object v6
-+
-+    sget-object v7, Ldinboxfix/Updater;->app:Landroid/content/Context;
-+
-+    invoke-virtual {v7}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
-+
-+    move-result-object v7
-+
-+    const/4 v8, 0x0
-+
-+    invoke-virtual {v6, v7, v8}, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
-+
-+    move-result-object v6
-+
-+    .line 323
-+    iget v7, v6, Landroid/content/pm/PackageInfo;->versionCode:I
-+
-+    int-to-long v8, v7
-+
-+    cmp-long v4, v8, v4
-+
-+    if-gez v4, :cond_1
-+
-+    invoke-virtual {v3, v2}, Landroid/content/pm/PackageInstaller;->getSessionInfo(I)Landroid/content/pm/PackageInstaller$SessionInfo;
-+    :try_end_0
-+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++    invoke-virtual {v4}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
 +
 +    move-result-object v4
 +
-+    if-nez v4, :cond_2
++    invoke-virtual {v4}, Landroid/content/pm/PackageManager;->getPackageInstaller()Landroid/content/pm/PackageInstaller;
 +
-+    .line 324
++    move-result-object v4
++
++    .line 320
++    invoke-static {}, Ldinboxfix/Updater;->installed()Landroid/content/pm/PackageInfo;
++
++    move-result-object v5
++
++    .line 321
++    iget v6, v5, Landroid/content/pm/PackageInfo;->versionCode:I
++
++    int-to-long v6, v6
++
++    cmp-long v2, v6, v2
++
++    if-gez v2, :cond_1
++
++    invoke-virtual {v4, v1}, Landroid/content/pm/PackageInstaller;->getSessionInfo(I)Landroid/content/pm/PackageInstaller$SessionInfo;
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    move-result-object v2
++
++    if-nez v2, :cond_2
++
++    .line 322
 +    :cond_1
 +    :try_start_1
-+    invoke-virtual {v3, v2}, Landroid/content/pm/PackageInstaller;->abandonSession(I)V
++    invoke-virtual {v4, v1}, Landroid/content/pm/PackageInstaller;->abandonSession(I)V
 +    :try_end_1
 +    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_2
 +
-+    .line 325
++    .line 323
 +    :goto_1
 +    :try_start_2
 +    invoke-static {}, Ldinboxfix/Updater;->clearSaved()V
 +
-+    .line 326
++    .line 324
 +    const-string v0, "DinboxFix"
 +
-+    new-instance v1, Ljava/lang/StringBuilder;
++    new-instance v2, Ljava/lang/StringBuilder;
 +
-+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 +
 +    const-string v3, "update: saved session "
 +
-+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object v1
++    move-result-object v2
 +
-+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 +
 +    move-result-object v1
 +
@@ -6542,7 +6598,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    move-result-object v1
 +
-+    iget v2, v6, Landroid/content/pm/PackageInfo;->versionCode:I
++    iget v2, v5, Landroid/content/pm/PackageInfo;->versionCode:I
 +
 +    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 +
@@ -6564,65 +6620,47 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    goto :goto_0
 +
-+    .line 347
++    .line 343
 +    :catch_0
 +    move-exception v0
 +
-+    .line 348
++    .line 344
 +    const-string v1, "DinboxFix"
 +
 +    const-string v2, "update: resume failed"
 +
 +    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 +
-+    .line 349
++    .line 345
 +    invoke-static {}, Ldinboxfix/Updater;->clearSaved()V
 +
-+    .line 350
-+    sput-boolean v10, Ldinboxfix/Updater;->busy:Z
++    .line 346
++    sput-boolean v8, Ldinboxfix/Updater;->busy:Z
 +
 +    goto :goto_0
 +
-+    .line 330
++    .line 327
 +    :cond_2
 +    :try_start_3
-+    sget v4, Landroid/os/Build$VERSION;->SDK_INT:I
++    invoke-static {}, Ldinboxfix/Updater;->canInstall()Z
 +
-+    const/16 v5, 0x1a
++    move-result v2
 +
-+    if-lt v4, v5, :cond_3
++    if-nez v2, :cond_3
 +
-+    sget-object v4, Ldinboxfix/Updater;->app:Landroid/content/Context;
-+
-+    invoke-virtual {v4}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
-+
-+    move-result-object v4
-+
-+    invoke-virtual {v4}, Landroid/content/pm/PackageManager;->canRequestPackageInstalls()Z
-+    :try_end_3
-+    .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_3
-+
-+    move-result v0
-+
-+    .line 331
-+    :cond_3
-+    :goto_2
-+    if-nez v0, :cond_4
-+
-+    :try_start_4
 +    const-string v0, "DinboxFix"
 +
-+    new-instance v1, Ljava/lang/StringBuilder;
++    new-instance v2, Ljava/lang/StringBuilder;
 +
-+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 +
 +    const-string v3, "update: saved session "
 +
-+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object v1
++    move-result-object v2
 +
-+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 +
 +    move-result-object v1
 +
@@ -6640,73 +6678,73 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    goto/16 :goto_0
 +
-+    .line 332
-+    :cond_4
-+    const/4 v0, 0x1
++    .line 328
++    :cond_3
++    const/4 v2, 0x1
 +
-+    sput-boolean v0, Ldinboxfix/Updater;->busy:Z
++    sput-boolean v2, Ldinboxfix/Updater;->busy:Z
 +
-+    const/4 v0, 0x1
++    const/4 v2, 0x1
 +
-+    sput-boolean v0, Ldinboxfix/Updater;->asked:Z
++    sput-boolean v2, Ldinboxfix/Updater;->asked:Z
 +
-+    .line 333
-+    const-string v0, "DinboxFix"
++    .line 329
++    const-string v2, "DinboxFix"
 +
-+    new-instance v4, Ljava/lang/StringBuilder;
++    new-instance v3, Ljava/lang/StringBuilder;
 +
-+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
++    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
 +
 +    const-string v5, "update: resuming saved session "
 +
-+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object v4
++    move-result-object v3
 +
-+    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 +
-+    move-result-object v4
++    move-result-object v3
 +
 +    const-string v5, " ("
 +
-+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object v4
++    move-result-object v3
 +
-+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object v4
++    move-result-object v3
 +
 +    const-string v5, "), no new download"
 +
-+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object v4
++    move-result-object v3
 +
-+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 +
-+    move-result-object v4
++    move-result-object v3
 +
-+    invoke-static {v0, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    invoke-static {v2, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 334
-+    new-instance v0, Ljava/lang/StringBuilder;
++    .line 330
++    new-instance v2, Ljava/lang/StringBuilder;
 +
-+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 +
-+    const-string v4, "Continui actualizarea "
++    const-string v3, "Continui actualizarea "
 +
-+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
 +    move-result-object v0
 +
-+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    const-string v2, ". Apas\u0103 Install pe ecranul urm\u0103tor.\nContinuing the update. Press Install on the next screen."
 +
-+    move-result-object v0
-+
-+    const-string v1, ". Apas\u0103 Install pe ecranul urm\u0103tor.\nContinuing the update. Press Install on the next screen."
-+
-+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
 +    move-result-object v0
 +
@@ -6714,35 +6752,35 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    move-result-object v0
 +
-+    const/4 v1, 0x0
++    const/4 v2, 0x0
 +
-+    invoke-static {v0, v1}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
-+    :try_end_4
-+    .catch Ljava/lang/Throwable; {:try_start_4 .. :try_end_4} :catch_0
++    invoke-static {v0, v2}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
++    :try_end_3
++    .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_0
 +
-+    .line 336
-+    :try_start_5
-+    invoke-virtual {v3, v2}, Landroid/content/pm/PackageInstaller;->openSession(I)Landroid/content/pm/PackageInstaller$Session;
++    .line 332
++    :try_start_4
++    invoke-virtual {v4, v1}, Landroid/content/pm/PackageInstaller;->openSession(I)Landroid/content/pm/PackageInstaller$Session;
 +
 +    move-result-object v0
 +
-+    .line 337
++    .line 333
 +    invoke-static {v0}, Ldinboxfix/Updater;->commit(Landroid/content/pm/PackageInstaller$Session;)V
 +
-+    .line 338
++    .line 334
 +    invoke-virtual {v0}, Landroid/content/pm/PackageInstaller$Session;->close()V
-+    :try_end_5
-+    .catch Ljava/lang/Throwable; {:try_start_5 .. :try_end_5} :catch_1
++    :try_end_4
++    .catch Ljava/lang/Throwable; {:try_start_4 .. :try_end_4} :catch_1
 +
 +    goto/16 :goto_0
 +
-+    .line 339
++    .line 335
 +    :catch_1
 +    move-exception v0
 +
-+    .line 341
-+    :try_start_6
-+    const-string v1, "DinboxFix"
++    .line 337
++    :try_start_5
++    const-string v2, "DinboxFix"
 +
 +    new-instance v3, Ljava/lang/StringBuilder;
 +
@@ -6754,7 +6792,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    move-result-object v3
 +
-+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 +
 +    move-result-object v3
 +
@@ -6778,39 +6816,39 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    move-result-object v0
 +
-+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    invoke-static {v2, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 342
++    .line 338
 +    new-instance v0, Landroid/content/Intent;
 +
-+    const-string v1, "android.content.pm.action.CONFIRM_INSTALL"
++    const-string v2, "android.content.pm.action.CONFIRM_INSTALL"
 +
-+    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
++    invoke-direct {v0, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 +
-+    const-string v1, "android.content.pm.extra.SESSION_ID"
++    const-string v2, "android.content.pm.extra.SESSION_ID"
 +
-+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
++    invoke-virtual {v0, v2, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
 +
 +    move-result-object v0
 +
-+    .line 343
++    .line 339
 +    invoke-static {}, Ldinboxfix/Updater;->activity()Landroid/app/Activity;
 +
 +    move-result-object v1
 +
-+    .line 344
-+    if-eqz v1, :cond_5
++    .line 340
++    if-eqz v1, :cond_4
 +
 +    invoke-virtual {v1, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
 +
-+    .line 345
-+    :goto_3
++    .line 341
++    :goto_2
 +    invoke-static {}, Ldinboxfix/Updater;->listen()V
 +
 +    goto/16 :goto_0
 +
-+    .line 344
-+    :cond_5
++    .line 340
++    :cond_4
 +    const/high16 v1, 0x10000000
 +
 +    invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
@@ -6818,39 +6856,33 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    sget-object v1, Ldinboxfix/Updater;->app:Landroid/content/Context;
 +
 +    invoke-virtual {v1, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
-+    :try_end_6
-+    .catch Ljava/lang/Throwable; {:try_start_6 .. :try_end_6} :catch_0
++    :try_end_5
++    .catch Ljava/lang/Throwable; {:try_start_5 .. :try_end_5} :catch_0
 +
-+    goto :goto_3
++    goto :goto_2
 +
-+    .line 324
++    .line 322
 +    :catch_2
 +    move-exception v0
 +
 +    goto/16 :goto_1
-+
-+    .line 330
-+    :catch_3
-+    move-exception v4
-+
-+    goto/16 :goto_2
 +.end method
 +
 +.method private static shortName(Ljava/lang/String;)Ljava/lang/String;
 +    .locals 1
 +
 +    .prologue
-+    .line 436
++    .line 441
 +    if-nez p0, :cond_1
 +
 +    const-string p0, ""
 +
-+    .line 438
++    .line 443
 +    :cond_0
 +    :goto_0
 +    return-object p0
 +
-+    .line 437
++    .line 442
 +    :cond_1
 +    const-string v0, "fix"
 +
@@ -6858,7 +6890,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    move-result v0
 +
-+    .line 438
++    .line 443
 +    if-ltz v0, :cond_0
 +
 +    invoke-virtual {p0, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
@@ -6872,7 +6904,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .locals 4
 +
 +    .prologue
-+    .line 411
++    .line 416
 +    :try_start_0
 +    sget-object v0, Ldinboxfix/Updater;->app:Landroid/content/Context;
 +
@@ -6900,7 +6932,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
-+    .line 412
++    .line 417
 +    :goto_0
 +    const-string v0, "DinboxFix"
 +
@@ -6926,10 +6958,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +
 +    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 413
++    .line 418
 +    return-void
 +
-+    .line 411
++    .line 416
 +    :catch_0
 +    move-exception v0
 +
@@ -6942,7 +6974,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater.smali p12/smali/di
 +    .prologue
 +    const/4 v0, 0x0
 +
-+    .line 416
++    .line 421
 +    :try_start_0
 +    sget-object v1, Ldinboxfix/Updater;->app:Landroid/content/Context;
 +

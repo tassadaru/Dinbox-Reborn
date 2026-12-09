@@ -128,7 +128,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e
   disponibil acum. Schimbarea canalului oprește numărătoarea.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start (de exemplu
-  *Dinbox Reborn 2.6.1-fix11-beta (2060114)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060115)*).
 * **La pornire, în această ordine:** 1. verifică pe GitHub dacă există o versiune nouă; 2. încarcă
   lista de canale de la furnizor și verifică ce s-a schimbat față de pornirea anterioară (canale noi,
   dispărute, redenumite, intrări stricate); 3. reîmprospătează favoritele (le urmează pe cele mutate

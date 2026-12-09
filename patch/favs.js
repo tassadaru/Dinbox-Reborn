@@ -215,31 +215,7 @@
     // After any favourite change: update the lists right away, without moving the cursor.
     //  - normal list: redraw the rows only (the cursor stays);
     //  - inside Favorites: rebuild the list (the row goes away) and put the cursor back at the same position.
-    var refreshTimer = null, menuLogged = false;
-    function menuOf(sc) {
-        var m = null;
-        try { m = sc.getFocusedMenu ? sc.getFocusedMenu() : null; } catch (e) { }
-        if (m && !menuLogged) {
-            menuLogged = true;
-            var fs = []; for (var k in m) if (typeof m[k] === 'function' && /select|item|index|focus|redraw|position|scroll/i.test(k)) fs.push(k);
-            log('menu functions: ' + fs.join(' '));
-        }
-        return m;
-    }
-    function getIndex(m) {
-        var names = ['getSelectedSourceItem', 'getSelectedItemIndex', 'getSelectedIndex', 'getSelectedItem', 'getIndex', 'getPosition'];
-        for (var i = 0; i < names.length; i++) {
-            try { if (m && typeof m[names[i]] === 'function') { var v = m[names[i]](); if (typeof v === 'number' && v >= 0) return { fn: names[i], i: v }; } } catch (e) { }
-        }
-        return null;
-    }
-    function setIndex(m, i) {
-        var names = ['setSelectedSourceItem', 'setSelectedItemIndex', 'setSelectedIndex', 'setSelectedItem', 'selectItem', 'setIndex', 'setPosition'];
-        for (var k = 0; k < names.length; k++) {
-            try { if (m && typeof m[names[k]] === 'function') { m[names[k]](i); return names[k]; } } catch (e) { }
-        }
-        return '';
-    }
+    var refreshTimer = null;
     function inFavourites(sc) {
         try {
             var c = sc.getSelectedCategory ? sc.getSelectedCategory() : null;
@@ -410,7 +386,7 @@
         S.ch.forEach(function (f) { if (f.miss) chans.push(fakeChannel(chans[0], f, flagVal(sample, true))); });
         chans.forEach(function (c) { delete c.__i; delete c.__h; });
         log('channel list: ' + Object.keys(ids).length + ' favourites, ' + S.ch.filter(function (f) { return f.miss; }).length + ' unavailable; ' + J.stats());
-        if (rep) { startupDone = true; startupReport(rep); setTimeout(function () { refreshLists('startup', 'channel'); }, 300); }
+        if (rep) { startupDone = true; startupReport(rep); }   // the hook then syncs and orders the favourites (step 3)
     }
 
     function localChannelIds() { return S.ch.filter(function (f) { return !f.miss; }).map(function (f) { return f.id; }); }
@@ -628,19 +604,6 @@
         log('imported ' + S.vod.length + ' film favourites from the provider; local from now on');
     }
 
-    // The channel list's favourite key is the blue button, which Fire TV remotes don't have. The portal already
-    // routes a long press of OK to key_long_enter (off by default for this provider): make it toggle the favourite.
-    function patchKeys() {
-        try {
-            var s = window.App && App.tvChannelsScreen;
-            if (!s || typeof s.key_blue !== 'function') return false;
-            if (s.__dfxLong) return true;
-            s.key_long_enter = function () { log('long OK in the channel list: favourite on/off'); return this.key_blue.apply(this, arguments); };
-            s.__dfxLong = 1;
-            log('long OK in the channel list = favourite on/off');
-            return true;
-        } catch (e) { return false; }
-    }
     // Dinbox's Java side detects the long press itself and calls the page's onLongKeyEnter(). Make a long OK add or
     // remove a favourite on whatever list is on screen: find the screen's own favourite function (the one that
     // calls the portal's favourite requests) and run it; otherwise fall back to the portal's own handler.
@@ -855,8 +818,9 @@
     setInterval(function () {
         try { var sc = App.display.getCurrentScreen(); if (sc && inFavourites(sc)) favouritesHint(sc); else tipsShown = 0; } catch (e) { }
     }, 700);
+    // the portal may set its own onLongKeyEnter after this script runs: re-apply for the first 2 minutes
     patchLongKey();
-    if (!patchKeys()) { var kt = 0, ki = setInterval(function () { patchLongKey(); if (patchKeys() || ++kt > 240) clearInterval(ki); }, 500); }
+    var kt = 0, ki = setInterval(function () { patchLongKey(); if (++kt > 240) clearInterval(ki); }, 500);
 
     // ---- startup order: 1. update check (Java, starts when the app opens), 2. channel list, 3. favourites
     var T0 = now(), gateOpen = false, held = [];
@@ -864,7 +828,7 @@
     function openGate(why) {
         if (gateOpen) return;
         gateOpen = true;
-        log('startup 1/3: update check ' + why + ' (' + (now() - T0) + ' ms after the page loaded)');
+        if (window.App && App.data) log('startup 1/3: update check ' + why + ' (' + (now() - T0) + ' ms after the page loaded)');
         var h = held; held = [];
         h.forEach(function (a) { try { App.data.request.apply(App.data, a); } catch (e) { log('held channel list failed ' + e); } });
     }
