@@ -11,7 +11,7 @@ diff -ruN -x apktool.yml -x build p11/AndroidManifest.xml p12/AndroidManifest.xm
      <permission android:name="tv.dinboxtv.stb.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
 diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinboxfix/favs.js
 --- p11/assets/dinboxfix/favs.js	2026-12-08 20:20:08.021557526 +0000
-+++ p12/assets/dinboxfix/favs.js	2026-12-09 07:45:13.278921309 +0000
++++ p12/assets/dinboxfix/favs.js	2026-12-09 20:48:37.892381312 +0000
 @@ -16,26 +16,60 @@
      function now() { return Date.now(); }
  
@@ -154,7 +154,33 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      function inFavourites(sc) {
          try {
              var c = sc.getSelectedCategory ? sc.getSelectedCategory() : null;
-@@ -350,11 +363,217 @@
+@@ -332,29 +345,240 @@
+         log('favourites order: ' + mode);
+         refreshLists('order', 'channel');
+     }
+-    function moveFavourite(sc, dir) {
++    function moveFavourite(sc, dir, inMoveMode) {
+         var fav = favArray(), sel = null;
+         try { sel = sc.getSelectedChannel(); } catch (e) { }
+         if (!fav || !sel) return;
+         var real = fav.filter(function (c) { return +c.id < FAKE; });
+         var i = -1; for (var k = 0; k < real.length; k++) if (+real[k].id === +sel.id) { i = k; break; }
+         var j = i + dir;
+-        if (i < 0 || j < 0 || j >= real.length) { popup(dir < 0 ? 'Este deja primul' : 'Este deja ultimul'); return; }
++        if (i < 0 || j < 0 || j >= real.length) {
++            var edge = dir < 0 ? 'Este deja primul' : 'Este deja ultimul';
++            if (inMoveMode) centerNote(edge + '\n' + MOVE_HINT, 0); else popup(edge);
++            return;
++        }
+         var t = real[i]; real[i] = real[j]; real[j] = t;
+         var o = orderState(); o.mode = 'custom'; o.custom = real.map(function (c) { return +c.id; });
+         save();
+         orderFavourites();
+         try { sc.refreshChannelsMenu(true); } catch (e) { }
+         try { if (dir < 0) sc.key_up(); else sc.key_down(); } catch (e) { }   // the cursor follows the channel
+-        popup(String(sel.name) + ' \u2013 poziția ' + (j + 1) + ' din ' + real.length);
++        var where = String(sel.name) + ' \u2013 poziția ' + (j + 1) + ' din ' + real.length;
++        if (inMoveMode) centerNote(where + '\n' + MOVE_HINT, 0); else popup(where);
          log('favourite moved ' + sel.id + ' to ' + (j + 1));
      }
  
@@ -372,7 +398,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
          var sample = chans[0].is_favorited;
          if (!S.imported.ch) {                     // one-time import of the provider's favourites
              LAST = { byId: {} };
-@@ -364,13 +583,22 @@
+@@ -364,13 +588,22 @@
              save();
              log('imported ' + S.ch.length + ' channel favourites from the provider; local from now on');
          }
@@ -397,7 +423,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      }
  
      function localChannelIds() { return S.ch.filter(function (f) { return !f.miss; }).map(function (f) { return f.id; }); }
-@@ -514,8 +742,9 @@
+@@ -514,8 +747,9 @@
  
          // ---- writes: never sent to the provider
          if (/settings\/save\/?$/.test(p) && ('favorite_channel' in P || 'unfavorite_channel' in P)) {
@@ -409,7 +435,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
              if (own(P, ['favorite_channel', 'unfavorite_channel'])) {
                  var rest = {}; for (var k in P) if (k !== 'favorite_channel' && k !== 'unfavorite_channel') rest[k] = P[k];
                  return { forward: rest };
-@@ -525,7 +754,9 @@
+@@ -525,7 +759,9 @@
              return { done: true };
          }
          if (/video\/settings\/set\/?$/.test(p) && 'is_favorited' in P) {
@@ -419,7 +445,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
              if (own(P, ['vid', 'is_favorited'])) {
                  var r2 = {}; for (var k2 in P) if (k2 !== 'is_favorited') r2[k2] = P[k2];
                  refreshLists('film favourite', 'film');
-@@ -543,7 +774,9 @@
+@@ -543,7 +779,9 @@
                  var n = 0;
                  list.forEach(function (it) {
                      if (!('is_favorited' in it)) return;
@@ -430,7 +456,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                      delete it.is_favorited; n++;
                  });
                  log('edit list: ' + n + ' favourite changes kept on the TV; hidden/parental settings forwarded');
-@@ -588,19 +821,6 @@
+@@ -588,19 +826,6 @@
          log('imported ' + S.vod.length + ' film favourites from the provider; local from now on');
      }
  
@@ -450,7 +476,93 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      // Dinbox's Java side detects the long press itself and calls the page's onLongKeyEnter(). Make a long OK add or
      // remove a favourite on whatever list is on screen: find the screen's own favourite function (the one that
      // calls the portal's favourite requests) and run it; otherwise fall back to the portal's own handler.
-@@ -722,6 +942,7 @@
+@@ -694,6 +919,62 @@
+             });
+         }
+     }
++    // ---- Favorites options for any remote (hold OK): Remove / Move / Order. Answers come back to onChoice.
++    var choiceCb = {}, choiceN = 0;
++    function choose(title, items, cb) {
++        var key = 'c' + (++choiceN);
++        choiceCb[key] = cb;
++        try { J.choose(title, JSON.stringify(items), key); } catch (e) { delete choiceCb[key]; log('choose failed ' + e); }
++    }
++    function favouriteOptions(sc, ch, toggle) {
++        var name = String(ch.name || ''), o = orderState();
++        choose(name, ['\u2715  Elimină din favorite / Remove', '\u2195  Mută / Move', '\u21c5  Ordinea: ' + ORDER_NAMES[o.mode] + ' / Order'], function (i) {
++            if (i === 0) toggle();
++            else if (i === 1) startMove(sc, ch);
++            else if (i === 2) chooseOrder();
++        });
++    }
++    function chooseOrder() {
++        var o = orderState();
++        choose('Ordinea favoritelor / Favourites order', ORDER_CYCLE.map(function (m) { return (m === o.mode ? '\u2713  ' : '     ') + ORDER_NAMES[m]; }), function (i) {
++            if (ORDER_CYCLE[i]) setOrderMode(ORDER_CYCLE[i]);
++        });
++    }
++    // Move mode: up/down move the highlighted favourite, OK (or any other key) ends it.
++    var moveMode = null, swallowUp = 0;
++    var MOVE_HINT = '\u25b2 \u25bc mută \u00b7 OK = gata';
++    function startMove(sc, ch) {
++        moveMode = { sc: sc, t: now() };
++        centerNote('Mutare: ' + String(ch.name || '') + '\n' + MOVE_HINT, 0);
++        log('move mode on for ' + ch.id);
++    }
++    function endMove(quiet) {
++        if (!moveMode) return;
++        moveMode = null;
++        hideNote();
++        if (!quiet) popup('Ordinea a fost salvată.', 1500);
++        log('move mode off');
++    }
++    function moveKeys(e) {
++        if (!moveMode) {
++            if (swallowUp && e.type === 'keyup' && now() - swallowUp < 800) { e.preventDefault(); e.stopImmediatePropagation(); }
++            return;
++        }
++        var k = e.keyCode, sc = null;
++        try { sc = App.display.getCurrentScreen(); } catch (x) { }
++        if (!sc || !inFavourites(sc) || now() - moveMode.t > 120000) { endMove(true); return; }
++        if (k === 38 || k === 40 || k === 13 || k === 23) {
++            e.preventDefault(); e.stopImmediatePropagation();
++            if (e.type !== 'keydown') return;
++            moveMode.t = now();
++            if (k === 38 || k === 40) moveFavourite(sc, k === 38 ? -1 : 1, true);
++            else { endMove(); swallowUp = now(); }
++            return;
++        }
++        if (e.type === 'keydown') endMove();          // Back or any other key: stop moving, the key works as usual
++    }
++    try { window.addEventListener('keydown', moveKeys, true); window.addEventListener('keyup', moveKeys, true); } catch (e) { }
++
+     function patchLongKey() {
+         var orig = window.onLongKeyEnter;
+         if (orig && orig.__dfx) return true;
+@@ -707,10 +988,20 @@
+                 if (popOpen) { log('long OK on ' + name + ': popup open, ignored'); return; }
+                 var screen = d.getCurrentScreen ? d.getCurrentScreen() : null;
+                 if (!screen) { log('long OK: no screen'); return; }
++                if (moveMode) { endMove(); return; }
++                if (labelShown && profileDialog('menu')) { log('long OK on the start screen: profiles'); return; }
+                 var fn = favFunctionOf(screen, name);
+-                if (fn) { log('long OK on ' + name + ': ' + fn); screen[fn](); return; }
+                 var sel = selectedItem(screen);
+-                if (sel) { toggleItem(sel, name); return; }
++                var toggle = function () {
++                    if (fn) { log('long OK on ' + name + ': ' + fn); screen[fn](); return; }
++                    if (sel) toggleItem(sel, name);
++                };
++                // Favorites (channels): Remove / Move / Order window, for remotes without Menu and rewind/forward
++                if (inFavourites(screen) && typeof screen.getSelectedChannel === 'function' && J.choose) {
++                    var ch = null; try { ch = screen.getSelectedChannel(); } catch (e) { }
++                    if (ch) { favouriteOptions(screen, ch, toggle); return; }
++                }
++                if (fn || sel) { toggle(); return; }
+                 var names = [];
+                 for (var k in screen) if (typeof screen[k] === 'function' && /select|current|focus|channel|video|item|favou?r|blue|enter/i.test(k)) names.push(k);
+                 log('long OK on ' + name + ': nothing to favourite here; functions: ' + names.join(' '));
+@@ -722,6 +1013,7 @@
      }
      // Version and build number under the user ID on the start screen. The label is put INTO the page's top bar,
      // right below the ID, so it is shown and hidden together with it (no guessing which screen is on display).
@@ -458,7 +570,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      (function versionLabel() {
          var text = '';
          try { text = J.version ? J.version() : ''; } catch (e) { }
-@@ -746,6 +967,7 @@
+@@ -746,6 +1038,7 @@
          function place() {
              try {
                  var id = findId();
@@ -466,7 +578,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  if (!id) return;
                  var parent = id.parentNode;
                  if (!lbl) {
-@@ -755,6 +977,10 @@
+@@ -755,6 +1048,10 @@
                      lbl.style.cssText = 'position:absolute;z-index:5;pointer-events:none;white-space:nowrap;margin:0;padding:0;' +
                          'font:400 17px/1.2 Roboto,Arial,sans-serif;color:rgba(255,255,255,0.55);';
                  }
@@ -477,7 +589,20 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  if (lbl.parentNode !== parent) {
                      if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
                      parent.appendChild(lbl);
-@@ -792,6 +1018,7 @@
+@@ -775,10 +1072,10 @@
+     })();
+     var tipsShown = 0;
+     function favouritesHint(sc) {
+-        if (!S.hints || S.hintsV !== 2) { S.hints = 0; S.hintsV = 2; }   // tip text/duration changed: show it again
++        if (!S.hints || S.hintsV !== 3) { S.hints = 0; S.hintsV = 3; }   // tip text/duration changed: show it again
+         if (S.hints >= 3 || tipsShown) return;
+         tipsShown = 1; S.hints++; save();
+-        popup('Favorite: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută canalul \u00b7 OK ținut apăsat = elimină', 10000);
++        popup('Favorite: OK ținut apăsat = elimină / mută / ordinea\n(telecomanda Fire TV: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută)', 10000);
+         noteDismissOnKey = true;   // the tip goes away at the first button press
+     }
+     function patchAppKeys() {
+@@ -792,6 +1089,7 @@
                  var sc = d.getCurrentScreen ? d.getCurrentScreen() : null;
                  var pop = d.getCurrentPopupScreen ? d.getCurrentPopupScreen() : null, popOpen = false;
                  try { popOpen = !!(pop && pop.getId && Helper.isVisible(pop.getId())); } catch (e) { }
@@ -485,7 +610,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  if (sc && !popOpen && inFavourites(sc) && typeof sc.getSelectedChannel === 'function') {
                      code = +code;
                      if (code === 82) { var o = orderState(); setOrderMode(ORDER_CYCLE[(ORDER_CYCLE.indexOf(o.mode) + 1) % ORDER_CYCLE.length]); return; }
-@@ -803,7 +1030,7 @@
+@@ -803,7 +1101,7 @@
          };
          W.__dfx = 1;
          window.onAppKeyEvent = W;
@@ -494,7 +619,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
          return true;
      }
      if (!patchAppKeys()) { var ak = 0, ai = setInterval(function () { if (patchAppKeys() || ++ak > 240) clearInterval(ai); }, 500); }
-@@ -811,8 +1038,25 @@
+@@ -811,8 +1109,25 @@
      setInterval(function () {
          try { var sc = App.display.getCurrentScreen(); if (sc && inFavourites(sc)) favouritesHint(sc); else tipsShown = 0; } catch (e) { }
      }, 700);
@@ -521,7 +646,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
  
      function hook() {
          try {
-@@ -820,6 +1064,10 @@
+@@ -820,6 +1135,10 @@
              R = App.data.request;
              var W = function (u, params, cb) {
                  var args = [].slice.call(arguments), w = null;
@@ -532,12 +657,19 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  try { w = wrap(u, params, cb); } catch (e) { log('request hook error ' + e); }
                  if (w && w.done) return;
                  if (w && w.forward) args[1] = w.forward;
-@@ -877,8 +1125,19 @@
+@@ -877,8 +1196,27 @@
          // centered message from the Java side (player): ms = how long, 0 = until hidden
          note: function (msg, ms) { try { centerNote(String(msg), +ms); } catch (e) { } },
          hideNote: function () { try { hideNote(); } catch (e) { } },
++        // option windows (Java): the chosen line
++        onChoice: function (key, i) {
++            var cb = choiceCb[key]; delete choiceCb[key];
++            swallowUp = now();   // the OK that picked the line must not reach the list
++            try { if (cb && +i >= 0) cb(+i); } catch (e) { log('choice failed ' + e); }
++        },
 +        // profile window (Java): select / add / rename / delete
 +        onProfile: function (action, id, name) {
++            swallowUp = now();
 +            try {
 +                if (action === 'select') switchProfile(String(id));
 +                else if (action === 'add') addProfile(name);
@@ -550,6 +682,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
 +        _store: function () { storeBack(); return S; },
 +        _profiles: { list: profileList, add: addProfile, switchTo: switchProfile, rename: renameProfile, del: deleteProfile },
 +        _syncFilms: syncFilms,
++        _setLabelShown: function (v) { labelShown = !!v; },
          _match: matchChannels,
          _onChannelList: onChannelList,
          _wrap: wrap,
@@ -929,7 +1062,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Dialogs.smali p12/smali/di
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$1.smali p12/smali/dinboxfix/Favs$1.smali
 --- p11/smali/dinboxfix/Favs$1.smali	2026-12-08 19:13:19.060183431 +0000
-+++ p12/smali/dinboxfix/Favs$1.smali	2026-12-09 07:45:13.276792279 +0000
++++ p12/smali/dinboxfix/Favs$1.smali	2026-12-09 20:48:37.891028686 +0000
 @@ -19,7 +19,7 @@
      .locals 0
  
@@ -1010,13 +1143,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$1.smali p12/smali/din
      const/4 v0, 0x1
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$2.smali p12/smali/dinboxfix/Favs$2.smali
 --- p11/smali/dinboxfix/Favs$2.smali	2026-12-08 19:13:19.060192743 +0000
-+++ p12/smali/dinboxfix/Favs$2.smali	2026-12-09 07:45:13.276799376 +0000
++++ p12/smali/dinboxfix/Favs$2.smali	2026-12-09 20:48:37.891046322 +0000
 @@ -33,7 +33,7 @@
      .end annotation
  
      .prologue
 -    .line 177
-+    .line 201
++    .line 207
      iput-object p1, p0, Ldinboxfix/Favs$2;->this$0:Ldinboxfix/Favs;
  
      iput-object p2, p0, Ldinboxfix/Favs$2;->val$msg:Ljava/lang/String;
@@ -1025,19 +1158,19 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$2.smali p12/smali/din
  
      .prologue
 -    .line 177
-+    .line 201
++    .line 207
      :try_start_0
      iget-object v0, p0, Ldinboxfix/Favs$2;->this$0:Ldinboxfix/Favs;
  
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/dinboxfix/Favs$3.smali
 --- p11/smali/dinboxfix/Favs$3.smali	2026-12-08 19:13:19.060203783 +0000
-+++ p12/smali/dinboxfix/Favs$3.smali	2026-12-09 07:45:13.276808830 +0000
++++ p12/smali/dinboxfix/Favs$3.smali	2026-12-09 20:48:37.891055119 +0000
 @@ -39,7 +39,7 @@
      .end annotation
  
      .prologue
 -    .line 188
-+    .line 212
++    .line 218
      iput-object p1, p0, Ldinboxfix/Favs$3;->this$0:Ldinboxfix/Favs;
  
      iput-object p2, p0, Ldinboxfix/Favs$3;->val$url:Ljava/lang/String;
@@ -1046,11 +1179,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
  
      .prologue
 -    .line 190
-+    .line 214
++    .line 220
      const-string v0, ""
  
 -    .line 192
-+    .line 216
++    .line 222
      :try_start_0
      iget-object v1, p0, Ldinboxfix/Favs$3;->val$url:Ljava/lang/String;
  
@@ -1059,17 +1192,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      move-result-object v1
  
 -    .line 193
-+    .line 217
++    .line 223
      if-eqz v1, :cond_0
  
 -    .line 194
-+    .line 218
++    .line 224
      invoke-static {v1}, Ldinboxfix/Favs;->access$200(Landroid/graphics/Bitmap;)Ljava/lang/String;
  
      move-result-object v0
  
 -    .line 195
-+    .line 219
++    .line 225
      iget v2, p0, Ldinboxfix/Favs$3;->val$w:I
  
      iget v3, p0, Ldinboxfix/Favs$3;->val$h:I
@@ -1078,11 +1211,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      move-result-object v2
  
 -    .line 196
-+    .line 220
++    .line 226
      invoke-virtual {v1}, Landroid/graphics/Bitmap;->recycle()V
  
 -    .line 197
-+    .line 221
++    .line 227
      iget-object v3, p0, Ldinboxfix/Favs$3;->this$0:Ldinboxfix/Favs;
  
      monitor-enter v3
@@ -1091,7 +1224,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      .catchall {:try_start_1 .. :try_end_1} :catchall_0
  
 -    .line 198
-+    .line 222
++    .line 228
      :try_start_2
      iget-object v2, p0, Ldinboxfix/Favs$3;->this$0:Ldinboxfix/Favs;
  
@@ -1100,14 +1233,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      .catchall {:try_start_3 .. :try_end_3} :catchall_1
  
 -    .line 199
-+    .line 223
++    .line 229
      :try_start_4
      iget-object v1, p0, Ldinboxfix/Favs$3;->this$0:Ldinboxfix/Favs;
  
      invoke-static {v1}, Ldinboxfix/Favs;->access$600(Ldinboxfix/Favs;)V
  
 -    .line 200
-+    .line 224
++    .line 230
      iget-object v1, p0, Ldinboxfix/Favs$3;->this$0:Ldinboxfix/Favs;
  
      invoke-static {v1}, Ldinboxfix/Favs;->access$700(Ldinboxfix/Favs;)V
@@ -1115,7 +1248,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      .catch Ljava/lang/Throwable; {:try_start_4 .. :try_end_4} :catch_0
  
 -    .line 205
-+    .line 229
++    .line 235
      :cond_0
      :goto_0
      iget-object v1, p0, Ldinboxfix/Favs$3;->this$0:Ldinboxfix/Favs;
@@ -1124,7 +1257,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      .catchall {:try_start_5 .. :try_end_5} :catchall_2
  
 -    .line 206
-+    .line 230
++    .line 236
      iget-object v1, p0, Ldinboxfix/Favs$3;->this$0:Ldinboxfix/Favs;
  
      new-instance v2, Ljava/lang/StringBuilder;
@@ -1133,11 +1266,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      invoke-static {v1, v0}, Ldinboxfix/Favs;->access$900(Ldinboxfix/Favs;Ljava/lang/String;)V
  
 -    .line 207
-+    .line 231
++    .line 237
      return-void
  
 -    .line 197
-+    .line 221
++    .line 227
      :catchall_0
      move-exception v1
  
@@ -1146,12 +1279,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      .catch Ljava/lang/Throwable; {:try_start_7 .. :try_end_7} :catch_0
  
 -    .line 202
-+    .line 226
++    .line 232
      :catch_0
      move-exception v1
  
 -    .line 203
-+    .line 227
++    .line 233
      const-string v2, "DinboxFix"
  
      new-instance v3, Ljava/lang/StringBuilder;
@@ -1160,7 +1293,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      goto :goto_0
  
 -    .line 198
-+    .line 222
++    .line 228
      :catchall_1
      move-exception v1
  
@@ -1169,19 +1302,19 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$3.smali p12/smali/din
      .catch Ljava/lang/Throwable; {:try_start_9 .. :try_end_9} :catch_0
  
 -    .line 205
-+    .line 229
++    .line 235
      :catchall_2
      move-exception v0
  
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/dinboxfix/Favs$4.smali
 --- p11/smali/dinboxfix/Favs$4.smali	2026-12-08 19:13:19.060218120 +0000
-+++ p12/smali/dinboxfix/Favs$4.smali	2026-12-09 07:45:13.276817146 +0000
++++ p12/smali/dinboxfix/Favs$4.smali	2026-12-09 20:48:37.891064547 +0000
 @@ -33,7 +33,7 @@
      .end annotation
  
      .prologue
 -    .line 228
-+    .line 252
++    .line 258
      iput-object p1, p0, Ldinboxfix/Favs$4;->this$0:Ldinboxfix/Favs;
  
      iput-object p2, p0, Ldinboxfix/Favs$4;->val$urls:Ljava/lang/String;
@@ -1191,8 +1324,8 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
  
 -    .line 230
 -    .line 231
-+    .line 254
-+    .line 255
++    .line 260
++    .line 261
      iget-object v1, p0, Ldinboxfix/Favs$4;->val$urls:Ljava/lang/String;
  
      const-string v2, "\n"
@@ -1201,13 +1334,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      aget-object v0, v3, v2
  
 -    .line 232
-+    .line 256
++    .line 262
      invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
  
      move-result-object v5
  
 -    .line 233
-+    .line 257
++    .line 263
      invoke-virtual {v5}, Ljava/lang/String;->length()I
  
      move-result v0
@@ -1216,7 +1349,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      move v0, v1
  
 -    .line 231
-+    .line 255
++    .line 261
      :goto_1
      add-int/lit8 v2, v2, 0x1
  
@@ -1225,7 +1358,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      goto :goto_0
  
 -    .line 234
-+    .line 258
++    .line 264
      :cond_0
      iget-object v6, p0, Ldinboxfix/Favs$4;->this$0:Ldinboxfix/Favs;
  
@@ -1234,18 +1367,18 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      .catchall {:try_start_0 .. :try_end_0} :catchall_0
  
 -    .line 235
-+    .line 259
++    .line 265
      const-string v0, ""
  
 -    .line 237
-+    .line 261
++    .line 267
      :try_start_1
      invoke-static {v5}, Ldinboxfix/Favs;->access$100(Ljava/lang/String;)Landroid/graphics/Bitmap;
  
      move-result-object v6
  
 -    .line 238
-+    .line 262
++    .line 268
      if-eqz v6, :cond_2
  
      invoke-static {v6}, Ldinboxfix/Favs;->access$200(Landroid/graphics/Bitmap;)Ljava/lang/String;
@@ -1254,7 +1387,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
  
 -    .line 240
-+    .line 264
++    .line 270
      :cond_2
      :goto_2
      iget-object v6, p0, Ldinboxfix/Favs$4;->this$0:Ldinboxfix/Favs;
@@ -1263,13 +1396,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      .catchall {:try_start_2 .. :try_end_2} :catchall_1
  
 -    .line 241
-+    .line 265
++    .line 271
      add-int/lit8 v0, v1, 0x1
  
      goto :goto_1
  
 -    .line 234
-+    .line 258
++    .line 264
      :catchall_0
      move-exception v0
  
@@ -1278,7 +1411,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      throw v0
  
 -    .line 240
-+    .line 264
++    .line 270
      :catchall_1
      move-exception v0
  
@@ -1287,7 +1420,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      throw v0
  
 -    .line 243
-+    .line 267
++    .line 273
      :cond_3
      if-lez v1, :cond_4
  
@@ -1296,7 +1429,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      invoke-static {v0}, Ldinboxfix/Favs;->access$700(Ldinboxfix/Favs;)V
  
 -    .line 244
-+    .line 268
++    .line 274
      :cond_4
      iget-object v0, p0, Ldinboxfix/Favs$4;->this$0:Ldinboxfix/Favs;
  
@@ -1305,23 +1438,23 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$4.smali p12/smali/din
      invoke-static {v0, v1}, Ldinboxfix/Favs;->access$900(Ldinboxfix/Favs;Ljava/lang/String;)V
  
 -    .line 245
-+    .line 269
++    .line 275
      return-void
  
 -    .line 239
-+    .line 263
++    .line 269
      :catch_0
      move-exception v6
  
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$5.smali p12/smali/dinboxfix/Favs$5.smali
 --- p11/smali/dinboxfix/Favs$5.smali	2026-12-08 19:13:19.060235541 +0000
-+++ p12/smali/dinboxfix/Favs$5.smali	2026-12-09 07:45:13.276824603 +0000
++++ p12/smali/dinboxfix/Favs$5.smali	2026-12-09 20:48:37.891073509 +0000
 @@ -26,7 +26,7 @@
      .locals 0
  
      .prologue
 -    .line 295
-+    .line 319
++    .line 325
      iput-object p1, p0, Ldinboxfix/Favs$5;->this$0:Ldinboxfix/Favs;
  
      invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -1330,19 +1463,19 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$5.smali p12/smali/din
  
      .prologue
 -    .line 295
-+    .line 319
++    .line 325
      iget-object v0, p0, Ldinboxfix/Favs$5;->this$0:Ldinboxfix/Favs;
  
      invoke-static {v0}, Ldinboxfix/Favs;->access$600(Ldinboxfix/Favs;)V
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$6.smali p12/smali/dinboxfix/Favs$6.smali
 --- p11/smali/dinboxfix/Favs$6.smali	2026-12-08 19:13:19.060250862 +0000
-+++ p12/smali/dinboxfix/Favs$6.smali	2026-12-09 07:45:13.276832541 +0000
++++ p12/smali/dinboxfix/Favs$6.smali	2026-12-09 20:48:37.891082636 +0000
 @@ -35,7 +35,7 @@
      .end annotation
  
      .prologue
 -    .line 505
-+    .line 529
++    .line 535
      iput-object p1, p0, Ldinboxfix/Favs$6;->this$0:Ldinboxfix/Favs;
  
      iput-object p2, p0, Ldinboxfix/Favs$6;->val$v:Landroid/webkit/WebView;
@@ -1351,13 +1484,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs$6.smali p12/smali/din
  
      .prologue
 -    .line 505
-+    .line 529
++    .line 535
      :try_start_0
      iget-object v0, p0, Ldinboxfix/Favs$6;->val$v:Landroid/webkit/WebView;
  
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinboxfix/Favs.smali
 --- p11/smali/dinboxfix/Favs.smali	2026-12-08 19:13:19.060262026 +0000
-+++ p12/smali/dinboxfix/Favs.smali	2026-12-09 07:45:13.276843743 +0000
++++ p12/smali/dinboxfix/Favs.smali	2026-12-09 20:48:37.891094690 +0000
 @@ -252,7 +252,7 @@
      .line 79
      if-nez p0, :cond_0
@@ -1394,20 +1527,20 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  
      .prologue
 -    .line 503
-+    .line 527
++    .line 533
      iget-object v0, p0, Ldinboxfix/Favs;->view:Landroid/webkit/WebView;
  
 -    .line 504
-+    .line 528
++    .line 534
      if-nez v0, :cond_0
  
 -    .line 506
-+    .line 530
++    .line 536
      :goto_0
      return-void
  
 -    .line 505
-+    .line 529
++    .line 535
      :cond_0
      new-instance v1, Ldinboxfix/Favs$6;
  
@@ -1416,25 +1549,25 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  
      .prologue
 -    .line 466
-+    .line 490
++    .line 496
      new-instance v0, Ljava/io/FileInputStream;
  
      invoke-direct {v0, p0}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
  
 -    .line 467
-+    .line 491
++    .line 497
      new-instance v1, Ljava/io/FileOutputStream;
  
      invoke-direct {v1, p1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
  
 -    .line 468
-+    .line 492
++    .line 498
      const/16 v2, 0x4000
  
      new-array v2, v2, [B
  
 -    .line 470
-+    .line 494
++    .line 500
      :goto_0
      invoke-virtual {v0, v2}, Ljava/io/InputStream;->read([B)I
  
@@ -1443,16 +1576,16 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 471
-+    .line 495
++    .line 501
      :cond_0
      invoke-virtual {v0}, Ljava/io/InputStream;->close()V
  
 -    .line 472
-+    .line 496
++    .line 502
      invoke-virtual {v1}, Ljava/io/OutputStream;->close()V
  
 -    .line 473
-+    .line 497
++    .line 503
      return-void
  .end method
  
@@ -1461,7 +1594,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      const/4 v3, 0x0
  
 -    .line 334
-+    .line 358
++    .line 364
      sget-object v0, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
  
      invoke-static {v6, v8, v0}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
@@ -1469,19 +1602,19 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result-object v5
  
 -    .line 335
-+    .line 359
++    .line 365
      new-instance v0, Landroid/graphics/Canvas;
  
      invoke-direct {v0, v5}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
  
 -    .line 336
-+    .line 360
++    .line 366
      const/4 v1, -0x1
  
      invoke-virtual {v0, v1}, Landroid/graphics/Canvas;->drawColor(I)V
  
 -    .line 337
-+    .line 361
++    .line 367
      new-instance v1, Landroid/graphics/Rect;
  
      invoke-virtual {p0}, Landroid/graphics/Bitmap;->getWidth()I
@@ -1490,31 +1623,31 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v0, p0, v1, v2, v4}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
  
 -    .line 338
-+    .line 362
++    .line 368
      const-wide/16 v0, 0x0
  
      move v4, v3
  
 -    .line 339
-+    .line 363
++    .line 369
      :goto_0
      if-ge v4, v8, :cond_2
  
      move v2, v3
  
 -    .line 340
-+    .line 364
++    .line 370
      :goto_1
      if-ge v2, v8, :cond_1
  
 -    .line 341
-+    .line 365
++    .line 371
      const/4 v6, 0x1
  
      shl-long/2addr v0, v6
  
 -    .line 342
-+    .line 366
++    .line 372
      invoke-virtual {v5, v2, v4}, Landroid/graphics/Bitmap;->getPixel(II)I
  
      move-result v6
@@ -1523,14 +1656,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      or-long/2addr v0, v6
  
 -    .line 340
-+    .line 364
++    .line 370
      :cond_0
      add-int/lit8 v2, v2, 0x1
  
      goto :goto_1
  
 -    .line 339
-+    .line 363
++    .line 369
      :cond_1
      add-int/lit8 v2, v4, 0x1
  
@@ -1539,18 +1672,18 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 345
-+    .line 369
++    .line 375
      :cond_2
      invoke-virtual {v5}, Landroid/graphics/Bitmap;->recycle()V
  
 -    .line 346
-+    .line 370
++    .line 376
      invoke-static {v0, v1}, Ljava/lang/Long;->toHexString(J)Ljava/lang/String;
  
      move-result-object v0
  
 -    .line 347
-+    .line 371
++    .line 377
      :goto_2
      invoke-virtual {v0}, Ljava/lang/String;->length()I
  
@@ -1559,7 +1692,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_2
  
 -    .line 348
-+    .line 372
++    .line 378
      :cond_3
      return-object v0
  .end method
@@ -1569,12 +1702,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  
 -    .line 311
 -    .line 312
-+    .line 335
-+    .line 336
++    .line 341
++    .line 342
      const/4 v3, 0x0
  
 -    .line 314
-+    .line 338
++    .line 344
      :try_start_0
      new-instance v0, Ljava/net/URL;
  
@@ -1583,26 +1716,26 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catchall {:try_start_0 .. :try_end_0} :catchall_1
  
 -    .line 315
-+    .line 339
++    .line 345
      const/16 v4, 0x1f40
  
      :try_start_1
      invoke-virtual {v0, v4}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
  
 -    .line 316
-+    .line 340
++    .line 346
      const/16 v4, 0x2710
  
      invoke-virtual {v0, v4}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
  
 -    .line 317
-+    .line 341
++    .line 347
      const/4 v4, 0x1
  
      invoke-virtual {v0, v4}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
  
 -    .line 318
-+    .line 342
++    .line 348
      invoke-virtual {v0}, Ljava/net/HttpURLConnection;->getResponseCode()I
      :try_end_1
      .catchall {:try_start_1 .. :try_end_1} :catchall_2
@@ -1611,7 +1744,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-eq v4, v5, :cond_2
  
 -    .line 327
-+    .line 351
++    .line 357
      if-eqz v1, :cond_0
  
      :try_start_2
@@ -1620,7 +1753,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_0
  
 -    .line 328
-+    .line 352
++    .line 358
      :cond_0
      :goto_0
      if-eqz v0, :cond_1
@@ -1629,12 +1762,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-object v0, v1
  
 -    .line 325
-+    .line 349
++    .line 355
      :goto_1
      return-object v0
  
 -    .line 319
-+    .line 343
++    .line 349
      :cond_2
      :try_start_3
      invoke-virtual {v0}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
@@ -1643,20 +1776,20 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result-object v3
  
 -    .line 320
-+    .line 344
++    .line 350
      :try_start_4
      new-instance v4, Ljava/io/ByteArrayOutputStream;
  
      invoke-direct {v4}, Ljava/io/ByteArrayOutputStream;-><init>()V
  
 -    .line 321
-+    .line 345
++    .line 351
      const/16 v5, 0x2000
  
      new-array v5, v5, [B
  
 -    .line 323
-+    .line 347
++    .line 353
      :goto_2
      invoke-virtual {v3, v5}, Ljava/io/InputStream;->read([B)I
      :try_end_4
@@ -1665,7 +1798,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-le v2, v7, :cond_5
  
 -    .line 327
-+    .line 351
++    .line 357
      if-eqz v3, :cond_3
  
      :try_start_5
@@ -1674,7 +1807,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catch Ljava/lang/Throwable; {:try_start_5 .. :try_end_5} :catch_1
  
 -    .line 328
-+    .line 352
++    .line 358
      :cond_3
      :goto_3
      if-eqz v0, :cond_4
@@ -1683,7 +1816,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-object v0, v1
  
 -    .line 323
-+    .line 347
++    .line 353
      goto :goto_1
  
      :cond_5
@@ -1692,7 +1825,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_2
  
 -    .line 327
-+    .line 351
++    .line 357
      :catchall_0
      move-exception v1
  
@@ -1701,7 +1834,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catch Ljava/lang/Throwable; {:try_start_7 .. :try_end_7} :catch_3
  
 -    .line 328
-+    .line 352
++    .line 358
      :cond_6
      :goto_5
      if-eqz v4, :cond_7
@@ -1709,12 +1842,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v4}, Ljava/net/HttpURLConnection;->disconnect()V
  
 -    .line 329
-+    .line 353
++    .line 359
      :cond_7
      throw v2
  
 -    .line 324
-+    .line 348
++    .line 354
      :cond_8
      :try_start_8
      invoke-virtual {v4}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
@@ -1722,7 +1855,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result-object v1
  
 -    .line 325
-+    .line 349
++    .line 355
      const/4 v2, 0x0
  
      array-length v4, v1
@@ -1731,7 +1864,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result-object v1
  
 -    .line 327
-+    .line 351
++    .line 357
      if-eqz v3, :cond_9
  
      :try_start_9
@@ -1740,7 +1873,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catch Ljava/lang/Throwable; {:try_start_9 .. :try_end_9} :catch_2
  
 -    .line 328
-+    .line 352
++    .line 358
      :cond_9
      :goto_6
      if-eqz v0, :cond_a
@@ -1749,11 +1882,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-object v0, v1
  
 -    .line 325
-+    .line 349
++    .line 355
      goto :goto_1
  
 -    .line 327
-+    .line 351
++    .line 357
      :catch_0
      move-exception v2
  
@@ -1978,7 +2111,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  
      .prologue
 -    .line 352
-+    .line 376
++    .line 382
      shr-int/lit8 v0, p0, 0x10
  
      and-int/lit16 v0, v0, 0xff
@@ -2005,7 +2138,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      const/4 v1, 0x0
  
 -    .line 494
-+    .line 518
++    .line 524
      if-eqz p0, :cond_0
  
      invoke-virtual {p0}, Ljava/lang/String;->length()I
@@ -2014,7 +2147,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-le v0, v2, :cond_1
  
 -    .line 499
-+    .line 523
++    .line 529
      :cond_0
      :goto_0
      return v1
@@ -2023,7 +2156,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move v0, v1
  
 -    .line 495
-+    .line 519
++    .line 525
      :goto_1
      invoke-virtual {p0}, Ljava/lang/String;->length()I
  
@@ -2032,13 +2165,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-ge v0, v2, :cond_6
  
 -    .line 496
-+    .line 520
++    .line 526
      invoke-virtual {p0, v0}, Ljava/lang/String;->charAt(I)C
  
      move-result v2
  
 -    .line 497
-+    .line 521
++    .line 527
      const/16 v3, 0x61
  
      if-lt v2, v3, :cond_2
@@ -2047,14 +2180,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-ne v2, v3, :cond_0
  
 -    .line 495
-+    .line 519
++    .line 525
      :cond_5
      add-int/lit8 v0, v0, 0x1
  
      goto :goto_1
  
 -    .line 499
-+    .line 523
++    .line 529
      :cond_6
      const/4 v1, 0x1
  
@@ -2063,7 +2196,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  
      .prologue
 -    .line 371
-+    .line 395
++    .line 401
      iget-object v0, p0, Ldinboxfix/Favs;->ctx:Landroid/content/Context;
  
      const-string v1, "dinboxfix_favourites"
@@ -2072,19 +2205,19 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  
      .prologue
 -    .line 476
-+    .line 500
++    .line 506
      new-instance v0, Ljava/io/ByteArrayOutputStream;
  
      invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
  
 -    .line 477
-+    .line 501
++    .line 507
      const/16 v1, 0x2000
  
      new-array v1, v1, [B
  
 -    .line 479
-+    .line 503
++    .line 509
      :goto_0
      invoke-virtual {p0, v1}, Ljava/io/InputStream;->read([B)I
  
@@ -2093,12 +2226,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 480
-+    .line 504
++    .line 510
      :cond_0
      invoke-virtual {p0}, Ljava/io/InputStream;->close()V
  
 -    .line 481
-+    .line 505
++    .line 511
      invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
  
      move-result-object v0
@@ -2107,7 +2240,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  
      .prologue
 -    .line 486
-+    .line 510
++    .line 516
      :try_start_0
      new-instance v0, Ljava/lang/String;
  
@@ -2116,17 +2249,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
  
 -    .line 489
-+    .line 513
++    .line 519
      :goto_0
      return-object v0
  
 -    .line 487
-+    .line 511
++    .line 517
      :catch_0
      move-exception v0
  
 -    .line 488
-+    .line 512
++    .line 518
      const-string v1, "DinboxFix"
  
      new-instance v2, Ljava/lang/StringBuilder;
@@ -2135,7 +2268,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 489
-+    .line 513
++    .line 519
      const/4 v0, 0x0
  
      goto :goto_0
@@ -2144,7 +2277,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      const/4 v0, 0x0
  
 -    .line 419
-+    .line 443
++    .line 449
      :try_start_0
      new-instance v1, Ljava/io/File;
  
@@ -2153,7 +2286,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {v1, v2, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
  
 -    .line 420
-+    .line 444
++    .line 450
      invoke-virtual {v1}, Ljava/io/File;->exists()Z
  
      move-result v2
@@ -2161,13 +2294,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-nez v2, :cond_1
  
 -    .line 427
-+    .line 451
++    .line 457
      :cond_0
      :goto_0
      return-void
  
 -    .line 421
-+    .line 445
++    .line 451
      :cond_1
      new-instance v2, Ljava/lang/String;
  
@@ -2176,7 +2309,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {v2, v1, v3}, Ljava/lang/String;-><init>([BLjava/lang/String;)V
  
 -    .line 422
-+    .line 446
++    .line 452
      const-string v1, "\n"
  
      invoke-virtual {v2, v1}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
@@ -2185,7 +2318,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      aget-object v3, v1, v0
  
 -    .line 423
-+    .line 447
++    .line 453
      const/16 v4, 0x9
  
      invoke-virtual {v3, v4}, Ljava/lang/String;->lastIndexOf(I)I
@@ -2193,7 +2326,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result v4
  
 -    .line 424
-+    .line 448
++    .line 454
      if-lez v4, :cond_2
  
      iget-object v5, p0, Ldinboxfix/Favs;->iconHash:Ljava/util/LinkedHashMap;
@@ -2202,14 +2335,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
  
 -    .line 422
-+    .line 446
++    .line 452
      :cond_2
      add-int/lit8 v0, v0, 0x1
  
      goto :goto_1
  
 -    .line 426
-+    .line 450
++    .line 456
      :catch_0
      move-exception v0
  
@@ -2218,7 +2351,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      const/4 v0, 0x0
  
 -    .line 375
-+    .line 399
++    .line 405
      new-instance v3, Ljava/io/File;
  
      iget-object v1, p0, Ldinboxfix/Favs;->ctx:Landroid/content/Context;
@@ -2227,7 +2360,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {v3, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
  
 -    .line 376
-+    .line 400
++    .line 406
      invoke-virtual {v3}, Ljava/io/File;->exists()Z
  
      move-result v1
@@ -2235,18 +2368,18 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-nez v1, :cond_1
  
 -    .line 393
-+    .line 417
++    .line 423
      :cond_0
      :goto_0
      return-void
  
 -    .line 377
-+    .line 401
++    .line 407
      :cond_1
      const/4 v2, 0x0
  
 -    .line 379
-+    .line 403
++    .line 409
      :try_start_0
      new-instance v1, Ljava/io/DataInputStream;
  
@@ -2255,7 +2388,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catchall {:try_start_0 .. :try_end_0} :catchall_0
  
 -    .line 380
-+    .line 404
++    .line 410
      :try_start_1
      invoke-virtual {v1}, Ljava/io/DataInputStream;->readInt()I
      :try_end_1
@@ -2264,7 +2397,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-eq v2, v3, :cond_2
  
 -    .line 391
-+    .line 415
++    .line 421
      if-eqz v1, :cond_0
  
      :try_start_2
@@ -2273,7 +2406,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 381
-+    .line 405
++    .line 411
      :cond_2
      :try_start_3
      invoke-virtual {v1}, Ljava/io/DataInputStream;->readInt()I
@@ -2281,12 +2414,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result v2
  
 -    .line 382
-+    .line 406
++    .line 412
      :goto_1
      if-ge v0, v2, :cond_3
  
 -    .line 383
-+    .line 407
++    .line 413
      invoke-virtual {v1}, Ljava/io/DataInputStream;->readUTF()Ljava/lang/String;
  
      move-result-object v3
@@ -2295,7 +2428,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result-object v4
  
 -    .line 384
-+    .line 408
++    .line 414
      invoke-virtual {v1}, Ljava/io/DataInputStream;->readInt()I
  
      move-result v5
@@ -2303,11 +2436,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      new-array v5, v5, [B
  
 -    .line 385
-+    .line 409
++    .line 415
      invoke-virtual {v1, v5}, Ljava/io/DataInputStream;->readFully([B)V
  
 -    .line 386
-+    .line 410
++    .line 416
      iget-object v6, p0, Ldinboxfix/Favs;->thumbs:Ljava/util/LinkedHashMap;
  
      const/4 v7, 0x2
@@ -2316,13 +2449,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catchall {:try_start_3 .. :try_end_3} :catchall_1
  
 -    .line 382
-+    .line 406
++    .line 412
      add-int/lit8 v0, v0, 0x1
  
      goto :goto_1
  
 -    .line 391
-+    .line 415
++    .line 421
      :cond_3
      if-eqz v1, :cond_0
  
@@ -2331,14 +2464,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 388
-+    .line 412
++    .line 418
      :catch_2
      move-exception v0
  
      move-object v1, v2
  
 -    .line 389
-+    .line 413
++    .line 419
      :goto_2
      :try_start_5
      const-string v2, "DinboxFix"
@@ -2347,7 +2480,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catchall {:try_start_5 .. :try_end_5} :catchall_1
  
 -    .line 391
-+    .line 415
++    .line 421
      if-eqz v1, :cond_0
  
      :try_start_6
@@ -2356,13 +2489,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catch Ljava/lang/Throwable; {:try_start_7 .. :try_end_7} :catch_4
  
 -    .line 392
-+    .line 416
++    .line 422
      :cond_4
      :goto_4
      throw v0
  
 -    .line 391
-+    .line 415
++    .line 421
      :catch_4
      move-exception v1
  
@@ -2371,7 +2504,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_3
  
 -    .line 388
-+    .line 412
++    .line 418
      :catch_5
      move-exception v0
  
@@ -2380,7 +2513,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      const/4 v1, 0x1
  
 -    .line 445
-+    .line 469
++    .line 475
      :try_start_0
      new-instance v2, Ljava/io/File;
  
@@ -2389,7 +2522,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {v2, v0, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
  
 -    .line 446
-+    .line 470
++    .line 476
      invoke-virtual {v2}, Ljava/io/File;->isDirectory()Z
  
      move-result v0
@@ -2397,13 +2530,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-nez v0, :cond_1
  
 -    .line 463
-+    .line 487
++    .line 493
      :cond_0
      :goto_0
      return-void
  
 -    .line 447
-+    .line 471
++    .line 477
      :cond_1
      new-instance v3, Ljava/io/File;
  
@@ -2412,11 +2545,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {v4, v2, v0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
  
 -    .line 448
-+    .line 472
++    .line 478
      const/4 v0, 0x0
  
 -    .line 449
-+    .line 473
++    .line 479
      invoke-virtual {v3}, Ljava/io/File;->exists()Z
  
      move-result v5
@@ -2424,7 +2557,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-eqz v5, :cond_3
  
 -    .line 450
-+    .line 474
++    .line 480
      new-instance v5, Ljava/lang/String;
  
      new-instance v6, Ljava/io/FileInputStream;
@@ -2433,7 +2566,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result-object v5
  
 -    .line 451
-+    .line 475
++    .line 481
      const-string v6, "{"
  
      invoke-virtual {v5, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
@@ -2442,12 +2575,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move v0, v1
  
 -    .line 452
-+    .line 476
++    .line 482
      :cond_2
      invoke-virtual {v3}, Ljava/io/File;->delete()Z
  
 -    .line 454
-+    .line 478
++    .line 484
      :cond_3
      invoke-virtual {v4}, Ljava/io/File;->exists()Z
  
@@ -2456,7 +2589,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      if-eqz v3, :cond_5
  
 -    .line 455
-+    .line 479
++    .line 485
      invoke-virtual {v4}, Ljava/io/File;->length()J
  
      move-result-wide v6
@@ -2465,17 +2598,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move v0, v1
  
 -    .line 456
-+    .line 480
++    .line 486
      :cond_4
      invoke-virtual {v4}, Ljava/io/File;->delete()Z
  
 -    .line 458
-+    .line 482
++    .line 488
      :cond_5
      invoke-virtual {v2}, Ljava/io/File;->delete()Z
  
 -    .line 459
-+    .line 483
++    .line 489
      if-eqz v0, :cond_0
  
      const-string v0, "DinboxFix"
@@ -2484,12 +2617,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 460
-+    .line 484
++    .line 490
      :catch_0
      move-exception v0
  
 -    .line 461
-+    .line 485
++    .line 491
      const-string v1, "DinboxFix"
  
      new-instance v2, Ljava/lang/StringBuilder;
@@ -2498,20 +2631,20 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      const/4 v4, 0x1
  
 -    .line 356
-+    .line 380
++    .line 386
      if-gtz p1, :cond_0
  
      move p1, v0
  
 -    .line 357
-+    .line 381
++    .line 387
      :cond_0
      if-gtz p2, :cond_1
  
      move p2, v0
  
 -    .line 358
-+    .line 382
++    .line 388
      :cond_1
      int-to-float v0, p1
  
@@ -2520,7 +2653,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result v0
  
 -    .line 359
-+    .line 383
++    .line 389
      cmpl-float v2, v0, v1
  
      if-lez v2, :cond_2
@@ -2528,7 +2661,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move v0, v1
  
 -    .line 360
-+    .line 384
++    .line 390
      :cond_2
      invoke-virtual {p0}, Landroid/graphics/Bitmap;->getWidth()I
  
@@ -2537,19 +2670,19 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      move-result v0
  
 -    .line 361
-+    .line 385
++    .line 391
      invoke-static {p0, v1, v0, v4}, Landroid/graphics/Bitmap;->createScaledBitmap(Landroid/graphics/Bitmap;IIZ)Landroid/graphics/Bitmap;
  
      move-result-object v0
  
 -    .line 362
-+    .line 386
++    .line 392
      new-instance v1, Ljava/io/ByteArrayOutputStream;
  
      invoke-direct {v1}, Ljava/io/ByteArrayOutputStream;-><init>()V
  
 -    .line 363
-+    .line 387
++    .line 393
      sget-object v2, Landroid/graphics/Bitmap$CompressFormat;->WEBP:Landroid/graphics/Bitmap$CompressFormat;
  
      const/16 v3, 0x50
@@ -2557,13 +2690,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v0, v2, v3, v1}, Landroid/graphics/Bitmap;->compress(Landroid/graphics/Bitmap$CompressFormat;ILjava/io/OutputStream;)Z
  
 -    .line 364
-+    .line 388
++    .line 394
      if-eq v0, p0, :cond_3
  
      invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
  
 -    .line 365
-+    .line 389
++    .line 395
      :cond_3
      invoke-virtual {v1}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
  
@@ -2572,17 +2705,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  
      .prologue
 -    .line 430
-+    .line 454
++    .line 460
      new-instance v2, Ljava/lang/StringBuilder;
  
      invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
  
 -    .line 431
-+    .line 455
++    .line 461
      monitor-enter p0
  
 -    .line 432
-+    .line 456
++    .line 462
      :goto_0
      :try_start_0
      iget-object v0, p0, Ldinboxfix/Favs;->iconHash:Ljava/util/LinkedHashMap;
@@ -2591,7 +2724,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 434
-+    .line 458
++    .line 464
      :catchall_0
      move-exception v0
  
@@ -2600,7 +2733,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      throw v0
  
 -    .line 433
-+    .line 457
++    .line 463
      :cond_0
      :try_start_1
      iget-object v0, p0, Ldinboxfix/Favs;->iconHash:Ljava/util/LinkedHashMap;
@@ -2609,14 +2742,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_1
  
 -    .line 434
-+    .line 458
++    .line 464
      :cond_1
      monitor-exit p0
      :try_end_1
      .catchall {:try_start_1 .. :try_end_1} :catchall_0
  
 -    .line 436
-+    .line 460
++    .line 466
      :try_start_2
      new-instance v0, Ljava/io/FileOutputStream;
  
@@ -2625,7 +2758,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {v0, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
  
 -    .line 437
-+    .line 461
++    .line 467
      invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
  
      move-result-object v1
@@ -2634,18 +2767,18 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write([B)V
  
 -    .line 438
-+    .line 462
++    .line 468
      invoke-virtual {v0}, Ljava/io/OutputStream;->close()V
      :try_end_2
      .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_0
  
 -    .line 440
-+    .line 464
++    .line 470
      :goto_2
      return-void
  
 -    .line 439
-+    .line 463
++    .line 469
      :catch_0
      move-exception v0
  
@@ -2654,7 +2787,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  
      .prologue
 -    .line 397
-+    .line 421
++    .line 427
      monitor-enter p0
  
      :try_start_0
@@ -2663,7 +2796,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      .catchall {:try_start_0 .. :try_end_0} :catchall_0
  
 -    .line 398
-+    .line 422
++    .line 428
      new-instance v2, Ljava/io/File;
  
      iget-object v1, p0, Ldinboxfix/Favs;->ctx:Landroid/content/Context;
@@ -2672,7 +2805,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {v3, v1, v4}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
  
 -    .line 400
-+    .line 424
++    .line 430
      :try_start_1
      new-instance v4, Ljava/io/DataOutputStream;
  
@@ -2681,13 +2814,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {v4, v1}, Ljava/io/DataOutputStream;-><init>(Ljava/io/OutputStream;)V
  
 -    .line 401
-+    .line 425
++    .line 431
      const v1, 0x44465431
  
      invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeInt(I)V
  
 -    .line 402
-+    .line 426
++    .line 432
      invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
  
      move-result v1
@@ -2695,7 +2828,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeInt(I)V
  
 -    .line 403
-+    .line 427
++    .line 433
      invoke-virtual {v0}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
  
      move-result-object v5
@@ -2704,7 +2837,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      check-cast v0, Ljava/util/Map$Entry;
  
 -    .line 404
-+    .line 428
++    .line 434
      invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
  
      move-result-object v1
@@ -2713,7 +2846,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeUTF(Ljava/lang/String;)V
  
 -    .line 405
-+    .line 429
++    .line 435
      invoke-interface {v0}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
  
      move-result-object v1
@@ -2722,7 +2855,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeUTF(Ljava/lang/String;)V
  
 -    .line 406
-+    .line 430
++    .line 436
      invoke-interface {v0}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
  
      move-result-object v0
@@ -2731,13 +2864,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      check-cast v0, [B
  
 -    .line 407
-+    .line 431
++    .line 437
      array-length v1, v0
  
      invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeInt(I)V
  
 -    .line 408
-+    .line 432
++    .line 438
      invoke-virtual {v4, v0}, Ljava/io/DataOutputStream;->write([B)V
      :try_end_1
      .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
@@ -2745,12 +2878,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 412
-+    .line 436
++    .line 442
      :catch_0
      move-exception v0
  
 -    .line 413
-+    .line 437
++    .line 443
      const-string v1, "DinboxFix"
  
      new-instance v2, Ljava/lang/StringBuilder;
@@ -2759,12 +2892,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 415
-+    .line 439
++    .line 445
      :goto_1
      return-void
  
 -    .line 397
-+    .line 421
++    .line 427
      :catchall_0
      move-exception v0
  
@@ -2773,22 +2906,59 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      throw v0
  
 -    .line 410
-+    .line 434
++    .line 440
      :cond_0
      :try_start_3
      invoke-virtual {v4}, Ljava/io/DataOutputStream;->close()V
  
 -    .line 411
-+    .line 435
++    .line 441
      invoke-virtual {v3, v2}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
      :try_end_3
      .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_0
-@@ -2343,14 +2368,14 @@
+@@ -2337,20 +2362,51 @@
+ 
+ 
+ # virtual methods
++.method public choose(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
++    .locals 3
++    .annotation runtime Landroid/webkit/JavascriptInterface;
++    .end annotation
++
++    .prologue
++    .line 189
++    :try_start_0
++    iget-object v0, p0, Ldinboxfix/Favs;->view:Landroid/webkit/WebView;
++
++    invoke-static {v0, p1, p2, p3}, Ldinboxfix/Profiles;->choose(Landroid/webkit/WebView;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    .line 190
++    :goto_0
++    return-void
++
++    .line 189
++    :catch_0
++    move-exception v0
++
++    const-string v1, "DinboxFix"
++
++    const-string v2, "choose failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto :goto_0
++.end method
++
+ .method public declared-synchronized hashOf(Ljava/lang/String;)Ljava/lang/String;
+     .locals 1
+     .annotation runtime Landroid/webkit/JavascriptInterface;
      .end annotation
  
      .prologue
 -    .line 214
-+    .line 238
++    .line 244
      monitor-enter p0
  
      if-nez p1, :cond_1
@@ -2796,56 +2966,56 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      const/4 v0, 0x0
  
 -    .line 215
-+    .line 239
++    .line 245
      :goto_0
      if-nez v0, :cond_0
  
-@@ -2364,7 +2389,7 @@
+@@ -2364,7 +2420,7 @@
  
      return-object v0
  
 -    .line 214
-+    .line 238
++    .line 244
      :cond_1
      :try_start_1
      iget-object v0, p0, Ldinboxfix/Favs;->iconHash:Ljava/util/LinkedHashMap;
-@@ -2393,14 +2418,14 @@
+@@ -2393,14 +2449,14 @@
      .end annotation
  
      .prologue
 -    .line 227
-+    .line 251
++    .line 257
      if-nez p1, :cond_0
  
 -    .line 247
-+    .line 271
++    .line 277
      :goto_0
      return-void
  
 -    .line 228
-+    .line 252
++    .line 258
      :cond_0
      iget-object v0, p0, Ldinboxfix/Favs;->io:Ljava/util/concurrent/ExecutorService;
  
-@@ -2419,10 +2444,10 @@
+@@ -2419,10 +2475,10 @@
      .end annotation
  
      .prologue
 -    .line 253
-+    .line 277
++    .line 283
      monitor-enter p0
  
 -    .line 254
-+    .line 278
++    .line 284
      :try_start_0
      iget-object v0, p0, Ldinboxfix/Favs;->thumbs:Ljava/util/LinkedHashMap;
  
-@@ -2432,18 +2457,18 @@
+@@ -2432,18 +2488,18 @@
  
      check-cast v0, [Ljava/lang/Object;
  
 -    .line 255
-+    .line 279
++    .line 285
      if-nez v0, :cond_0
  
      const-string v1, ""
@@ -2853,39 +3023,39 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      monitor-exit p0
  
 -    .line 280
-+    .line 304
++    .line 310
      :goto_0
      return-object v1
  
 -    .line 256
-+    .line 280
++    .line 286
      :cond_0
      if-nez p2, :cond_1
  
-@@ -2481,7 +2506,7 @@
+@@ -2481,7 +2537,7 @@
  
      goto :goto_0
  
 -    .line 259
-+    .line 283
++    .line 289
      :catchall_0
      move-exception v0
  
-@@ -2491,7 +2516,7 @@
+@@ -2491,7 +2547,7 @@
  
      throw v0
  
 -    .line 257
-+    .line 281
++    .line 287
      :cond_1
      :try_start_1
      iget-object v1, p0, Ldinboxfix/Favs;->greyCache:Ljava/util/HashMap;
-@@ -2502,20 +2527,20 @@
+@@ -2502,20 +2558,20 @@
  
      check-cast v1, Ljava/lang/String;
  
 -    .line 258
-+    .line 282
++    .line 288
      if-eqz v1, :cond_2
  
      monitor-exit p0
@@ -2893,32 +3063,32 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 259
-+    .line 283
++    .line 289
      :cond_2
      monitor-exit p0
      :try_end_1
      .catchall {:try_start_1 .. :try_end_1} :catchall_0
  
 -    .line 261
-+    .line 285
++    .line 291
      const/4 v1, 0x1
  
      :try_start_2
-@@ -2523,7 +2548,7 @@
+@@ -2523,7 +2579,7 @@
  
      check-cast v0, [B
  
 -    .line 262
-+    .line 286
++    .line 292
      const/4 v1, 0x0
  
      array-length v2, v0
-@@ -2532,14 +2557,14 @@
+@@ -2532,14 +2588,14 @@
  
      move-result-object v0
  
 -    .line 263
-+    .line 287
++    .line 293
      if-nez v0, :cond_3
  
      const-string v1, ""
@@ -2926,22 +3096,22 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
  
 -    .line 264
-+    .line 288
++    .line 294
      :cond_3
      invoke-virtual {v0}, Landroid/graphics/Bitmap;->getWidth()I
  
-@@ -2555,41 +2580,41 @@
+@@ -2555,41 +2611,41 @@
  
      move-result-object v1
  
 -    .line 265
-+    .line 289
++    .line 295
      new-instance v2, Landroid/graphics/Canvas;
  
      invoke-direct {v2, v1}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
  
 -    .line 266
-+    .line 290
++    .line 296
      new-instance v3, Landroid/graphics/Paint;
  
      const/4 v4, 0x2
@@ -2949,19 +3119,19 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {v3, v4}, Landroid/graphics/Paint;-><init>(I)V
  
 -    .line 267
-+    .line 291
++    .line 297
      new-instance v4, Landroid/graphics/ColorMatrix;
  
      invoke-direct {v4}, Landroid/graphics/ColorMatrix;-><init>()V
  
 -    .line 268
-+    .line 292
++    .line 298
      const/4 v5, 0x0
  
      invoke-virtual {v4, v5}, Landroid/graphics/ColorMatrix;->setSaturation(F)V
  
 -    .line 269
-+    .line 293
++    .line 299
      new-instance v5, Landroid/graphics/ColorMatrixColorFilter;
  
      invoke-direct {v5, v4}, Landroid/graphics/ColorMatrixColorFilter;-><init>(Landroid/graphics/ColorMatrix;)V
@@ -2969,28 +3139,28 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v3, v5}, Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;
  
 -    .line 270
-+    .line 294
++    .line 300
      const/16 v4, 0x6e
  
      invoke-virtual {v3, v4}, Landroid/graphics/Paint;->setAlpha(I)V
  
 -    .line 271
-+    .line 295
++    .line 301
      new-instance v4, Landroid/graphics/Rect;
  
      const/4 v5, 0x0
-@@ -2624,25 +2649,25 @@
+@@ -2624,25 +2680,25 @@
  
      invoke-virtual {v2, v0, v4, v5, v3}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
  
 -    .line 272
-+    .line 296
++    .line 302
      new-instance v2, Ljava/io/ByteArrayOutputStream;
  
      invoke-direct {v2}, Ljava/io/ByteArrayOutputStream;-><init>()V
  
 -    .line 273
-+    .line 297
++    .line 303
      sget-object v3, Landroid/graphics/Bitmap$CompressFormat;->PNG:Landroid/graphics/Bitmap$CompressFormat;
  
      const/16 v4, 0x64
@@ -2998,116 +3168,116 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v1, v3, v4, v2}, Landroid/graphics/Bitmap;->compress(Landroid/graphics/Bitmap$CompressFormat;ILjava/io/OutputStream;)Z
  
 -    .line 274
-+    .line 298
++    .line 304
      invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
  
 -    .line 275
-+    .line 299
++    .line 305
      invoke-virtual {v1}, Landroid/graphics/Bitmap;->recycle()V
  
 -    .line 276
-+    .line 300
++    .line 306
      new-instance v0, Ljava/lang/StringBuilder;
  
      invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-@@ -2671,7 +2696,7 @@
+@@ -2671,7 +2727,7 @@
  
      move-result-object v1
  
 -    .line 277
-+    .line 301
++    .line 307
      monitor-enter p0
      :try_end_2
      .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_0
-@@ -2697,11 +2722,11 @@
+@@ -2697,11 +2753,11 @@
      :try_end_4
      .catch Ljava/lang/Throwable; {:try_start_4 .. :try_end_4} :catch_0
  
 -    .line 279
-+    .line 303
++    .line 309
      :catch_0
      move-exception v0
  
 -    .line 280
-+    .line 304
++    .line 310
      const-string v1, ""
  
      goto/16 :goto_0
-@@ -2715,21 +2740,21 @@
+@@ -2715,21 +2771,21 @@
      .prologue
      const/4 v1, 0x0
  
 -    .line 287
-+    .line 311
++    .line 317
      if-nez p1, :cond_1
  
 -    .line 296
-+    .line 320
++    .line 326
      :cond_0
      :goto_0
      return-void
  
 -    .line 288
-+    .line 312
++    .line 318
      :cond_1
      new-instance v2, Ljava/util/HashSet;
  
      invoke-direct {v2}, Ljava/util/HashSet;-><init>()V
  
 -    .line 289
-+    .line 313
++    .line 319
      const-string v0, "\n"
  
      invoke-virtual {p1, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
-@@ -2766,11 +2791,11 @@
+@@ -2766,11 +2822,11 @@
  
      goto :goto_1
  
 -    .line 291
-+    .line 315
++    .line 321
      :cond_3
      monitor-enter p0
  
 -    .line 292
-+    .line 316
++    .line 322
      :try_start_0
      iget-object v0, p0, Ldinboxfix/Favs;->thumbs:Ljava/util/LinkedHashMap;
  
-@@ -2782,7 +2807,7 @@
+@@ -2782,7 +2838,7 @@
  
      move-result-object v3
  
 -    .line 293
-+    .line 317
++    .line 323
      :goto_2
      invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
  
-@@ -2815,13 +2840,13 @@
+@@ -2815,13 +2871,13 @@
  
      goto :goto_2
  
 -    .line 294
-+    .line 318
++    .line 324
      :cond_4
      monitor-exit p0
      :try_end_0
      .catchall {:try_start_0 .. :try_end_0} :catchall_0
  
 -    .line 295
-+    .line 319
++    .line 325
      if-eqz v1, :cond_0
  
      iget-object v0, p0, Ldinboxfix/Favs;->io:Ljava/util/concurrent/ExecutorService;
-@@ -2834,7 +2859,7 @@
+@@ -2834,7 +2890,7 @@
  
      goto :goto_0
  
 -    .line 294
-+    .line 318
++    .line 324
      :catchall_0
      move-exception v0
  
-@@ -2857,7 +2882,7 @@
+@@ -2857,7 +2913,7 @@
      .end annotation
  
      .prologue
@@ -3116,7 +3286,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-direct {p0}, Ldinboxfix/Favs;->prefs()Landroid/content/SharedPreferences;
  
      move-result-object v0
-@@ -2879,7 +2904,7 @@
+@@ -2879,7 +2935,7 @@
      .end annotation
  
      .prologue
@@ -3125,7 +3295,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      const-string v0, "DinboxFix"
  
      new-instance v1, Ljava/lang/StringBuilder;
-@@ -2902,8 +2927,39 @@
+@@ -2902,8 +2958,39 @@
  
      invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
@@ -3166,7 +3336,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
  .end method
  
  .method public save(Ljava/lang/String;)V
-@@ -2912,14 +2968,14 @@
+@@ -2912,14 +2999,14 @@
      .end annotation
  
      .prologue
@@ -3184,95 +3354,95 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      :cond_0
      invoke-direct {p0}, Ldinboxfix/Favs;->prefs()Landroid/content/SharedPreferences;
  
-@@ -2946,7 +3002,7 @@
+@@ -2946,7 +3033,7 @@
      .end annotation
  
      .prologue
 -    .line 301
-+    .line 325
++    .line 331
      invoke-direct {p0}, Ldinboxfix/Favs;->prefs()Landroid/content/SharedPreferences;
  
      move-result-object v0
-@@ -2959,7 +3015,7 @@
+@@ -2959,7 +3046,7 @@
  
      move-result-object v0
  
 -    .line 302
-+    .line 326
++    .line 332
      new-instance v1, Ljava/io/File;
  
      iget-object v2, p0, Ldinboxfix/Favs;->ctx:Landroid/content/Context;
-@@ -2976,7 +3032,7 @@
+@@ -2976,7 +3063,7 @@
  
      move-result-wide v2
  
 -    .line 304
-+    .line 328
++    .line 334
      monitor-enter p0
  
      :try_start_0
-@@ -2990,7 +3046,7 @@
+@@ -2990,7 +3077,7 @@
      :try_end_0
      .catchall {:try_start_0 .. :try_end_0} :catchall_0
  
 -    .line 305
-+    .line 329
++    .line 335
      new-instance v4, Ljava/lang/StringBuilder;
  
      invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
-@@ -3041,7 +3097,7 @@
+@@ -3041,7 +3128,7 @@
  
      return-object v0
  
 -    .line 304
-+    .line 328
++    .line 334
      :catchall_0
      move-exception v0
  
-@@ -3059,7 +3115,7 @@
+@@ -3059,7 +3146,7 @@
      .end annotation
  
      .prologue
 -    .line 183
-+    .line 207
++    .line 213
      invoke-static {p1}, Ldinboxfix/Favs;->okKey(Ljava/lang/String;)Z
  
      move-result v0
-@@ -3074,16 +3130,16 @@
+@@ -3074,16 +3161,16 @@
  
      if-nez v0, :cond_1
  
 -    .line 209
-+    .line 233
++    .line 239
      :cond_0
      :goto_0
      return-void
  
 -    .line 184
-+    .line 208
++    .line 214
      :cond_1
      monitor-enter p0
  
 -    .line 185
-+    .line 209
++    .line 215
      :try_start_0
      iget-object v0, p0, Ldinboxfix/Favs;->thumbs:Ljava/util/LinkedHashMap;
  
-@@ -3106,7 +3162,7 @@
+@@ -3106,7 +3193,7 @@
  
      goto :goto_0
  
 -    .line 187
-+    .line 211
++    .line 217
      :catchall_0
      move-exception v0
  
-@@ -3116,19 +3172,19 @@
+@@ -3116,19 +3203,19 @@
  
      throw v0
  
 -    .line 186
-+    .line 210
++    .line 216
      :cond_3
      :try_start_1
      iget-object v0, p0, Ldinboxfix/Favs;->pending:Ljava/util/HashSet;
@@ -3280,69 +3450,69 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      invoke-virtual {v0, p1}, Ljava/util/HashSet;->add(Ljava/lang/Object;)Z
  
 -    .line 187
-+    .line 211
++    .line 217
      monitor-exit p0
      :try_end_1
      .catchall {:try_start_1 .. :try_end_1} :catchall_0
  
 -    .line 188
-+    .line 212
++    .line 218
      iget-object v6, p0, Ldinboxfix/Favs;->io:Ljava/util/concurrent/ExecutorService;
  
      new-instance v0, Ldinboxfix/Favs$3;
-@@ -3156,7 +3212,7 @@
+@@ -3156,7 +3243,7 @@
      .end annotation
  
      .prologue
 -    .line 220
-+    .line 244
++    .line 250
      monitor-enter p0
  
      :try_start_0
-@@ -3168,7 +3224,7 @@
+@@ -3168,7 +3255,7 @@
  
      check-cast v0, [Ljava/lang/Object;
  
 -    .line 221
-+    .line 245
++    .line 251
      if-nez v0, :cond_0
  
      const-string v0, ""
-@@ -3192,7 +3248,7 @@
+@@ -3192,7 +3279,7 @@
  
      goto :goto_0
  
 -    .line 220
-+    .line 244
++    .line 250
      :catchall_0
      move-exception v0
  
-@@ -3207,20 +3263,20 @@
+@@ -3207,20 +3294,20 @@
      .end annotation
  
      .prologue
 -    .line 175
-+    .line 199
++    .line 205
      iget-object v0, p0, Ldinboxfix/Favs;->view:Landroid/webkit/WebView;
  
 -    .line 176
-+    .line 200
++    .line 206
      if-eqz v0, :cond_0
  
      if-nez p1, :cond_1
  
 -    .line 178
-+    .line 202
++    .line 208
      :cond_0
      :goto_0
      return-void
  
 -    .line 177
-+    .line 201
++    .line 207
      :cond_1
      new-instance v1, Ldinboxfix/Favs$2;
  
-@@ -3231,13 +3287,63 @@
+@@ -3231,13 +3318,63 @@
      goto :goto_0
  .end method
  
@@ -3352,7 +3522,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
 +    .end annotation
 +
 +    .prologue
-+    .line 188
++    .line 194
 +    :try_start_0
 +    invoke-static {}, Ldinboxfix/Updater;->state()Ljava/lang/String;
 +    :try_end_0
@@ -3377,7 +3547,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
 +    .end annotation
 +
 +    .prologue
-+    .line 193
++    .line 199
 +    :try_start_0
 +    invoke-static {}, Ldinboxfix/Updater;->tick()Ljava/lang/String;
 +    :try_end_0
@@ -3407,7 +3577,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      :try_start_0
      iget-object v0, p0, Ldinboxfix/Favs;->ctx:Landroid/content/Context;
  
-@@ -3257,7 +3363,7 @@
+@@ -3257,7 +3394,7 @@
  
      move-result-object v0
  
@@ -3416,7 +3586,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      new-instance v1, Ljava/lang/StringBuilder;
  
      invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-@@ -3298,15 +3404,15 @@
+@@ -3298,15 +3435,15 @@
  
      move-result-object v0
  
@@ -3437,7 +3607,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Favs.smali p12/smali/dinbo
      goto :goto_0
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$1.smali p12/smali/dinboxfix/Profiles$1.smali
 --- p11/smali/dinboxfix/Profiles$1.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Profiles$1.smali	2026-12-09 07:45:13.276926434 +0000
++++ p12/smali/dinboxfix/Profiles$1.smali	2026-12-09 20:48:37.891135534 +0000
 @@ -0,0 +1,125 @@
 +.class Ldinboxfix/Profiles$1;
 +.super Ljava/lang/Object;
@@ -3476,7 +3646,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$1.smali p12/smali
 +    .end annotation
 +
 +    .prologue
-+    .line 38
++    .line 41
 +    iput-object p1, p0, Ldinboxfix/Profiles$1;->val$v:Landroid/webkit/WebView;
 +
 +    iput-object p2, p0, Ldinboxfix/Profiles$1;->val$json:Ljava/lang/String;
@@ -3494,7 +3664,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$1.smali p12/smali
 +    .locals 4
 +
 +    .prologue
-+    .line 41
++    .line 44
 +    :try_start_0
 +    iget-object v0, p0, Ldinboxfix/Profiles$1;->val$v:Landroid/webkit/WebView;
 +
@@ -3502,15 +3672,15 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$1.smali p12/smali
 +
 +    move-result-object v0
 +
-+    .line 42
++    .line 45
 +    if-nez v0, :cond_1
 +
-+    .line 49
++    .line 52
 +    :cond_0
 +    :goto_0
 +    return-void
 +
-+    .line 43
++    .line 46
 +    :cond_1
 +    iget-object v1, p0, Ldinboxfix/Profiles$1;->val$json:Ljava/lang/String;
 +
@@ -3518,14 +3688,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$1.smali p12/smali
 +
 +    move-result-object v1
 +
-+    .line 44
++    .line 47
 +    invoke-virtual {v1}, Ljava/util/ArrayList;->isEmpty()Z
 +
 +    move-result v2
 +
 +    if-nez v2, :cond_0
 +
-+    .line 45
++    .line 48
 +    const-string v2, "who"
 +
 +    iget-object v3, p0, Ldinboxfix/Profiles$1;->val$mode:Ljava/lang/String;
@@ -3542,11 +3712,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$1.smali p12/smali
 +
 +    goto :goto_0
 +
-+    .line 46
++    .line 49
 +    :catch_0
 +    move-exception v0
 +
-+    .line 47
++    .line 50
 +    const-string v1, "DinboxFix"
 +
 +    const-string v2, "profiles: window failed"
@@ -3555,7 +3725,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$1.smali p12/smali
 +
 +    goto :goto_0
 +
-+    .line 45
++    .line 48
 +    :cond_2
 +    :try_start_1
 +    invoke-static {v0, v1}, Ldinboxfix/Profiles;->access$300(Landroid/app/Activity;Ljava/util/ArrayList;)V
@@ -3564,11 +3734,262 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$1.smali p12/smali
 +
 +    goto :goto_0
 +.end method
+diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$2$1.smali p12/smali/dinboxfix/Profiles$2$1.smali
+--- p11/smali/dinboxfix/Profiles$2$1.smali	1970-01-01 00:00:00.000000000 +0000
++++ p12/smali/dinboxfix/Profiles$2$1.smali	2026-12-09 20:48:37.891155370 +0000
+@@ -0,0 +1,90 @@
++.class Ldinboxfix/Profiles$2$1;
++.super Ljava/lang/Object;
++.source "Profiles.java"
++
++# interfaces
++.implements Landroid/content/DialogInterface$OnClickListener;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Ldinboxfix/Profiles$2;->run()V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Ldinboxfix/Profiles$2;
++
++
++# direct methods
++.method constructor <init>(Ldinboxfix/Profiles$2;)V
++    .locals 0
++
++    .prologue
++    .line 69
++    iput-object p1, p0, Ldinboxfix/Profiles$2$1;->this$0:Ldinboxfix/Profiles$2;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onClick(Landroid/content/DialogInterface;I)V
++    .locals 2
++
++    .prologue
++    .line 71
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "window.DfxFavs&&DfxFavs.onChoice("
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    iget-object v1, p0, Ldinboxfix/Profiles$2$1;->this$0:Ldinboxfix/Profiles$2;
++
++    iget-object v1, v1, Ldinboxfix/Profiles$2;->val$key:Ljava/lang/String;
++
++    invoke-static {v1}, Ldinboxfix/Favs;->jsString(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, ","
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, ")"
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v0}, Ldinboxfix/Favs;->js(Ljava/lang/String;)V
++
++    .line 72
++    return-void
++.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$2.smali p12/smali/dinboxfix/Profiles$2.smali
 --- p11/smali/dinboxfix/Profiles$2.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Profiles$2.smali	2026-12-09 07:45:13.276936351 +0000
-@@ -0,0 +1,66 @@
++++ p12/smali/dinboxfix/Profiles$2.smali	2026-12-09 20:48:37.891165196 +0000
+@@ -0,0 +1,153 @@
 +.class Ldinboxfix/Profiles$2;
++.super Ljava/lang/Object;
++.source "Profiles.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Ldinboxfix/Profiles;->choose(Landroid/webkit/WebView;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic val$itemsJson:Ljava/lang/String;
++
++.field final synthetic val$key:Ljava/lang/String;
++
++.field final synthetic val$title:Ljava/lang/String;
++
++.field final synthetic val$v:Landroid/webkit/WebView;
++
++
++# direct methods
++.method constructor <init>(Landroid/webkit/WebView;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
++    .locals 0
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "()V"
++        }
++    .end annotation
++
++    .prologue
++    .line 59
++    iput-object p1, p0, Ldinboxfix/Profiles$2;->val$v:Landroid/webkit/WebView;
++
++    iput-object p2, p0, Ldinboxfix/Profiles$2;->val$itemsJson:Ljava/lang/String;
++
++    iput-object p3, p0, Ldinboxfix/Profiles$2;->val$title:Ljava/lang/String;
++
++    iput-object p4, p0, Ldinboxfix/Profiles$2;->val$key:Ljava/lang/String;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public run()V
++    .locals 5
++
++    .prologue
++    .line 62
++    :try_start_0
++    iget-object v0, p0, Ldinboxfix/Profiles$2;->val$v:Landroid/webkit/WebView;
++
++    invoke-static {v0}, Ldinboxfix/Profiles;->access$000(Landroid/webkit/WebView;)Landroid/app/Activity;
++
++    move-result-object v1
++
++    .line 63
++    if-nez v1, :cond_0
++
++    .line 77
++    :goto_0
++    return-void
++
++    .line 64
++    :cond_0
++    new-instance v2, Lorg/json/JSONArray;
++
++    iget-object v0, p0, Ldinboxfix/Profiles$2;->val$itemsJson:Ljava/lang/String;
++
++    invoke-direct {v2, v0}, Lorg/json/JSONArray;-><init>(Ljava/lang/String;)V
++
++    .line 65
++    invoke-virtual {v2}, Lorg/json/JSONArray;->length()I
++
++    move-result v0
++
++    new-array v3, v0, [Ljava/lang/CharSequence;
++
++    .line 66
++    const/4 v0, 0x0
++
++    :goto_1
++    invoke-virtual {v2}, Lorg/json/JSONArray;->length()I
++
++    move-result v4
++
++    if-ge v0, v4, :cond_1
++
++    invoke-virtual {v2, v0}, Lorg/json/JSONArray;->optString(I)Ljava/lang/String;
++
++    move-result-object v4
++
++    aput-object v4, v3, v0
++
++    add-int/lit8 v0, v0, 0x1
++
++    goto :goto_1
++
++    .line 67
++    :cond_1
++    new-instance v0, Landroid/app/AlertDialog$Builder;
++
++    const/4 v2, 0x4
++
++    invoke-direct {v0, v1, v2}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;I)V
++
++    iget-object v1, p0, Ldinboxfix/Profiles$2;->val$title:Ljava/lang/String;
++
++    .line 68
++    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
++
++    move-result-object v0
++
++    new-instance v1, Ldinboxfix/Profiles$2$1;
++
++    invoke-direct {v1, p0}, Ldinboxfix/Profiles$2$1;-><init>(Ldinboxfix/Profiles$2;)V
++
++    .line 69
++    invoke-virtual {v0, v3, v1}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
++
++    move-result-object v0
++
++    .line 67
++    invoke-static {v0}, Ldinboxfix/Dialogs;->show(Landroid/app/AlertDialog$Builder;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    .line 74
++    :catch_0
++    move-exception v0
++
++    .line 75
++    const-string v1, "DinboxFix"
++
++    const-string v2, "choice window failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto :goto_0
++.end method
+diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$3.smali p12/smali/dinboxfix/Profiles$3.smali
+--- p11/smali/dinboxfix/Profiles$3.smali	1970-01-01 00:00:00.000000000 +0000
++++ p12/smali/dinboxfix/Profiles$3.smali	2026-12-09 20:48:37.891173132 +0000
+@@ -0,0 +1,66 @@
++.class Ldinboxfix/Profiles$3;
 +.super Ljava/lang/Object;
 +.source "Profiles.java"
 +
@@ -3601,8 +4022,8 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$2.smali p12/smali
 +    .end annotation
 +
 +    .prologue
-+    .line 58
-+    iput-object p1, p0, Ldinboxfix/Profiles$2;->val$list:Ljava/util/ArrayList;
++    .line 86
++    iput-object p1, p0, Ldinboxfix/Profiles$3;->val$list:Ljava/util/ArrayList;
 +
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
@@ -3615,10 +4036,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$2.smali p12/smali
 +    .locals 3
 +
 +    .prologue
-+    .line 59
++    .line 87
 +    const-string v1, "select"
 +
-+    iget-object v0, p0, Ldinboxfix/Profiles$2;->val$list:Ljava/util/ArrayList;
++    iget-object v0, p0, Ldinboxfix/Profiles$3;->val$list:Ljava/util/ArrayList;
 +
 +    invoke-virtual {v0, p2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
 +
@@ -3634,11 +4055,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$2.smali p12/smali
 +
 +    return-void
 +.end method
-diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$3.smali p12/smali/dinboxfix/Profiles$3.smali
---- p11/smali/dinboxfix/Profiles$3.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Profiles$3.smali	2026-12-09 07:45:13.276946921 +0000
+diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$4.smali p12/smali/dinboxfix/Profiles$4.smali
+--- p11/smali/dinboxfix/Profiles$4.smali	1970-01-01 00:00:00.000000000 +0000
++++ p12/smali/dinboxfix/Profiles$4.smali	2026-12-09 20:48:37.891180792 +0000
 @@ -0,0 +1,166 @@
-+.class Ldinboxfix/Profiles$3;
++.class Ldinboxfix/Profiles$4;
 +.super Ljava/lang/Object;
 +.source "Profiles.java"
 +
@@ -3677,14 +4098,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$3.smali p12/smali
 +    .end annotation
 +
 +    .prologue
-+    .line 75
-+    iput p1, p0, Ldinboxfix/Profiles$3;->val$nProfiles:I
++    .line 103
++    iput p1, p0, Ldinboxfix/Profiles$4;->val$nProfiles:I
 +
-+    iput-object p2, p0, Ldinboxfix/Profiles$3;->val$list:Ljava/util/ArrayList;
++    iput-object p2, p0, Ldinboxfix/Profiles$4;->val$list:Ljava/util/ArrayList;
 +
-+    iput-object p3, p0, Ldinboxfix/Profiles$3;->val$a:Landroid/app/Activity;
++    iput-object p3, p0, Ldinboxfix/Profiles$4;->val$a:Landroid/app/Activity;
 +
-+    iput-boolean p4, p0, Ldinboxfix/Profiles$3;->val$del:Z
++    iput-boolean p4, p0, Ldinboxfix/Profiles$4;->val$del:Z
 +
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
@@ -3699,14 +4120,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$3.smali p12/smali
 +    .prologue
 +    const/4 v3, 0x0
 +
-+    .line 77
-+    iget v0, p0, Ldinboxfix/Profiles$3;->val$nProfiles:I
++    .line 105
++    iget v0, p0, Ldinboxfix/Profiles$4;->val$nProfiles:I
 +
 +    if-ge p2, v0, :cond_1
 +
 +    const-string v1, "select"
 +
-+    iget-object v0, p0, Ldinboxfix/Profiles$3;->val$list:Ljava/util/ArrayList;
++    iget-object v0, p0, Ldinboxfix/Profiles$4;->val$list:Ljava/util/ArrayList;
 +
 +    invoke-virtual {v0, p2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
 +
@@ -3718,18 +4139,18 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$3.smali p12/smali
 +
 +    invoke-static {v1, v0, v3}, Ldinboxfix/Profiles;->access$400(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 +
-+    .line 84
++    .line 112
 +    :cond_0
 +    :goto_0
 +    return-void
 +
-+    .line 78
++    .line 106
 +    :cond_1
-+    iget v0, p0, Ldinboxfix/Profiles$3;->val$nProfiles:I
++    iget v0, p0, Ldinboxfix/Profiles$4;->val$nProfiles:I
 +
 +    if-ne p2, v0, :cond_2
 +
-+    iget-object v0, p0, Ldinboxfix/Profiles$3;->val$a:Landroid/app/Activity;
++    iget-object v0, p0, Ldinboxfix/Profiles$4;->val$a:Landroid/app/Activity;
 +
 +    const-string v1, "Profil nou / New profile"
 +
@@ -3739,16 +4160,16 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$3.smali p12/smali
 +
 +    goto :goto_0
 +
-+    .line 79
++    .line 107
 +    :cond_2
-+    iget v0, p0, Ldinboxfix/Profiles$3;->val$nProfiles:I
++    iget v0, p0, Ldinboxfix/Profiles$4;->val$nProfiles:I
 +
 +    add-int/lit8 v0, v0, 0x1
 +
 +    if-ne p2, v0, :cond_4
 +
-+    .line 80
-+    iget-object v0, p0, Ldinboxfix/Profiles$3;->val$list:Ljava/util/ArrayList;
++    .line 108
++    iget-object v0, p0, Ldinboxfix/Profiles$4;->val$list:Ljava/util/ArrayList;
 +
 +    invoke-virtual {v0}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
 +
@@ -3772,7 +4193,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$3.smali p12/smali
 +
 +    if-eqz v2, :cond_3
 +
-+    iget-object v2, p0, Ldinboxfix/Profiles$3;->val$a:Landroid/app/Activity;
++    iget-object v2, p0, Ldinboxfix/Profiles$4;->val$a:Landroid/app/Activity;
 +
 +    const-string v3, "Redenume\u0219te / Rename"
 +
@@ -3784,31 +4205,31 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$3.smali p12/smali
 +
 +    goto :goto_1
 +
-+    .line 83
++    .line 111
 +    :cond_4
-+    iget-boolean v0, p0, Ldinboxfix/Profiles$3;->val$del:Z
++    iget-boolean v0, p0, Ldinboxfix/Profiles$4;->val$del:Z
 +
 +    if-eqz v0, :cond_0
 +
-+    iget v0, p0, Ldinboxfix/Profiles$3;->val$nProfiles:I
++    iget v0, p0, Ldinboxfix/Profiles$4;->val$nProfiles:I
 +
 +    add-int/lit8 v0, v0, 0x2
 +
 +    if-ne p2, v0, :cond_0
 +
-+    iget-object v0, p0, Ldinboxfix/Profiles$3;->val$a:Landroid/app/Activity;
++    iget-object v0, p0, Ldinboxfix/Profiles$4;->val$a:Landroid/app/Activity;
 +
-+    iget-object v1, p0, Ldinboxfix/Profiles$3;->val$list:Ljava/util/ArrayList;
++    iget-object v1, p0, Ldinboxfix/Profiles$4;->val$list:Ljava/util/ArrayList;
 +
 +    invoke-static {v0, v1}, Ldinboxfix/Profiles;->access$600(Landroid/app/Activity;Ljava/util/ArrayList;)V
 +
 +    goto :goto_0
 +.end method
-diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$4.smali p12/smali/dinboxfix/Profiles$4.smali
---- p11/smali/dinboxfix/Profiles$4.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Profiles$4.smali	2026-12-09 07:45:13.276958297 +0000
+diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5.smali p12/smali/dinboxfix/Profiles$5.smali
+--- p11/smali/dinboxfix/Profiles$5.smali	1970-01-01 00:00:00.000000000 +0000
++++ p12/smali/dinboxfix/Profiles$5.smali	2026-12-09 20:48:37.891188142 +0000
 @@ -0,0 +1,113 @@
-+.class Ldinboxfix/Profiles$4;
++.class Ldinboxfix/Profiles$5;
 +.super Ljava/lang/Object;
 +.source "Profiles.java"
 +
@@ -3843,10 +4264,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$4.smali p12/smali
 +    .end annotation
 +
 +    .prologue
-+    .line 97
-+    iput-object p1, p0, Ldinboxfix/Profiles$4;->val$e:Landroid/widget/EditText;
++    .line 125
++    iput-object p1, p0, Ldinboxfix/Profiles$5;->val$e:Landroid/widget/EditText;
 +
-+    iput-object p2, p0, Ldinboxfix/Profiles$4;->val$renameId:Ljava/lang/String;
++    iput-object p2, p0, Ldinboxfix/Profiles$5;->val$renameId:Ljava/lang/String;
 +
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
@@ -3859,8 +4280,8 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$4.smali p12/smali
 +    .locals 3
 +
 +    .prologue
-+    .line 99
-+    iget-object v0, p0, Ldinboxfix/Profiles$4;->val$e:Landroid/widget/EditText;
++    .line 127
++    iget-object v0, p0, Ldinboxfix/Profiles$5;->val$e:Landroid/widget/EditText;
 +
 +    invoke-virtual {v0}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
 +
@@ -3870,9 +4291,9 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$4.smali p12/smali
 +
 +    const-string v0, ""
 +
-+    .line 100
++    .line 128
 +    :goto_0
-+    iget-object v1, p0, Ldinboxfix/Profiles$4;->val$renameId:Ljava/lang/String;
++    iget-object v1, p0, Ldinboxfix/Profiles$5;->val$renameId:Ljava/lang/String;
 +
 +    if-nez v1, :cond_2
 +
@@ -3882,14 +4303,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$4.smali p12/smali
 +
 +    invoke-static {v1, v2, v0}, Ldinboxfix/Profiles;->access$400(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 +
-+    .line 102
++    .line 130
 +    :cond_0
 +    :goto_1
 +    return-void
 +
-+    .line 99
++    .line 127
 +    :cond_1
-+    iget-object v0, p0, Ldinboxfix/Profiles$4;->val$e:Landroid/widget/EditText;
++    iget-object v0, p0, Ldinboxfix/Profiles$5;->val$e:Landroid/widget/EditText;
 +
 +    invoke-virtual {v0}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
 +
@@ -3905,7 +4326,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$4.smali p12/smali
 +
 +    goto :goto_0
 +
-+    .line 101
++    .line 129
 +    :cond_2
 +    invoke-virtual {v0}, Ljava/lang/String;->length()I
 +
@@ -3915,17 +4336,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$4.smali p12/smali
 +
 +    const-string v1, "rename"
 +
-+    iget-object v2, p0, Ldinboxfix/Profiles$4;->val$renameId:Ljava/lang/String;
++    iget-object v2, p0, Ldinboxfix/Profiles$5;->val$renameId:Ljava/lang/String;
 +
 +    invoke-static {v1, v2, v0}, Ldinboxfix/Profiles;->access$400(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 +
 +    goto :goto_1
 +.end method
-diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5$1.smali p12/smali/dinboxfix/Profiles$5$1.smali
---- p11/smali/dinboxfix/Profiles$5$1.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Profiles$5$1.smali	2026-12-09 07:45:13.276968945 +0000
+diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$6$1.smali p12/smali/dinboxfix/Profiles$6$1.smali
+--- p11/smali/dinboxfix/Profiles$6$1.smali	1970-01-01 00:00:00.000000000 +0000
++++ p12/smali/dinboxfix/Profiles$6$1.smali	2026-12-09 20:48:37.891207390 +0000
 @@ -0,0 +1,64 @@
-+.class Ldinboxfix/Profiles$5$1;
++.class Ldinboxfix/Profiles$6$1;
 +.super Ljava/lang/Object;
 +.source "Profiles.java"
 +
@@ -3935,7 +4356,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5$1.smali p12/sma
 +
 +# annotations
 +.annotation system Ldalvik/annotation/EnclosingMethod;
-+    value = Ldinboxfix/Profiles$5;->onClick(Landroid/content/DialogInterface;I)V
++    value = Ldinboxfix/Profiles$6;->onClick(Landroid/content/DialogInterface;I)V
 +.end annotation
 +
 +.annotation system Ldalvik/annotation/InnerClass;
@@ -3945,13 +4366,13 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5$1.smali p12/sma
 +
 +
 +# instance fields
-+.field final synthetic this$0:Ldinboxfix/Profiles$5;
++.field final synthetic this$0:Ldinboxfix/Profiles$6;
 +
 +.field final synthetic val$p:Ldinboxfix/Profiles$P;
 +
 +
 +# direct methods
-+.method constructor <init>(Ldinboxfix/Profiles$5;Ldinboxfix/Profiles$P;)V
++.method constructor <init>(Ldinboxfix/Profiles$6;Ldinboxfix/Profiles$P;)V
 +    .locals 0
 +    .annotation system Ldalvik/annotation/Signature;
 +        value = {
@@ -3960,10 +4381,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5$1.smali p12/sma
 +    .end annotation
 +
 +    .prologue
-+    .line 122
-+    iput-object p1, p0, Ldinboxfix/Profiles$5$1;->this$0:Ldinboxfix/Profiles$5;
++    .line 150
++    iput-object p1, p0, Ldinboxfix/Profiles$6$1;->this$0:Ldinboxfix/Profiles$6;
 +
-+    iput-object p2, p0, Ldinboxfix/Profiles$5$1;->val$p:Ldinboxfix/Profiles$P;
++    iput-object p2, p0, Ldinboxfix/Profiles$6$1;->val$p:Ldinboxfix/Profiles$P;
 +
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
@@ -3976,10 +4397,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5$1.smali p12/sma
 +    .locals 3
 +
 +    .prologue
-+    .line 123
++    .line 151
 +    const-string v0, "delete"
 +
-+    iget-object v1, p0, Ldinboxfix/Profiles$5$1;->val$p:Ldinboxfix/Profiles$P;
++    iget-object v1, p0, Ldinboxfix/Profiles$6$1;->val$p:Ldinboxfix/Profiles$P;
 +
 +    iget-object v1, v1, Ldinboxfix/Profiles$P;->id:Ljava/lang/String;
 +
@@ -3989,11 +4410,11 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5$1.smali p12/sma
 +
 +    return-void
 +.end method
-diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5.smali p12/smali/dinboxfix/Profiles$5.smali
---- p11/smali/dinboxfix/Profiles$5.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Profiles$5.smali	2026-12-09 07:45:13.276983083 +0000
+diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$6.smali p12/smali/dinboxfix/Profiles$6.smali
+--- p11/smali/dinboxfix/Profiles$6.smali	1970-01-01 00:00:00.000000000 +0000
++++ p12/smali/dinboxfix/Profiles$6.smali	2026-12-09 20:48:37.891216163 +0000
 @@ -0,0 +1,193 @@
-+.class Ldinboxfix/Profiles$5;
++.class Ldinboxfix/Profiles$6;
 +.super Ljava/lang/Object;
 +.source "Profiles.java"
 +
@@ -4028,10 +4449,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5.smali p12/smali
 +    .end annotation
 +
 +    .prologue
-+    .line 114
-+    iput-object p1, p0, Ldinboxfix/Profiles$5;->val$others:Ljava/util/ArrayList;
++    .line 142
++    iput-object p1, p0, Ldinboxfix/Profiles$6;->val$others:Ljava/util/ArrayList;
 +
-+    iput-object p2, p0, Ldinboxfix/Profiles$5;->val$a:Landroid/app/Activity;
++    iput-object p2, p0, Ldinboxfix/Profiles$6;->val$a:Landroid/app/Activity;
 +
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
@@ -4044,8 +4465,8 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5.smali p12/smali
 +    .locals 4
 +
 +    .prologue
-+    .line 116
-+    iget-object v0, p0, Ldinboxfix/Profiles$5;->val$others:Ljava/util/ArrayList;
++    .line 144
++    iget-object v0, p0, Ldinboxfix/Profiles$6;->val$others:Ljava/util/ArrayList;
 +
 +    invoke-virtual {v0, p2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
 +
@@ -4053,10 +4474,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5.smali p12/smali
 +
 +    check-cast v0, Ldinboxfix/Profiles$P;
 +
-+    .line 117
++    .line 145
 +    new-instance v1, Landroid/app/AlertDialog$Builder;
 +
-+    iget-object v2, p0, Ldinboxfix/Profiles$5;->val$a:Landroid/app/Activity;
++    iget-object v2, p0, Ldinboxfix/Profiles$6;->val$a:Landroid/app/Activity;
 +
 +    const/4 v3, 0x4
 +
@@ -4088,7 +4509,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5.smali p12/smali
 +
 +    move-result-object v2
 +
-+    .line 118
++    .line 146
 +    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v1
@@ -4155,18 +4576,18 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5.smali p12/smali
 +
 +    move-result-object v2
 +
-+    .line 119
++    .line 147
 +    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v1
 +
 +    const-string v2, "\u0218terge / Delete"
 +
-+    new-instance v3, Ldinboxfix/Profiles$5$1;
++    new-instance v3, Ldinboxfix/Profiles$6$1;
 +
-+    invoke-direct {v3, p0, v0}, Ldinboxfix/Profiles$5$1;-><init>(Ldinboxfix/Profiles$5;Ldinboxfix/Profiles$P;)V
++    invoke-direct {v3, p0, v0}, Ldinboxfix/Profiles$6$1;-><init>(Ldinboxfix/Profiles$6;Ldinboxfix/Profiles$P;)V
 +
-+    .line 122
++    .line 150
 +    invoke-virtual {v1, v2, v3}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
@@ -4175,20 +4596,20 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$5.smali p12/smali
 +
 +    const/4 v2, 0x0
 +
-+    .line 125
++    .line 153
 +    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
 +
-+    .line 117
++    .line 145
 +    invoke-static {v0}, Ldinboxfix/Dialogs;->now(Landroid/app/AlertDialog$Builder;)V
 +
-+    .line 126
++    .line 154
 +    return-void
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$P.smali p12/smali/dinboxfix/Profiles$P.smali
 --- p11/smali/dinboxfix/Profiles$P.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Profiles$P.smali	2026-12-09 07:45:13.276996990 +0000
++++ p12/smali/dinboxfix/Profiles$P.smali	2026-12-09 20:48:37.891224833 +0000
 @@ -0,0 +1,40 @@
 +.class final Ldinboxfix/Profiles$P;
 +.super Ljava/lang/Object;
@@ -4225,15 +4646,15 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles$P.smali p12/smali
 +    .locals 0
 +
 +    .prologue
-+    .line 30
++    .line 33
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
 +    return-void
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/dinboxfix/Profiles.smali
 --- p11/smali/dinboxfix/Profiles.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p12/smali/dinboxfix/Profiles.smali	2026-12-09 07:45:13.277011106 +0000
-@@ -0,0 +1,918 @@
++++ p12/smali/dinboxfix/Profiles.smali	2026-12-09 20:48:37.891233008 +0000
+@@ -0,0 +1,940 @@
 +.class final Ldinboxfix/Profiles;
 +.super Ljava/lang/Object;
 +.source "Profiles.java"
@@ -4256,7 +4677,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .locals 0
 +
 +    .prologue
-+    .line 28
++    .line 31
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
 +    return-void
@@ -4266,7 +4687,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .locals 1
 +
 +    .prologue
-+    .line 25
++    .line 28
 +    invoke-static {p0}, Ldinboxfix/Profiles;->activity(Landroid/webkit/WebView;)Landroid/app/Activity;
 +
 +    move-result-object v0
@@ -4283,7 +4704,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .end annotation
 +
 +    .prologue
-+    .line 25
++    .line 28
 +    invoke-static {p0}, Ldinboxfix/Profiles;->parse(Ljava/lang/String;)Ljava/util/ArrayList;
 +
 +    move-result-object v0
@@ -4295,7 +4716,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .locals 0
 +
 +    .prologue
-+    .line 25
++    .line 28
 +    invoke-static {p0, p1}, Ldinboxfix/Profiles;->who(Landroid/app/Activity;Ljava/util/ArrayList;)V
 +
 +    return-void
@@ -4305,7 +4726,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .locals 0
 +
 +    .prologue
-+    .line 25
++    .line 28
 +    invoke-static {p0, p1}, Ldinboxfix/Profiles;->menu(Landroid/app/Activity;Ljava/util/ArrayList;)V
 +
 +    return-void
@@ -4315,7 +4736,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .locals 0
 +
 +    .prologue
-+    .line 25
++    .line 28
 +    invoke-static {p0, p1, p2}, Ldinboxfix/Profiles;->answer(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 +
 +    return-void
@@ -4325,7 +4746,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .locals 0
 +
 +    .prologue
-+    .line 25
++    .line 28
 +    invoke-static {p0, p1, p2, p3}, Ldinboxfix/Profiles;->askName(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 +
 +    return-void
@@ -4335,7 +4756,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .locals 0
 +
 +    .prologue
-+    .line 25
++    .line 28
 +    invoke-static {p0, p1}, Ldinboxfix/Profiles;->pickToDelete(Landroid/app/Activity;Ljava/util/ArrayList;)V
 +
 +    return-void
@@ -4347,12 +4768,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .prologue
 +    const/4 v2, 0x0
 +
-+    .line 159
++    .line 187
 +    invoke-virtual {p0}, Landroid/webkit/WebView;->getContext()Landroid/content/Context;
 +
 +    move-result-object v1
 +
-+    .line 160
++    .line 188
 +    const/4 v0, 0x0
 +
 +    :goto_0
@@ -4362,7 +4783,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    if-eqz v1, :cond_2
 +
-+    .line 161
++    .line 189
 +    instance-of v3, v1, Landroid/app/Activity;
 +
 +    if-eqz v3, :cond_1
@@ -4379,17 +4800,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    move-object v1, v2
 +
-+    .line 165
++    .line 193
 +    :goto_1
 +    return-object v1
 +
-+    .line 161
++    .line 189
 +    :cond_0
 +    check-cast v1, Landroid/app/Activity;
 +
 +    goto :goto_1
 +
-+    .line 162
++    .line 190
 +    :cond_1
 +    instance-of v3, v1, Landroid/content/ContextWrapper;
 +
@@ -4398,10 +4819,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    :cond_2
 +    move-object v1, v2
 +
-+    .line 165
++    .line 193
 +    goto :goto_1
 +
-+    .line 163
++    .line 191
 +    :cond_3
 +    check-cast v1, Landroid/content/ContextWrapper;
 +
@@ -4409,7 +4830,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    move-result-object v1
 +
-+    .line 160
++    .line 188
 +    add-int/lit8 v0, v0, 0x1
 +
 +    goto :goto_0
@@ -4419,7 +4840,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .locals 2
 +
 +    .prologue
-+    .line 136
++    .line 164
 +    new-instance v0, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -4463,7 +4884,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    move-result-object v0
 +
-+    .line 137
++    .line 165
 +    if-nez p2, :cond_1
 +
 +    const-string p2, ""
@@ -4487,10 +4908,10 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    move-result-object v0
 +
-+    .line 136
++    .line 164
 +    invoke-static {v0}, Ldinboxfix/Favs;->js(Ljava/lang/String;)V
 +
-+    .line 138
++    .line 166
 +    return-void
 +.end method
 +
@@ -4500,49 +4921,49 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .prologue
 +    const/4 v1, 0x1
 +
-+    .line 89
++    .line 117
 +    new-instance v0, Landroid/widget/EditText;
 +
 +    invoke-direct {v0, p0}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
 +
-+    .line 90
++    .line 118
 +    invoke-virtual {v0, v1}, Landroid/widget/EditText;->setSingleLine(Z)V
 +
-+    .line 91
++    .line 119
 +    invoke-virtual {v0, p2}, Landroid/widget/EditText;->setText(Ljava/lang/CharSequence;)V
 +
-+    .line 92
++    .line 120
 +    invoke-virtual {v0, v1}, Landroid/widget/EditText;->setSelectAllOnFocus(Z)V
 +
-+    .line 93
++    .line 121
 +    const-string v1, "Nume / Name"
 +
 +    invoke-virtual {v0, v1}, Landroid/widget/EditText;->setHint(Ljava/lang/CharSequence;)V
 +
-+    .line 94
++    .line 122
 +    new-instance v1, Landroid/app/AlertDialog$Builder;
 +
 +    const/4 v2, 0x4
 +
 +    invoke-direct {v1, p0, v2}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;I)V
 +
-+    .line 95
++    .line 123
 +    invoke-virtual {v1, p1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v1
 +
-+    .line 96
++    .line 124
 +    invoke-virtual {v1, v0}, Landroid/app/AlertDialog$Builder;->setView(Landroid/view/View;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v1
 +
 +    const-string v2, "OK"
 +
-+    new-instance v3, Ldinboxfix/Profiles$4;
++    new-instance v3, Ldinboxfix/Profiles$5;
 +
-+    invoke-direct {v3, v0, p3}, Ldinboxfix/Profiles$4;-><init>(Landroid/widget/EditText;Ljava/lang/String;)V
++    invoke-direct {v3, v0, p3}, Ldinboxfix/Profiles$5;-><init>(Landroid/widget/EditText;Ljava/lang/String;)V
 +
-+    .line 97
++    .line 125
 +    invoke-virtual {v1, v2, v3}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
@@ -4551,23 +4972,45 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    const/4 v2, 0x0
 +
-+    .line 104
++    .line 132
 +    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
 +
-+    .line 94
++    .line 122
 +    invoke-static {v0}, Ldinboxfix/Dialogs;->now(Landroid/app/AlertDialog$Builder;)V
 +
-+    .line 105
++    .line 133
 +    return-void
++.end method
++
++.method static choose(Landroid/webkit/WebView;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
++    .locals 1
++
++    .prologue
++    .line 58
++    if-nez p0, :cond_0
++
++    .line 79
++    :goto_0
++    return-void
++
++    .line 59
++    :cond_0
++    new-instance v0, Ldinboxfix/Profiles$2;
++
++    invoke-direct {v0, p0, p2, p1, p3}, Ldinboxfix/Profiles$2;-><init>(Landroid/webkit/WebView;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
++
++    invoke-virtual {p0, v0}, Landroid/webkit/WebView;->post(Ljava/lang/Runnable;)Z
++
++    goto :goto_0
 +.end method
 +
 +.method private static label(Ldinboxfix/Profiles$P;)Ljava/lang/CharSequence;
 +    .locals 2
 +
 +    .prologue
-+    .line 131
++    .line 159
 +    new-instance v1, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -4619,7 +5062,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    move-result-object v1
 +
-+    .line 132
++    .line 160
 +    iget-boolean v0, p0, Ldinboxfix/Profiles$P;->main:Z
 +
 +    if-eqz v0, :cond_1
@@ -4635,7 +5078,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    move-result-object v0
 +
-+    .line 131
++    .line 159
 +    return-object v0
 +
 +    :cond_0
@@ -4643,7 +5086,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    goto :goto_0
 +
-+    .line 132
++    .line 160
 +    :cond_1
 +    const-string v0, ""
 +
@@ -4666,12 +5109,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .prologue
 +    const/4 v2, 0x0
 +
-+    .line 64
++    .line 92
 +    new-instance v3, Ljava/util/ArrayList;
 +
 +    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
 +
-+    .line 65
++    .line 93
 +    invoke-virtual {p1}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
 +
 +    move-result-object v1
@@ -4697,23 +5140,23 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    goto :goto_0
 +
-+    .line 66
++    .line 94
 +    :cond_0
 +    invoke-virtual {p1}, Ljava/util/ArrayList;->size()I
 +
 +    move-result v4
 +
-+    .line 67
++    .line 95
 +    const-string v0, "+  Profil nou / New profile"
 +
 +    invoke-virtual {v3, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 +
-+    .line 68
++    .line 96
 +    const-string v0, "\u270e  Redenume\u0219te profilul activ / Rename"
 +
 +    invoke-virtual {v3, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 +
-+    .line 70
++    .line 98
 +    invoke-virtual {p1}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
 +
 +    move-result-object v5
@@ -4744,7 +5187,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    goto :goto_1
 +
-+    .line 71
++    .line 99
 +    :cond_1
 +    if-eqz v1, :cond_2
 +
@@ -4752,7 +5195,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    invoke-virtual {v3, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 +
-+    .line 73
++    .line 101
 +    :cond_2
 +    new-instance v0, Landroid/app/AlertDialog$Builder;
 +
@@ -4762,32 +5205,32 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    const-string v5, "Profiluri favorite / Favourite profiles"
 +
-+    .line 74
++    .line 102
 +    invoke-virtual {v0, v5}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v5
 +
 +    new-array v0, v2, [Ljava/lang/CharSequence;
 +
-+    .line 75
++    .line 103
 +    invoke-virtual {v3, v0}, Ljava/util/ArrayList;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
 +
 +    move-result-object v0
 +
 +    check-cast v0, [Ljava/lang/CharSequence;
 +
-+    new-instance v2, Ldinboxfix/Profiles$3;
++    new-instance v2, Ldinboxfix/Profiles$4;
 +
-+    invoke-direct {v2, v4, p1, p0, v1}, Ldinboxfix/Profiles$3;-><init>(ILjava/util/ArrayList;Landroid/app/Activity;Z)V
++    invoke-direct {v2, v4, p1, p0, v1}, Ldinboxfix/Profiles$4;-><init>(ILjava/util/ArrayList;Landroid/app/Activity;Z)V
 +
 +    invoke-virtual {v5, v0, v2}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
 +
-+    .line 73
++    .line 101
 +    invoke-static {v0}, Ldinboxfix/Dialogs;->show(Landroid/app/AlertDialog$Builder;)V
 +
-+    .line 86
++    .line 114
 +    return-void
 +
 +    :cond_3
@@ -4817,17 +5260,17 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .end annotation
 +
 +    .prologue
-+    .line 141
++    .line 169
 +    new-instance v1, Ljava/util/ArrayList;
 +
 +    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
 +
-+    .line 142
++    .line 170
 +    new-instance v2, Lorg/json/JSONArray;
 +
 +    invoke-direct {v2, p0}, Lorg/json/JSONArray;-><init>(Ljava/lang/String;)V
 +
-+    .line 143
++    .line 171
 +    const/4 v0, 0x0
 +
 +    :goto_0
@@ -4837,28 +5280,28 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    if-ge v0, v3, :cond_2
 +
-+    .line 144
++    .line 172
 +    invoke-virtual {v2, v0}, Lorg/json/JSONArray;->optJSONObject(I)Lorg/json/JSONObject;
 +
 +    move-result-object v3
 +
-+    .line 145
++    .line 173
 +    if-nez v3, :cond_1
 +
-+    .line 143
++    .line 171
 +    :cond_0
 +    :goto_1
 +    add-int/lit8 v0, v0, 0x1
 +
 +    goto :goto_0
 +
-+    .line 146
++    .line 174
 +    :cond_1
 +    new-instance v4, Ldinboxfix/Profiles$P;
 +
 +    invoke-direct {v4}, Ldinboxfix/Profiles$P;-><init>()V
 +
-+    .line 147
++    .line 175
 +    const-string v5, "id"
 +
 +    const-string v6, ""
@@ -4869,7 +5312,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    iput-object v5, v4, Ldinboxfix/Profiles$P;->id:Ljava/lang/String;
 +
-+    .line 148
++    .line 176
 +    const-string v5, "name"
 +
 +    const-string v6, ""
@@ -4880,7 +5323,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    iput-object v5, v4, Ldinboxfix/Profiles$P;->name:Ljava/lang/String;
 +
-+    .line 149
++    .line 177
 +    const-string v5, "main"
 +
 +    invoke-virtual {v3, v5}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z
@@ -4889,7 +5332,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    iput-boolean v5, v4, Ldinboxfix/Profiles$P;->main:Z
 +
-+    .line 150
++    .line 178
 +    const-string v5, "active"
 +
 +    invoke-virtual {v3, v5}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z
@@ -4898,7 +5341,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    iput-boolean v5, v4, Ldinboxfix/Profiles$P;->active:Z
 +
-+    .line 151
++    .line 179
 +    const-string v5, "ch"
 +
 +    invoke-virtual {v3, v5}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;)I
@@ -4907,7 +5350,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    iput v5, v4, Ldinboxfix/Profiles$P;->ch:I
 +
-+    .line 152
++    .line 180
 +    const-string v5, "vod"
 +
 +    invoke-virtual {v3, v5}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;)I
@@ -4916,7 +5359,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    iput v3, v4, Ldinboxfix/Profiles$P;->vod:I
 +
-+    .line 153
++    .line 181
 +    iget-object v3, v4, Ldinboxfix/Profiles$P;->id:Ljava/lang/String;
 +
 +    invoke-virtual {v3}, Ljava/lang/String;->length()I
@@ -4929,7 +5372,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    goto :goto_1
 +
-+    .line 155
++    .line 183
 +    :cond_2
 +    return-object v1
 +.end method
@@ -4948,12 +5391,12 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .end annotation
 +
 +    .prologue
-+    .line 108
++    .line 136
 +    new-instance v2, Ljava/util/ArrayList;
 +
 +    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
 +
-+    .line 109
++    .line 137
 +    invoke-virtual {p1}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
 +
 +    move-result-object v1
@@ -4980,7 +5423,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    goto :goto_0
 +
-+    .line 110
++    .line 138
 +    :cond_1
 +    invoke-virtual {v2}, Ljava/util/ArrayList;->size()I
 +
@@ -4988,7 +5431,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    new-array v3, v0, [Ljava/lang/CharSequence;
 +
-+    .line 111
++    .line 139
 +    const/4 v0, 0x0
 +
 +    move v1, v0
@@ -5018,7 +5461,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    goto :goto_1
 +
-+    .line 112
++    .line 140
 +    :cond_2
 +    new-instance v0, Landroid/app/AlertDialog$Builder;
 +
@@ -5028,24 +5471,24 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    const-string v1, "\u0218terge profilul / Delete profile"
 +
-+    .line 113
++    .line 141
 +    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
 +
-+    new-instance v1, Ldinboxfix/Profiles$5;
++    new-instance v1, Ldinboxfix/Profiles$6;
 +
-+    invoke-direct {v1, v2, p0}, Ldinboxfix/Profiles$5;-><init>(Ljava/util/ArrayList;Landroid/app/Activity;)V
++    invoke-direct {v1, v2, p0}, Ldinboxfix/Profiles$6;-><init>(Ljava/util/ArrayList;Landroid/app/Activity;)V
 +
-+    .line 114
++    .line 142
 +    invoke-virtual {v0, v3, v1}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
 +
-+    .line 112
++    .line 140
 +    invoke-static {v0}, Ldinboxfix/Dialogs;->now(Landroid/app/AlertDialog$Builder;)V
 +
-+    .line 128
++    .line 156
 +    return-void
 +.end method
 +
@@ -5053,14 +5496,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .locals 1
 +
 +    .prologue
-+    .line 37
++    .line 40
 +    if-nez p0, :cond_0
 +
-+    .line 51
++    .line 54
 +    :goto_0
 +    return-void
 +
-+    .line 38
++    .line 41
 +    :cond_0
 +    new-instance v0, Ldinboxfix/Profiles$1;
 +
@@ -5085,14 +5528,14 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +    .end annotation
 +
 +    .prologue
-+    .line 54
++    .line 82
 +    invoke-virtual {p1}, Ljava/util/ArrayList;->size()I
 +
 +    move-result v0
 +
 +    new-array v2, v0, [Ljava/lang/CharSequence;
 +
-+    .line 55
++    .line 83
 +    const/4 v0, 0x0
 +
 +    move v1, v0
@@ -5122,7 +5565,7 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    goto :goto_0
 +
-+    .line 56
++    .line 84
 +    :cond_0
 +    new-instance v0, Landroid/app/AlertDialog$Builder;
 +
@@ -5132,24 +5575,24 @@ diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Profiles.smali p12/smali/d
 +
 +    const-string v1, "Cine se uit\u0103? / Who\'s watching?"
 +
-+    .line 57
++    .line 85
 +    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
 +
-+    new-instance v1, Ldinboxfix/Profiles$2;
++    new-instance v1, Ldinboxfix/Profiles$3;
 +
-+    invoke-direct {v1, p1}, Ldinboxfix/Profiles$2;-><init>(Ljava/util/ArrayList;)V
++    invoke-direct {v1, p1}, Ldinboxfix/Profiles$3;-><init>(Ljava/util/ArrayList;)V
 +
-+    .line 58
++    .line 86
 +    invoke-virtual {v0, v2, v1}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 +
 +    move-result-object v0
 +
-+    .line 56
++    .line 84
 +    invoke-static {v0}, Ldinboxfix/Dialogs;->show(Landroid/app/AlertDialog$Builder;)V
 +
-+    .line 61
++    .line 89
 +    return-void
 +.end method
 diff -ruN -x apktool.yml -x build p11/smali/dinboxfix/Updater$1.smali p12/smali/dinboxfix/Updater$1.smali

@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix11-beta | 2060116 | *soon* | 9 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix11-beta | 2060117 | *soon* | 9 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
@@ -23,7 +23,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix11-beta (versionCode 2060116) - 9 Dec 2026 - latest release (beta)
+## 2.6.1-fix11-beta (versionCode 2060117) - 9 Dec 2026 - latest release (beta)
 Download: [Dinbox-2.6.1-fix11-beta.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk)
 Also contains everything from fix1 to fix10 (below).
 
@@ -51,6 +51,11 @@ Also contains everything from fix1 to fix10 (below).
   tags") no longer switches to VLC or reaches the portal; `ExoPlay.Empty` shows a countdown and retries
   every 10 s, 6 times, then a timeout message (hooks in `w10.i`, `w10.stop`, `w10.release`).
 * **Version label** (`Favs.version()`) under the user ID in the start screen's top bar.
+* **Any remote** (`favs.js`, `Profiles.choose`): hold OK (`onLongKeyEnter`) in channel Favorites opens a native
+  list window: Remove (the old toggle), Move (capture-phase `keydown`/`keyup` listener: 38/40 call
+  `moveFavourite`, 13/23 end it, any other key ends it and passes through; the OK/keyup that picked a line is
+  swallowed for 0.8 s) and Order (4 modes). Hold OK on the start screen opens the profiles. Menu and ⏪ ⏩ stay as
+  shortcuts. Tip text v3. Test: `tests/remote-sim.js` (16 cases).
 * **Favourite profiles + provider sync** (`favs.js` store v2, `dinboxfix.Profiles`, `dinboxfix.Dialogs`): the
   store keeps `profiles[]` (`p1` = main), the active profile's lists are `S.ch/S.vod/S.order`; v1 stores
   become profile "Principal". Menu (82) on the start screen opens a native profile window (select / new /

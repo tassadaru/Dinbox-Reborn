@@ -13,7 +13,7 @@
 set -euo pipefail
 
 ORIG_SHA256=301f8f5a23287a5d40c51f3c3f774768b437ceb307913f0e8f4182a739fdb0b9
-VERSION_CODE=2060116
+VERSION_CODE=2060117
 VERSION_NAME=2.6.1-fix11-beta
 
 [ $# -ge 3 ] || { sed -n '2,12p' "$0"; exit 2; }

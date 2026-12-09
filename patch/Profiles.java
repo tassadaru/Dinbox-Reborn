@@ -18,7 +18,10 @@ import java.util.ArrayList;
  * fix11: favourite profiles (people on one TV). The lists live in the page script (favs.js); this class only shows
  * the native windows, which work with the remote and bring up Fire TV's keyboard for names:
  *  - "who":  "Cine se uită? / Who's watching?" at start (2+ profiles)
- *  - "menu": Menu on the start screen: pick a profile, new profile, rename the active one, delete one.
+ *  - "menu": Menu on the start screen, or hold OK there (remotes without Menu): pick a profile, new profile,
+ *    rename the active one, delete one.
+ * choose(): a plain list window, used for the Favorites options (hold OK: Remove / Move / Order) so remotes
+ * without Menu and rewind/forward (Xiaomi Mi Box, Google TV Streamer, ...) can reorder favourites.
  * The answer goes back to the page as DfxFavs.onProfile(action, id, name).
  * The main profile ("Principal") is the one synced with the provider account; it can be renamed, not deleted.
  */
@@ -45,6 +48,31 @@ final class Profiles {
                     if ("who".equals(mode)) who(a, list); else menu(a, list);
                 } catch (Throwable t) {
                     Log.w(TAG, "profiles: window failed", t);
+                }
+            }
+        });
+    }
+
+    /** A plain list window (Favorites options, order); the chosen line goes back as DfxFavs.onChoice(key, index). */
+    static void choose(final WebView v, final String title, final String itemsJson, final String key) {
+        if (v == null) return;
+        v.post(new Runnable() {
+            public void run() {
+                try {
+                    Activity a = activity(v);
+                    if (a == null) return;
+                    JSONArray arr = new JSONArray(itemsJson);
+                    CharSequence[] items = new CharSequence[arr.length()];
+                    for (int i = 0; i < arr.length(); i++) items[i] = arr.optString(i);
+                    Dialogs.show(new AlertDialog.Builder(a, 4)
+                            .setTitle(title)
+                            .setItems(items, new DialogInterface.OnClickListener() {
+                                public void onClick(DialogInterface d, int w) {
+                                    Favs.js("window.DfxFavs&&DfxFavs.onChoice(" + Favs.jsString(key) + "," + w + ")");
+                                }
+                            }));
+                } catch (Throwable t) {
+                    Log.w(TAG, "choice window failed", t);
                 }
             }
         });

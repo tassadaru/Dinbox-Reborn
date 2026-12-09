@@ -1,4 +1,4 @@
-**Dinbox Reborn 2.6.1-fix11-beta: Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta** · versionCode 2060116 · 9 dec. 2026 · stare: cea mai nouă (beta); testată pe Fire OS 8
+**Dinbox Reborn 2.6.1-fix11-beta: Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta** · versionCode 2060117 · 9 dec. 2026 · stare: cea mai nouă (beta); testată pe Fire OS 8
 
 **Limba / Language:** [Română](#ro) · [English](#en)
 
@@ -12,6 +12,7 @@
 * **Profilul principal se sincronizează cu contul de la furnizor** (canale și filme): schimbările de pe televizor sunt trimise imediat, cele făcute în altă parte (alt dispozitiv, aplicația oficială) ajung la pornirea următoare; prima sincronizare unește cele două liste. Ordinea, istoricul numelor/siglelor și intrările gri rămân pe televizor; dacă furnizorul pierde brusc majoritatea favoritelor, televizorul le păstrează și le trimite înapoi. Celelalte profiluri rămân pe acest televizor (incluse în copia de siguranță de pe PC).
 * **Favoritele rezistă schimbărilor furnizorului:** fiecare își amintește ultimele 3 nume și sigle/postere, așa că urmează un canal renumerotat, redenumit, cu siglă nouă sau adăugat din nou (un canal SD care dispare trece la varianta HD). Unul care nu mai poate fi găsit e păstrat 90 de zile, gri și marcat *indisponibil*, la finalul listei Favorite.
 * **Ține apăsat OK (cam o jumătate de secundă)** pe orice canal sau film ca să-l adaugi sau să-l elimini, în orice listă, cu un mesaj scurt în mijlocul ecranului. Listele se actualizează imediat, iar cursorul rămâne pe loc.
+* **Merge cu orice telecomandă:** în Favorite, **OK ținut apăsat** deschide o fereastră: **Elimină**, **Mută** (▲ ▼ mută canalul, OK = gata) și **Ordinea** (ca în lista canalelor, nume, data adăugării, personalizată), așa că și telecomenzile fără Meniu sau ⏪ ⏩ (Xiaomi Mi Box S, Google TV Streamer, alte boxe Android TV) pot reordona favoritele; pe ecranul de start, **OK ținut apăsat** deschide profilurile.
 * **Ordinea ta pentru canalele favorite:** în Favorite, **Meniu ☰** schimbă între *ca în lista canalelor*, *după nume*, *după data adăugării* și *personalizată*; **⏪ / ⏩** mută canalul selectat în sus sau în jos. Se păstrează după repornire. Un mesaj explică asta primele 3 dăți când deschizi Favorite.
 * Ecranul **edit list** al furnizorului salvează și el favoritele pe televizor (canalele ascunse și controlul parental merg în continuare la furnizor).
 * **Copie de siguranță a favoritelor de pe un PC cu Windows:** `installer\Backup-Favourites.bat` și `Restore-Favourites.bat` copiază doar favoritele (nu și autentificarea) prin rețea, cu adb.
@@ -42,7 +43,7 @@
 * Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
 * Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#setari).
 
-SHA-256 pentru `Dinbox-2.6.1-fix11-beta.apk`: `815946c02d7d0a40630a48d2d916e3baf69fba17f1fd128103c9729687d82b36`
+SHA-256 pentru `Dinbox-2.6.1-fix11-beta.apk`: `0ea9b146b3c38e74e6016f545fb2eaecdbba91b54b715f6bce1719e1680b50f5`
 
 Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#istoric)
 
@@ -59,7 +60,8 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 * **Profiles:** several favourite lists on one TV (e.g. one per person), each with its own channels, films and order. **Menu ☰ on the start screen** picks, adds, renames (Fire TV keyboard) or deletes a profile; with 2+ profiles a **Who's watching?** window appears at every start.
 * **The main profile syncs with your provider account** (channels and films): changes on the TV are sent at once, changes made elsewhere (another device, the official app) arrive at the next start; the first sync combines both lists. Order, name/logo history and greyed placeholders stay on the TV; if the provider suddenly loses most favourites, the TV keeps them and sends them back. Other profiles stay on this TV (included in the PC backup).
 * **Favourites survive provider changes:** each one remembers its last 3 names and logos/posters, so it follows a channel that is renumbered, renamed, given a new logo or re-added (an SD channel that disappears moves to its HD version). One that can't be found is kept for 90 days, greyed out and marked *unavailable*, at the end of Favorites.
-* **Hold OK (about half a second)** on any channel or film to add or remove it, in every list, with a short message in the middle of the screen. Lists update at once and the cursor stays where it is.
+* **Hold OK (about half a second)** on any channel or film to add or remove it, in every list (in Favorites it opens the options window), with a short message in the middle of the screen. Lists update at once and the cursor stays where it is.
+* **Works with any remote:** in Favorites, **hold OK** opens a window: **Remove**, **Move** (▲ ▼ move the channel, OK = done) and **Order** (as in the channel list, name, date added, custom), so remotes without Menu or ⏪ ⏩ (Xiaomi Mi Box S, Google TV Streamer, other Android TV boxes) can reorder favourites too; on the start screen, **hold OK** opens the profiles.
 * **Your own order for favourite channels:** in Favorites, **Menu ☰** switches between *as in the channel list*, *by name*, *by date added* and *custom*; **⏪ / ⏩** move the highlighted channel up or down. Kept after restarts. A tip explains it the first 3 times Favorites opens.
 * The provider's **edit list** screen also saves favourites on the TV (hidden channels and parental control still go to the provider).
 * **Favourites backup from a Windows PC:** `installer\Backup-Favourites.bat` and `Restore-Favourites.bat` copy only the favourites (not the login) over the network with adb.
@@ -90,8 +92,8 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 * Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.
 * Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound).
 
-SHA-256 of `Dinbox-2.6.1-fix11-beta.apk`: `815946c02d7d0a40630a48d2d916e3baf69fba17f1fd128103c9729687d82b36`
+SHA-256 of `Dinbox-2.6.1-fix11-beta.apk`: `0ea9b146b3c38e74e6016f545fb2eaecdbba91b54b715f6bce1719e1680b50f5`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
 
-<!-- dinbox-reborn-update versionCode=2060116 sha256=815946c02d7d0a40630a48d2d916e3baf69fba17f1fd128103c9729687d82b36 -->
+<!-- dinbox-reborn-update versionCode=2060117 sha256=0ea9b146b3c38e74e6016f545fb2eaecdbba91b54b715f6bce1719e1680b50f5 -->

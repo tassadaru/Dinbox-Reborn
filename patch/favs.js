@@ -345,21 +345,26 @@
         log('favourites order: ' + mode);
         refreshLists('order', 'channel');
     }
-    function moveFavourite(sc, dir) {
+    function moveFavourite(sc, dir, inMoveMode) {
         var fav = favArray(), sel = null;
         try { sel = sc.getSelectedChannel(); } catch (e) { }
         if (!fav || !sel) return;
         var real = fav.filter(function (c) { return +c.id < FAKE; });
         var i = -1; for (var k = 0; k < real.length; k++) if (+real[k].id === +sel.id) { i = k; break; }
         var j = i + dir;
-        if (i < 0 || j < 0 || j >= real.length) { popup(dir < 0 ? 'Este deja primul' : 'Este deja ultimul'); return; }
+        if (i < 0 || j < 0 || j >= real.length) {
+            var edge = dir < 0 ? 'Este deja primul' : 'Este deja ultimul';
+            if (inMoveMode) centerNote(edge + '\n' + MOVE_HINT, 0); else popup(edge);
+            return;
+        }
         var t = real[i]; real[i] = real[j]; real[j] = t;
         var o = orderState(); o.mode = 'custom'; o.custom = real.map(function (c) { return +c.id; });
         save();
         orderFavourites();
         try { sc.refreshChannelsMenu(true); } catch (e) { }
         try { if (dir < 0) sc.key_up(); else sc.key_down(); } catch (e) { }   // the cursor follows the channel
-        popup(String(sel.name) + ' \u2013 poziția ' + (j + 1) + ' din ' + real.length);
+        var where = String(sel.name) + ' \u2013 poziția ' + (j + 1) + ' din ' + real.length;
+        if (inMoveMode) centerNote(where + '\n' + MOVE_HINT, 0); else popup(where);
         log('favourite moved ' + sel.id + ' to ' + (j + 1));
     }
 
@@ -914,6 +919,62 @@
             });
         }
     }
+    // ---- Favorites options for any remote (hold OK): Remove / Move / Order. Answers come back to onChoice.
+    var choiceCb = {}, choiceN = 0;
+    function choose(title, items, cb) {
+        var key = 'c' + (++choiceN);
+        choiceCb[key] = cb;
+        try { J.choose(title, JSON.stringify(items), key); } catch (e) { delete choiceCb[key]; log('choose failed ' + e); }
+    }
+    function favouriteOptions(sc, ch, toggle) {
+        var name = String(ch.name || ''), o = orderState();
+        choose(name, ['\u2715  Elimină din favorite / Remove', '\u2195  Mută / Move', '\u21c5  Ordinea: ' + ORDER_NAMES[o.mode] + ' / Order'], function (i) {
+            if (i === 0) toggle();
+            else if (i === 1) startMove(sc, ch);
+            else if (i === 2) chooseOrder();
+        });
+    }
+    function chooseOrder() {
+        var o = orderState();
+        choose('Ordinea favoritelor / Favourites order', ORDER_CYCLE.map(function (m) { return (m === o.mode ? '\u2713  ' : '     ') + ORDER_NAMES[m]; }), function (i) {
+            if (ORDER_CYCLE[i]) setOrderMode(ORDER_CYCLE[i]);
+        });
+    }
+    // Move mode: up/down move the highlighted favourite, OK (or any other key) ends it.
+    var moveMode = null, swallowUp = 0;
+    var MOVE_HINT = '\u25b2 \u25bc mută \u00b7 OK = gata';
+    function startMove(sc, ch) {
+        moveMode = { sc: sc, t: now() };
+        centerNote('Mutare: ' + String(ch.name || '') + '\n' + MOVE_HINT, 0);
+        log('move mode on for ' + ch.id);
+    }
+    function endMove(quiet) {
+        if (!moveMode) return;
+        moveMode = null;
+        hideNote();
+        if (!quiet) popup('Ordinea a fost salvată.', 1500);
+        log('move mode off');
+    }
+    function moveKeys(e) {
+        if (!moveMode) {
+            if (swallowUp && e.type === 'keyup' && now() - swallowUp < 800) { e.preventDefault(); e.stopImmediatePropagation(); }
+            return;
+        }
+        var k = e.keyCode, sc = null;
+        try { sc = App.display.getCurrentScreen(); } catch (x) { }
+        if (!sc || !inFavourites(sc) || now() - moveMode.t > 120000) { endMove(true); return; }
+        if (k === 38 || k === 40 || k === 13 || k === 23) {
+            e.preventDefault(); e.stopImmediatePropagation();
+            if (e.type !== 'keydown') return;
+            moveMode.t = now();
+            if (k === 38 || k === 40) moveFavourite(sc, k === 38 ? -1 : 1, true);
+            else { endMove(); swallowUp = now(); }
+            return;
+        }
+        if (e.type === 'keydown') endMove();          // Back or any other key: stop moving, the key works as usual
+    }
+    try { window.addEventListener('keydown', moveKeys, true); window.addEventListener('keyup', moveKeys, true); } catch (e) { }
+
     function patchLongKey() {
         var orig = window.onLongKeyEnter;
         if (orig && orig.__dfx) return true;
@@ -927,10 +988,20 @@
                 if (popOpen) { log('long OK on ' + name + ': popup open, ignored'); return; }
                 var screen = d.getCurrentScreen ? d.getCurrentScreen() : null;
                 if (!screen) { log('long OK: no screen'); return; }
+                if (moveMode) { endMove(); return; }
+                if (labelShown && profileDialog('menu')) { log('long OK on the start screen: profiles'); return; }
                 var fn = favFunctionOf(screen, name);
-                if (fn) { log('long OK on ' + name + ': ' + fn); screen[fn](); return; }
                 var sel = selectedItem(screen);
-                if (sel) { toggleItem(sel, name); return; }
+                var toggle = function () {
+                    if (fn) { log('long OK on ' + name + ': ' + fn); screen[fn](); return; }
+                    if (sel) toggleItem(sel, name);
+                };
+                // Favorites (channels): Remove / Move / Order window, for remotes without Menu and rewind/forward
+                if (inFavourites(screen) && typeof screen.getSelectedChannel === 'function' && J.choose) {
+                    var ch = null; try { ch = screen.getSelectedChannel(); } catch (e) { }
+                    if (ch) { favouriteOptions(screen, ch, toggle); return; }
+                }
+                if (fn || sel) { toggle(); return; }
                 var names = [];
                 for (var k in screen) if (typeof screen[k] === 'function' && /select|current|focus|channel|video|item|favou?r|blue|enter/i.test(k)) names.push(k);
                 log('long OK on ' + name + ': nothing to favourite here; functions: ' + names.join(' '));
@@ -1001,10 +1072,10 @@
     })();
     var tipsShown = 0;
     function favouritesHint(sc) {
-        if (!S.hints || S.hintsV !== 2) { S.hints = 0; S.hintsV = 2; }   // tip text/duration changed: show it again
+        if (!S.hints || S.hintsV !== 3) { S.hints = 0; S.hintsV = 3; }   // tip text/duration changed: show it again
         if (S.hints >= 3 || tipsShown) return;
         tipsShown = 1; S.hints++; save();
-        popup('Favorite: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută canalul \u00b7 OK ținut apăsat = elimină', 10000);
+        popup('Favorite: OK ținut apăsat = elimină / mută / ordinea\n(telecomanda Fire TV: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută)', 10000);
         noteDismissOnKey = true;   // the tip goes away at the first button press
     }
     function patchAppKeys() {
@@ -1125,8 +1196,15 @@
         // centered message from the Java side (player): ms = how long, 0 = until hidden
         note: function (msg, ms) { try { centerNote(String(msg), +ms); } catch (e) { } },
         hideNote: function () { try { hideNote(); } catch (e) { } },
+        // option windows (Java): the chosen line
+        onChoice: function (key, i) {
+            var cb = choiceCb[key]; delete choiceCb[key];
+            swallowUp = now();   // the OK that picked the line must not reach the list
+            try { if (cb && +i >= 0) cb(+i); } catch (e) { log('choice failed ' + e); }
+        },
         // profile window (Java): select / add / rename / delete
         onProfile: function (action, id, name) {
+            swallowUp = now();
             try {
                 if (action === 'select') switchProfile(String(id));
                 else if (action === 'add') addProfile(name);
@@ -1138,6 +1216,7 @@
         _store: function () { storeBack(); return S; },
         _profiles: { list: profileList, add: addProfile, switchTo: switchProfile, rename: renameProfile, del: deleteProfile },
         _syncFilms: syncFilms,
+        _setLabelShown: function (v) { labelShown = !!v; },
         _match: matchChannels,
         _onChannelList: onChannelList,
         _wrap: wrap,

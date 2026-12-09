@@ -183,6 +183,12 @@ public final class Favs {
         try { Profiles.show(view, json, mode); } catch (Throwable t) { Log.w(TAG, "profiles failed", t); }
     }
 
+    /** A list window (Favorites options); see Profiles.choose. */
+    @JavascriptInterface
+    public void choose(String title, String itemsJson, String key) {
+        try { Profiles.choose(view, title, itemsJson, key); } catch (Throwable t) { Log.w(TAG, "choose failed", t); }
+    }
+
     @JavascriptInterface
     public String updateState() {
         try { return Updater.state(); } catch (Throwable t) { return "done"; }

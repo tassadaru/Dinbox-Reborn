@@ -281,7 +281,7 @@ Favourites are kept on the TV. At the first start, the ones you already have wit
 copied once.
 
 **Profiles:** several favourite lists on one TV (for example one per person). Press **Menu ☰ on the
-start screen** to pick, add, rename or delete a profile; to type a name, Fire TV's keyboard appears.
+start screen** (or **hold OK** there, on remotes without Menu) to pick, add, rename or delete a profile; to type a name, Fire TV's keyboard appears.
 With 2 or more profiles, Dinbox asks **Cine se uită? / Who's watching?** at every start. The main
 profile (**Principal**) is synced with your provider account: what you change on the TV goes to the
 provider at once, and changes made on another device or in the official app arrive here at the next
@@ -290,9 +290,10 @@ start. The other profiles stay on this TV.
 | Where | Button | What it does |
 |---|---|---|
 | Any channel or film list | **Hold OK** (about half a second) | Adds or removes the favourite; a short message appears in the middle of the screen |
-| Favorites (channels) | **Menu ☰** | Switches the order: *as in the channel list*, *by name*, *by date added*, *custom* |
-| Favorites (channels) | **⏪ / ⏩** | Moves the highlighted channel up / down |
-| Start screen | **Menu ☰** | Profiles: pick, add, rename, delete |
+| Favorites (channels) | **Hold OK** | A window: **Remove**, **Move** (▲ ▼ move the channel, OK = done), **Order**. Works with any remote |
+| Favorites (channels) | **Menu ☰** (Fire TV remote) | Switches the order: *as in the channel list*, *by name*, *by date added*, *custom* |
+| Favorites (channels) | **⏪ / ⏩** (Fire TV remote) | Moves the highlighted channel up / down |
+| Start screen | **Menu ☰** or **hold OK** | Profiles: pick, add, rename, delete |
 
 A favourite the provider removed stays at the end of the list for 90 days, greyed out and marked
 *unavailable*; if it comes back, it turns normal again.

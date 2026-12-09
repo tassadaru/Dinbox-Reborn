@@ -89,6 +89,7 @@ exacte diferă puțin de la un model la altul. *Stereo* / *Never* la surround î
 | **Favoritele** sunt trimise furnizorului și se pierd sau se încurcă atunci când acesta își schimbă lista | fix11-beta (păstrate pe televizor) |
 | O singură listă de favorite pentru toată familia | fix11-beta (profiluri; cel principal sincronizat cu furnizorul) |
 | Nu poți adăuga un canal la favorite din listă cu telecomanda Fire TV (nu are butonul albastru) | fix11-beta (OK ținut apăsat) |
+| Favoritele nu pot fi reordonate cu telecomenzi fără Meniu/⏪⏩ (Xiaomi Mi Box, Google TV Streamer) | fix11-beta (OK ținut apăsat în Favorite: Elimină / Mută / Ordinea) |
 | Favoritele nu pot fi ordonate | fix11-beta |
 | *Connection error* fără sfârșit când furnizorul trimite un flux gol | fix11-beta (reîncercare la 10 s, de 6 ori) |
 | Fiecare versiune nouă trebuie instalată manual; portalul furnizorului poate propune Dinbox oficial | fix11-beta (actualizare automată de pe GitHub) |
@@ -105,7 +106,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   furnizor sunt copiate o singură dată. Sunt salvate în spațiul privat al aplicației (câțiva KB
   fiecare, cu o siglă sau un poster mic), fără acces la fișierele media.
 * **Profiluri: mai multe liste de favorite pe același televizor** (de exemplu Mama, Tata, Copii),
-  fiecare cu canalele, filmele și ordinea lui. **Meniu ☰ pe ecranul de start** deschide fereastra de
+  fiecare cu canalele, filmele și ordinea lui. **Meniu ☰ pe ecranul de start** (sau **OK ținut apăsat** acolo, pe telecomenzile fără Meniu) deschide fereastra de
   profiluri: alegi un profil, adaugi unul, îl redenumești pe cel activ (apare tastatura Fire TV), ștergi
   unul. Cu 2 sau mai multe profiluri, la fiecare pornire apare fereastra **Cine se uită? / Who's
   watching?**.
@@ -126,8 +127,9 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   | Unde | Buton | Ce face |
   |---|---|---|
   | Orice listă de canale sau filme | **OK ținut apăsat** (cam o jumătate de secundă) | Adaugă sau elimină favoritul, cu un mesaj scurt în mijlocul ecranului |
-  | Favorite (canale) | **Meniu ☰** | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
-  | Favorite (canale) | **⏪ / ⏩** | Mută canalul selectat în sus / în jos (trece la ordinea personalizată) |
+  | Favorite (canale) | **OK ținut apăsat** | O fereastră: **Elimină**, **Mută** (▲ ▼ mută canalul, OK = gata), **Ordinea** (alegi una din cele 4). Merge cu orice telecomandă (Xiaomi Mi Box, Google TV Streamer, ...) |
+  | Favorite (canale) | **Meniu ☰** (telecomanda Fire TV) | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
+  | Favorite (canale) | **⏪ / ⏩** (telecomanda Fire TV) | Mută canalul selectat în sus / în jos (trece la ordinea personalizată) |
 
   Listele se actualizează imediat, iar cursorul rămâne pe loc. Primele 3 dăți când deschizi
   Favorite, un mesaj îți amintește butoanele (dispare la prima apăsare). Ordinea se păstrează după
@@ -140,7 +142,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e
   disponibil acum. Schimbarea canalului oprește numărătoarea.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start (de exemplu
-  *Dinbox Reborn 2.6.1-fix11-beta (2060116)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060117)*).
 * **La pornire, în această ordine:** 1. verifică pe GitHub dacă există o versiune nouă; 2. încarcă
   lista de canale de la furnizor și verifică ce s-a schimbat față de pornirea anterioară (canale noi,
   dispărute, redenumite, intrări stricate); 3. reîmprospătează favoritele (le urmează pe cele mutate

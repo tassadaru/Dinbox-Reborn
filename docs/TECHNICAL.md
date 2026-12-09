@@ -477,3 +477,17 @@ B updated on each success; a refusal or no answer in 15 s stops the queue until 
 this TV in profiles other than `p1` are never sent. Logs: `sync ch|vod: ...`, `sync: channel N added to the
 provider`, `profile: ...`.
 
+## 15. fix11-beta: favourites with any remote
+
+The Xiaomi Mi Box S (3rd gen) and Google TV Streamer remotes have no Menu, ⏪ or ⏩ (their app/★/TV+ buttons
+are taken by the system), so reordering only by those keys left them out.
+* **Hold OK in channel Favorites** (`onLongKeyEnter`): `DfxFav.choose(title, items, key)` shows a native list
+  window (`Profiles.choose`, through `Dialogs`): **Remove** (the same toggle as before), **Move**, **Order**
+  (second window with the 4 orders, current one ticked). The answer comes back as `DfxFavs.onChoice(key, i)`.
+* **Move mode:** a capture-phase `keydown`/`keyup` listener on `window`: ▲ (38) / ▼ (40) call
+  `moveFavourite(sc, ∓1, true)` (custom order, cursor follows, the message stays on screen), OK (13/23) ends it;
+  Back or any other key ends it and works as usual; leaving Favorites or 2 minutes without keys ends it. The OK
+  that picked a window line (its `keyup`) is swallowed for 0.8 s so it doesn't start the channel.
+* **Hold OK on the start screen** opens the profiles (same as Menu).
+* Menu and ⏪ ⏩ keep working on Fire TV remotes. Films: hold OK still adds/removes directly.
+

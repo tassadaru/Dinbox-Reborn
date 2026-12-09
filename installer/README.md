@@ -304,7 +304,7 @@ Favoritele sunt păstrate pe televizor. La prima pornire, cele pe care le ai dej
 copiate o singură dată.
 
 **Profiluri:** mai multe liste de favorite pe același televizor (de exemplu câte una pentru fiecare
-persoană). Apasă **Meniu ☰ pe ecranul de start** ca să alegi, adaugi, redenumești sau ștergi un
+persoană). Apasă **Meniu ☰ pe ecranul de start** (sau ține apăsat **OK** acolo, pe telecomenzile fără Meniu) ca să alegi, adaugi, redenumești sau ștergi un
 profil; pentru nume apare tastatura Fire TV. Cu 2 sau mai multe profiluri, Dinbox întreabă **Cine se
 uită? / Who's watching?** la fiecare pornire. Profilul principal (**Principal**) se sincronizează cu
 contul tău de la furnizor: ce schimbi pe televizor ajunge imediat la furnizor, iar schimbările făcute
@@ -314,9 +314,10 @@ pe acest televizor.
 | Unde | Buton | Ce face |
 |---|---|---|
 | Orice listă de canale sau filme | **OK ținut apăsat** (cam o jumătate de secundă) | Adaugă sau elimină favoritul; un mesaj scurt apare în mijlocul ecranului |
-| Favorite (canale) | **Meniu ☰** | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
-| Favorite (canale) | **⏪ / ⏩** | Mută canalul selectat în sus / în jos |
-| Ecranul de start | **Meniu ☰** | Profiluri: alegi, adaugi, redenumești, ștergi |
+| Favorite (canale) | **OK ținut apăsat** | O fereastră: **Elimină**, **Mută** (▲ ▼ mută canalul, OK = gata), **Ordinea**. Merge cu orice telecomandă |
+| Favorite (canale) | **Meniu ☰** (telecomanda Fire TV) | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
+| Favorite (canale) | **⏪ / ⏩** (telecomanda Fire TV) | Mută canalul selectat în sus / în jos |
+| Ecranul de start | **Meniu ☰** sau **OK ținut apăsat** | Profiluri: alegi, adaugi, redenumești, ștergi |
 
 Un favorit pe care furnizorul l-a scos rămâne 90 de zile la finalul listei, gri și marcat
 *indisponibil*; dacă revine, redevine normal.
