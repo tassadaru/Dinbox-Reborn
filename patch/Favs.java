@@ -81,6 +81,7 @@ public final class Favs {
             inst.view = v;
             v.addJavascriptInterface(inst, "DfxFav");
             Log.i(TAG, "favourites: interface attached");
+            Updater.start(v);   // startup step 1: update check
         } catch (Throwable t) {
             Log.w(TAG, "favourites: attach failed", t);
         }
@@ -114,7 +115,7 @@ public final class Favs {
             }
             if (script == null) script = readAsset(view.getContext(), "dinboxfix/favs.js");
             if (script != null) view.evaluateJavascript(script, null);
-            Updater.start(view);
+            Updater.pageLoaded(view);
         } catch (Throwable t) {
             Log.w(TAG, "favourites: inject failed", t);
         }
@@ -171,6 +172,11 @@ public final class Favs {
     }
 
     /** Start screen label: "update available" text (and the update dialog once per app start), see Updater. */
+    @JavascriptInterface
+    public String updateState() {
+        try { return Updater.state(); } catch (Throwable t) { return "done"; }
+    }
+
     @JavascriptInterface
     public String updateTick() {
         try { return Updater.tick(); } catch (Throwable t) { return ""; }

@@ -412,7 +412,14 @@ official Dinbox (which Android refuses over a build signed with another key).
   session on Android 8+; the user still allows *Install unknown apps* for Dinbox once and confirms
   each install).
 * `dinboxfix.Updater` (started from `Favs.inject`, i.e. when the portal page has loaded):
-  * 30 s later and every 12 h: `GET https://api.github.com/repos/tassadaru/Dinbox-Reborn/releases/latest`
+  * **Start-up order.** `Updater.start` runs from `Favs.attach` (the portal WebView exists, the page is not
+    loaded yet), so the update check is the first network call. `favs.js` holds the portal's first
+    `channel/list` request until `DfxFav.updateState()` says `done` (at most 8 s), then sends it; on its
+    answer `checkChannelList` compares it with the list saved at the last start (`S.snap`: id + name):
+    new, gone, renamed, entries without id/name, duplicate ids; then the favourites are matched, synced,
+    ordered and the lists refreshed. Log lines `startup 1/3`, `2/3`, `3/3`; a centered message when
+    favourites were followed (moved/renamed), came back or became unavailable.
+  * At start and every 12 h: `GET https://api.github.com/repos/tassadaru/Dinbox-Reborn/releases/latest`
     (User-Agent `DinboxReborn-Updater`, nothing else sent). Drafts and pre-releases are ignored.
   * The release text ends with an HTML comment `<!-- dinbox-reborn-update versionCode=N sha256=H -->`
     (added by `scripts/release-notes.py`, so it is there after `Update-Release-Notes`). If the text has

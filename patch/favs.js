@@ -111,7 +111,9 @@
     }
 
     /** Find every favourite in the provider's channel list; returns the set of favourite ids. */
+    var MS = null;   // what the last matching did (for the startup report)
     function matchChannels(chans) {
+        MS = { moved: 0, back: 0, renamed: 0, logo: 0, missing: 0, newMissing: 0 };
         var ctx = { byId: {}, byNorm: {}, byLoose: {}, byIcon: {}, hashCount: {} }, t = now(), changed = false, unhashed = [];
         chans.forEach(function (c, i) {
             c.__i = i;
@@ -127,16 +129,16 @@
         });
         var claimed = {}, rest = [];
         function update(f, c, nameOk, logoOk, force) {
-            if (f.id !== +c.id) { log('channel favourite moved ' + f.id + ' -> ' + c.id + ' ' + c.name); f.id = +c.id; changed = true; }
+            if (f.id !== +c.id) { log('channel favourite moved ' + f.id + ' -> ' + c.id + ' ' + c.name); f.id = +c.id; changed = true; MS.moved++; }
             if (f.pos !== c.__i) { f.pos = c.__i; changed = true; }
-            if (f.miss) { f.miss = 0; changed = true; log('channel favourite back ' + f.id + ' ' + c.name); }
-            if (!nameOk && (logoOk || force)) { f.names = first(f.names, String(c.name), HIST); changed = true; log('channel renamed ' + f.id + ' -> ' + c.name); }
+            if (f.miss) { f.miss = 0; changed = true; MS.back++; log('channel favourite back ' + f.id + ' ' + c.name); }
+            if (!nameOk && (logoOk || force)) { f.names = first(f.names, String(c.name), HIST); changed = true; MS.renamed++; log('channel renamed ' + f.id + ' -> ' + c.name); }
             var u = abs(c.icon);
             if (u && !logoOk && (nameOk || force) && !(f.logos[0] && f.logos[0].u === u) && ctx.byIcon[u].length === 1) {
                 var l = img(u, 'c');
                 f.logos = first(f.logos, l, HIST);
                 J.thumb(l.k, u, 96, 96);
-                changed = true;
+                changed = true; MS.logo++;
                 log('channel logo changed ' + f.id + ' ' + c.name);
             }
             claimed[f.id] = 1;
@@ -167,7 +169,8 @@
             if (pick) { update(f, pick, viaName, !viaName || logoMatch(f, pick, ctx)); return; }
             var same = ctx.byId[f.id];
             if (same && !claimed[f.id]) { update(f, same, false, false, true); return; }   // nothing else fits: the id decides
-            if (!f.miss) { f.miss = t; changed = true; log('channel favourite unavailable ' + f.id + ' ' + (f.names[0] || '')); }
+            if (!f.miss) { f.miss = t; changed = true; MS.newMissing++; log('channel favourite unavailable ' + f.id + ' ' + (f.names[0] || '')); }
+            MS.missing++;
         });
         var before = S.ch.length;
         S.ch = S.ch.filter(function (f) { return !(f.miss && t - f.miss > KEEP_DAYS * DAY); });
@@ -352,9 +355,45 @@
 
     function listOf(d, key) { return d && Array.isArray(d[key]) ? d[key] : null; }
 
+    // Startup step 2: what changed in the provider's channel list since the last start, and broken entries.
+    function checkChannelList(chans) {
+        var seen = {}, broken = 0, dup = 0, now_ = {}, rep = { total: chans.length, broken: 0, dup: 0, added: 0, gone: 0, renamed: 0, first: !S.snap };
+        chans.forEach(function (c) {
+            var id = +c.id, name = String(c.name == null ? '' : c.name).trim();
+            if (!id || !name) { broken++; return; }
+            if (seen[id]) { dup++; return; }
+            seen[id] = 1; now_[id] = name;
+        });
+        rep.broken = broken; rep.dup = dup;
+        if (S.snap && S.snap.list) {
+            var old = {}; S.snap.list.forEach(function (x) { old[x[0]] = x[1]; });
+            Object.keys(now_).forEach(function (id) { if (!(id in old)) rep.added++; else if (old[id] !== now_[id]) rep.renamed++; });
+            Object.keys(old).forEach(function (id) { if (!(id in now_)) rep.gone++; });
+        }
+        S.snap = { t: now(), list: Object.keys(now_).map(function (id) { return [+id, now_[id]]; }) };
+        save();
+        return rep;
+    }
+    var startupDone = false;
+    function startupReport(rep) {
+        var fav = S.ch.length, miss = S.ch.filter(function (f) { return f.miss; }).length;
+        log('startup 2/3: channel list from the provider: ' + rep.total + ' channels' +
+            (rep.first ? ' (first check)' : ', ' + rep.added + ' new, ' + rep.gone + ' gone, ' + rep.renamed + ' renamed since the last start') +
+            (rep.broken || rep.dup ? ', ' + rep.broken + ' broken entries (no id or name), ' + rep.dup + ' duplicates' : ', nothing broken'));
+        log('startup 3/3: favourites refreshed: ' + (fav - miss) + ' found, ' + miss + ' unavailable' +
+            (MS ? ' (' + MS.moved + ' moved, ' + MS.renamed + ' renamed, ' + MS.logo + ' new logos, ' + MS.back + ' back, ' + MS.newMissing + ' newly unavailable)' : ''));
+        if (!MS) return;
+        var parts = [];
+        if (MS.moved + MS.renamed) parts.push((MS.moved + MS.renamed) + (MS.moved + MS.renamed === 1 ? ' favorit urmărit (mutat/redenumit)' : ' favorite urmărite (mutate/redenumite)'));
+        if (MS.back) parts.push(MS.back + (MS.back === 1 ? ' favorit revenit' : ' favorite revenite'));
+        if (MS.newMissing) parts.push(MS.newMissing + (MS.newMissing === 1 ? ' favorit indisponibil' : ' favorite indisponibile'));
+        if (parts.length) popup('Lista de canale s-a schimbat: ' + parts.join(', ') + '.', 6000);
+    }
+
     function onChannelList(d) {
         var chans = listOf(d, 'channels');
         if (!chans || !chans.length || +d.error) return;
+        var rep = startupDone ? null : checkChannelList(chans);
         var sample = chans[0].is_favorited;
         if (!S.imported.ch) {                     // one-time import of the provider's favourites
             LAST = { byId: {} };
@@ -371,6 +410,7 @@
         S.ch.forEach(function (f) { if (f.miss) chans.push(fakeChannel(chans[0], f, flagVal(sample, true))); });
         chans.forEach(function (c) { delete c.__i; delete c.__h; });
         log('channel list: ' + Object.keys(ids).length + ' favourites, ' + S.ch.filter(function (f) { return f.miss; }).length + ' unavailable; ' + J.stats());
+        if (rep) { startupDone = true; startupReport(rep); setTimeout(function () { refreshLists('startup', 'channel'); }, 300); }
     }
 
     function localChannelIds() { return S.ch.filter(function (f) { return !f.miss; }).map(function (f) { return f.id; }); }
@@ -818,12 +858,32 @@
     patchLongKey();
     if (!patchKeys()) { var kt = 0, ki = setInterval(function () { patchLongKey(); if (patchKeys() || ++kt > 240) clearInterval(ki); }, 500); }
 
+    // ---- startup order: 1. update check (Java, starts when the app opens), 2. channel list, 3. favourites
+    var T0 = now(), gateOpen = false, held = [];
+    function updateDone() { try { return !J.updateState || J.updateState() !== 'checking'; } catch (e) { return true; } }
+    function openGate(why) {
+        if (gateOpen) return;
+        gateOpen = true;
+        log('startup 1/3: update check ' + why + ' (' + (now() - T0) + ' ms after the page loaded)');
+        var h = held; held = [];
+        h.forEach(function (a) { try { App.data.request.apply(App.data, a); } catch (e) { log('held channel list failed ' + e); } });
+    }
+    (function waitUpdate() {
+        if (updateDone()) openGate('done');
+        else if (now() - T0 > 8000) openGate('still running after 8 s, not waiting longer');
+        else setTimeout(waitUpdate, 150);
+    })();
+
     function hook() {
         try {
             if (!window.App || !App.data || typeof App.data.request !== 'function' || App.data.request.__dfxFav) return false;
             R = App.data.request;
             var W = function (u, params, cb) {
                 var args = [].slice.call(arguments), w = null;
+                // startup order: the first channel list waits until the update check is done (step 1)
+                if (!bypass && !gateOpen && /channel\/list\/?$/.test(pathOf(u)) && !(params && params.search)) {
+                    held.push(args); log('startup: channel list waits for the update check'); return;
+                }
                 try { w = wrap(u, params, cb); } catch (e) { log('request hook error ' + e); }
                 if (w && w.done) return;
                 if (w && w.forward) args[1] = w.forward;

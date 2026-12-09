@@ -122,9 +122,13 @@ Newest first. Each version contains everything from the versions below it.
   the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't
   available right now. Changing channel stops it.
 * **Version and build number** shown under the user ID on the start screen (for example
-  *Dinbox Reborn 2.6.1-fix11-beta (2060113)*).
-* **Automatic update from GitHub.** About 30 seconds after the app starts (and every 12 hours
-  while it stays open), Dinbox Reborn checks GitHub for a newer version. If there is one, the start
+  *Dinbox Reborn 2.6.1-fix11-beta (2060114)*).
+* **At start, in this order:** 1. checks GitHub for a newer version; 2. loads the provider's channel
+  list and checks what changed since the last start (new, gone, renamed channels, broken entries);
+  3. refreshes the favourites (follows the ones that moved or were renamed). If your favourites were
+  affected, a short message says how many were followed or are unavailable.
+* **Automatic update from GitHub.** Right at start (and every 12 hours while it stays open), Dinbox
+  Reborn checks GitHub for a newer version. If there is one, the start
   screen shows *Update available* under the version, and a window with three buttons: **Update**,
   **Later** (asks again at the next start) and **Skip** (never asks again for that version).
   * On **Update** the APK is downloaded straight from GitHub (the percentage shows in the middle of

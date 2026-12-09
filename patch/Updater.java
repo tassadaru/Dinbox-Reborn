@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 /**
  * fix11: self-update from the Dinbox Reborn GitHub releases.
  *
- * About 30 s after the app starts (and every 12 h while it stays on) it reads the latest published release
+ * First thing at app start (and every 12 h while it stays on) it reads the latest published release
  * (api.github.com/repos/tassadaru/Dinbox-Reborn/releases/latest). The release text carries a line
  * "dinbox-reborn-update versionCode=N sha256=H" (an HTML comment written by scripts/release-notes.py).
  * If N is higher than the installed build, the start screen shows "update available" under the version
@@ -55,34 +55,52 @@ public final class Updater {
     static final String API = "https://api.github.com/repos/tassadaru/Dinbox-Reborn/releases/latest";
     private static final String PREFS = "dinboxfix_update";
     private static final String ACTION = "tv.dinboxtv.stb.dinboxfix.INSTALL_STATUS";
-    private static final long FIRST_DELAY = 30000L, RECHECK = 12L * 3600 * 1000;
+    private static final long RECHECK = 12L * 3600 * 1000;
     private static final Pattern MARK = Pattern.compile("dinbox-reborn-update\\s+versionCode=(\\d+)(?:\\s+sha256=([0-9a-fA-F]{64}))?");
     private static final Pattern FIX = Pattern.compile("fix(\\d+)");
 
     private static final Handler ui = new Handler(Looper.getMainLooper());
     private static WebView view;
     private static Context app;
-    private static boolean started, asked, busy, receiverOn;
+    private static boolean started, asked, busy, receiverOn, resumeTried;
+    // 0 = not started, 1 = checking, 2 = done (the page script waits for 2 before the channel list goes out)
+    private static volatile int state;
     // the release found (null = none newer)
     private static volatile String rName, rUrl, rSha;
     private static volatile long rCode, rSize;
 
     private Updater() { }
 
-    /** From Favs.inject (portal page loaded): start the checks once per app start. */
+    /**
+     * From Favs.attach (the portal WebView is created, before the page loads): the update check is the first
+     * thing the app does. Startup order: 1. update check, 2. channel list (the page script holds it until the
+     * check is done, at most 8 s), 3. favourites.
+     */
     static void start(WebView v) {
-        view = v;
+        if (v != null) view = v;
         if (started || v == null) return;
         started = true;
         app = v.getContext().getApplicationContext();
-        ui.postDelayed(new Runnable() { public void run() { resumeSaved(); } }, 6000);
+        state = 1;
+        check();
         ui.postDelayed(new Runnable() {
             public void run() {
                 check();
                 ui.postDelayed(this, RECHECK);
             }
-        }, FIRST_DELAY);
+        }, RECHECK);
     }
+
+    /** From Favs.inject (page loaded): an update downloaded before Dinbox was closed is offered again first. */
+    static void pageLoaded(WebView v) {
+        if (v != null) view = v;
+        if (resumeTried || app == null) return;
+        resumeTried = true;
+        ui.postDelayed(new Runnable() { public void run() { resumeSaved(); } }, 1500);
+    }
+
+    /** "checking" while the startup update check runs, then "done". */
+    static String state() { return state == 1 ? "checking" : "done"; }
 
     /** Called by the start-screen version label (every 0.7 s while it is on screen). Returns the extra label text. */
     static String tick() {
@@ -135,6 +153,8 @@ public final class Updater {
                     Log.i(TAG, "update: " + rName + " (" + code + ") available, " + rSize + " bytes");
                 } catch (Throwable t) {
                     Log.i(TAG, "update: check failed: " + t);
+                } finally {
+                    state = 2;
                 }
             }
         }, "dfx-update-check").start();

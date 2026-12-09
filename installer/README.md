@@ -259,7 +259,7 @@ debugging** înapoi pe **OFF**.
 Ai deja Dinbox Reborn? O versiune mai nouă se instalează **peste** cea veche și **rămâi
 autentificat**:
 
-* **Automat (din fix11-beta):** Dinbox Reborn verifică singur pe GitHub, la pornire. Când apare o
+* **Automat (din fix11-beta):** Dinbox Reborn verifică singur pe GitHub, primul lucru la pornire. Când apare o
   versiune nouă, pe ecranul de start vezi o fereastră: alege **Actualizează / Update**, așteaptă
   descărcarea (procentul apare în mijlocul ecranului), apoi apasă **Install**. Prima dată, Fire TV
   poate cere să permiți instalarea pentru Dinbox: *Settings > My Fire TV > Developer Options >

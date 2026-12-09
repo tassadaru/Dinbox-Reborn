@@ -128,10 +128,14 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e
   disponibil acum. Schimbarea canalului oprește numărătoarea.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start (de exemplu
-  *Dinbox Reborn 2.6.1-fix11-beta (2060113)*).
-* **Actualizare automată de pe GitHub.** La aproximativ 30 de secunde după pornire (și la fiecare
-  12 ore cât timp aplicația rămâne deschisă), Dinbox Reborn verifică dacă pe GitHub a apărut o
-  versiune nouă. Dacă da, pe ecranul de start apare *Actualizare disponibilă* sub versiune și o
+  *Dinbox Reborn 2.6.1-fix11-beta (2060114)*).
+* **La pornire, în această ordine:** 1. verifică pe GitHub dacă există o versiune nouă; 2. încarcă
+  lista de canale de la furnizor și verifică ce s-a schimbat față de pornirea anterioară (canale noi,
+  dispărute, redenumite, intrări stricate); 3. reîmprospătează favoritele (le urmează pe cele mutate
+  sau redenumite). Dacă favoritele tale au fost afectate, un mesaj scurt spune câte au fost urmărite
+  sau sunt indisponibile.
+* **Actualizare automată de pe GitHub.** Imediat la pornire (și la fiecare 12 ore cât timp aplicația
+  rămâne deschisă), Dinbox Reborn verifică dacă pe GitHub a apărut o versiune nouă. Dacă da, pe ecranul de start apare *Actualizare disponibilă* sub versiune și o
   fereastră cu trei butoane: **Actualizează**, **Mai târziu** (te întreabă din nou la următoarea
   pornire) și **Sari peste** (nu mai întreabă pentru acea versiune).
   * La **Actualizează**, APK-ul se descarcă direct de pe GitHub (procentul apare în mijlocul
