@@ -32,15 +32,17 @@ git-ignored. Then the script:
    `0009-hls-audio-tracks-vlc-fallback-fix.diff`, `0010-aspect-ratio-no-storage.diff`,
    `0011-local-favourites.diff` and `0012-self-update.diff`. The Java sources of the added classes are `patch/FrameRate.java`,
    `patch/AudioTracks.java`, `patch/ExoPlay.java`, `patch/HlsTracks.java`, `patch/Aspect.java`,
-   `patch/Favs.java`, `patch/FavsProvider.java` and `patch/Updater.java`; the page script is `patch/favs.js`
+   `patch/Favs.java`, `patch/FavsProvider.java`, `patch/Updater.java`, `patch/Dialogs.java` and
+   `patch/Profiles.java`; the page script is `patch/favs.js`
    (`assets/dinboxfix/favs.js` in the APK).
-4. Sets versionCode 2060115 and versionName 2.6.1-fix11-beta.
+4. Sets versionCode 2060116 and versionName 2.6.1-fix11-beta.
 5. Rebuilds with apktool.
 6. Zipaligns and signs with v1, v2 and v3 signatures.
 
 Output: `Dinbox-2.6.1-fix11-beta.apk`.
 
-Test the favourites logic without a TV: `node tests/favourites-sim.js` (25 simulated cases).
+Test the favourites logic without a TV: `node tests/favourites-sim.js` (25 simulated cases) and
+`node tests/profiles-sim.js` (profiles and provider sync, 24 cases).
 
 ## Changing the patch
 

@@ -173,7 +173,7 @@ public final class Updater {
                 + "A new version is available: " + rName + ". You have " + mine + ". "
                 + mb + " download from GitHub; login, settings and favourites are kept.";
         try {
-            new AlertDialog.Builder(a, 4)
+            Dialogs.show(new AlertDialog.Builder(a, 4)
                     .setTitle("Actualizare Dinbox Reborn / Update")
                     .setMessage(msg)
                     .setPositiveButton("Actualizează / Update", new DialogInterface.OnClickListener() {
@@ -183,7 +183,7 @@ public final class Updater {
                     .setNegativeButton("Sari peste / Skip", new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface d, int w) { skip(); }
                     })
-                    .show();
+                    );
             Log.i(TAG, "update: offered " + rName);
         } catch (Throwable t) {
             asked = false;
@@ -201,7 +201,7 @@ public final class Updater {
                 + "Fire TV must allow Dinbox to install apps (once): Settings → My Fire TV → "
                 + "Developer Options → Install unknown apps → Dinbox: ON. Fire TV closes Dinbox when you turn it on: open Dinbox again and the update continues by itself.";
         try {
-            new AlertDialog.Builder(a, 4)
+            Dialogs.now(new AlertDialog.Builder(a, 4)
                     .setTitle("Permisiune necesară / Permission needed")
                     .setMessage(msg)
                     .setPositiveButton("Continuă / Continue", new DialogInterface.OnClickListener() {
@@ -211,7 +211,7 @@ public final class Updater {
                         public void onClick(DialogInterface d, int w) { openUnknownSources(); }
                     })
                     .setNegativeButton("Anulează / Cancel", null)
-                    .show();
+                    );
         } catch (Throwable t) {
             download();
         }

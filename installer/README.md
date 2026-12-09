@@ -300,14 +300,23 @@ stereo.
 <a name="favorite"></a>
 ## Favorite
 
-Favoritele sunt păstrate pe televizor (nu mai ajung la furnizor). La prima pornire, cele pe care le
-ai deja la furnizor sunt copiate o singură dată.
+Favoritele sunt păstrate pe televizor. La prima pornire, cele pe care le ai deja la furnizor sunt
+copiate o singură dată.
+
+**Profiluri:** mai multe liste de favorite pe același televizor (de exemplu câte una pentru fiecare
+persoană). Apasă **Meniu ☰ pe ecranul de start** ca să alegi, adaugi, redenumești sau ștergi un
+profil; pentru nume apare tastatura Fire TV. Cu 2 sau mai multe profiluri, Dinbox întreabă **Cine se
+uită? / Who's watching?** la fiecare pornire. Profilul principal (**Principal**) se sincronizează cu
+contul tău de la furnizor: ce schimbi pe televizor ajunge imediat la furnizor, iar schimbările făcute
+pe alt dispozitiv sau în aplicația oficială ajung aici la pornirea următoare. Celelalte profiluri rămân
+pe acest televizor.
 
 | Unde | Buton | Ce face |
 |---|---|---|
 | Orice listă de canale sau filme | **OK ținut apăsat** (cam o jumătate de secundă) | Adaugă sau elimină favoritul; un mesaj scurt apare în mijlocul ecranului |
 | Favorite (canale) | **Meniu ☰** | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
 | Favorite (canale) | **⏪ / ⏩** | Mută canalul selectat în sus / în jos |
+| Ecranul de start | **Meniu ☰** | Profiluri: alegi, adaugi, redenumești, ștergi |
 
 Un favorit pe care furnizorul l-a scos rămâne 90 de zile la finalul listei, gri și marcat
 *indisponibil*; dacă revine, redevine normal.

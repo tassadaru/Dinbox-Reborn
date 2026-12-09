@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix11-beta | 2060115 | *soon* | 9 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix11-beta | 2060116 | *soon* | 9 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
@@ -23,7 +23,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix11-beta (versionCode 2060115) - 9 Dec 2026 - latest release (beta)
+## 2.6.1-fix11-beta (versionCode 2060116) - 9 Dec 2026 - latest release (beta)
 Download: [Dinbox-2.6.1-fix11-beta.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk)
 Also contains everything from fix1 to fix10 (below).
 
@@ -32,7 +32,7 @@ Also contains everything from fix1 to fix10 (below).
   `StbPlayer$d.onPageFinished`). The script wraps the portal's `App.data.request`: favourite writes
   (`settings/save` favorite_channel / unfavorite_channel, `video/settings/set` is_favorited, and the
   favourite part of `account/channels/update` from the *edit list* screen) are answered on the TV and
-  never sent; favourite flags in every channel and film list are replaced with the TV's own; the film
+  not sent as they are; favourite flags in every channel and film list are replaced with the TV's own; the film
   Favorites genre is served locally. One-time import of the provider's favourites at the first start.
 * **Matching across provider list changes:** each favourite keeps its ID, last 3 names and last 3
   logos/posters (96×96 / 80×120 WebP, all packed in one file) with a 64-bit difference hash; matched by
@@ -51,6 +51,16 @@ Also contains everything from fix1 to fix10 (below).
   tags") no longer switches to VLC or reaches the portal; `ExoPlay.Empty` shows a countdown and retries
   every 10 s, 6 times, then a timeout message (hooks in `w10.i`, `w10.stop`, `w10.release`).
 * **Version label** (`Favs.version()`) under the user ID in the start screen's top bar.
+* **Favourite profiles + provider sync** (`favs.js` store v2, `dinboxfix.Profiles`, `dinboxfix.Dialogs`): the
+  store keeps `profiles[]` (`p1` = main), the active profile's lists are `S.ch/S.vod/S.order`; v1 stores
+  become profile "Principal". Menu (82) on the start screen opens a native profile window (select / new /
+  rename with an EditText / delete with confirmation); "Who's watching?" at start with 2+ profiles. Only
+  `p1` syncs with the provider: three-way merge against `S.sync` (provider at the last sync) using the
+  provider's raw `is_favorited` flags in each `channel/list` answer and a paged `video/list favorited_only`
+  at start; local changes sent with `settings/save` (favorite_channel / unfavorite_channel) and
+  `video/settings/set` (is_favorited) through the unwrapped request; first sync = union; a provider loss of
+  3+ and half (or all of 2+) is treated as a reset and sent back. Native windows are queued so the update
+  and profile windows never overlap. Test: `tests/profiles-sim.js` (24 cases).
 * **Start-up order:** update check (from `Favs.attach`), then the first `channel/list` (held by `favs.js`
   until the check is done, max 8 s) compared with the last start's list (new/gone/renamed/broken), then
   favourites matched and refreshed; a centered message if favourites moved or became unavailable.

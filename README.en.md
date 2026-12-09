@@ -31,7 +31,7 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 
 | Version | Downloader code | Download (click to save the APK) | What's in it |
 |---|---|---|---|
-| **2.6.1-fix11-beta: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favourites stay on the TV (never sent to the provider) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
+| **2.6.1-fix11-beta: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favourites kept on the TV, in profiles (the main one synced with your provider account), and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
 | 2.6.1-fix10: stable | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio that works with both players (Fit, Zoom, Fill, 16:9, 4:3), Fit by default and remembered; no access to media files; plus everything from fix9: all audio tracks in the menu, VLC for channels ExoPlayer can't play, best audio track, frame-rate matching, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Aspect-ratio options don't work properly (fixed in fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Superseded: the switch to VLC never happened (no sound on Eurosport 4K), and HLS channels showed only one audio track |
@@ -82,6 +82,7 @@ The exact menu names vary a little between models. *Stereo* / *Never* for surrou
 | **Aspect ratio** options doing nothing, stacking, or forgotten at every channel; no 4:3 | fix10 |
 | App asks for access to **photos and media** | fix10 (access removed) |
 | **Favourites** are sent to the provider and get lost or mixed up when it changes its list | fix11-beta (kept on the TV) |
+| One favourites list for the whole family | fix11-beta (profiles; the main one synced with the provider) |
 | Can't add a channel to favourites from the list with a Fire TV remote (no blue button) | fix11-beta (hold OK) |
 | Favourites can't be reordered | fix11-beta |
 | Endless *Connection error* when the provider sends an empty stream | fix11-beta (retry every 10 s, 6 times) |
@@ -94,10 +95,19 @@ Newest first. Each version contains everything from the versions below it.
 <a name="favourites"></a>
 ### fix11-beta (latest): favourites on the TV, hold OK, your own order
 
-* **Favourites are kept on the TV, not by the provider.** Channels and films you add or remove are
-  never sent to the provider. At the first start, the favourites you already have there are copied
-  once. They are stored in the app's private storage (a few KB each, with a small logo or poster),
+* **Favourites are kept on the TV.** At the first start, the favourites you already have with the
+  provider are copied once. They are stored in the app's private storage (a few KB each, with a small logo or poster),
   with no media permission.
+* **Profiles: several favourite lists on one TV** (for example Mama, Tata, Copii), each with its own
+  channels, films and order. **Menu ☰ on the start screen** opens the profile window: pick a profile,
+  add one, rename the active one (Fire TV's keyboard appears), delete one. With 2 or more profiles, a
+  **Cine se uită? / Who's watching?** window appears at every start.
+* **The main profile ("Principal") syncs with your provider account**, channels and films: what you
+  add or remove on the TV is sent to the provider at once, and what was changed elsewhere (another
+  device, the official app) arrives at the next start. The first sync combines both lists (nothing is
+  removed). Your own order, name/logo history and the greyed *unavailable* entries stay on the TV. If
+  the provider suddenly loses most of your favourites, the TV keeps them and sends them back. The other
+  profiles stay on this TV only (they are in the PC backup).
 * **Favourites survive provider changes.** Each one remembers its last 3 names and logos/posters,
   so it follows a channel that is renumbered, renamed, given a new logo or re-added. An SD channel
   that disappears moves to its HD version. One that can't be found is kept for 90 days, greyed out
@@ -122,7 +132,7 @@ Newest first. Each version contains everything from the versions below it.
   the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't
   available right now. Changing channel stops it.
 * **Version and build number** shown under the user ID on the start screen (for example
-  *Dinbox Reborn 2.6.1-fix11-beta (2060115)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060116)*).
 * **At start, in this order:** 1. checks GitHub for a newer version; 2. loads the provider's channel
   list and checks what changed since the last start (new, gone, renamed channels, broken entries);
   3. refreshes the favourites (follows the ones that moved or were renamed). If your favourites were

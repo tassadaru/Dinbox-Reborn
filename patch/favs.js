@@ -16,25 +16,59 @@
     function now() { return Date.now(); }
 
     // ------------------------------------------------------------------ store
-    var S;
-    function blank() { return { v: 1, imported: { ch: false, vod: false }, ch: [], vod: [] }; }
+    // v2: several favourite profiles (people on one TV). S.ch / S.vod / S.order are the ACTIVE profile's lists;
+    // S.profiles keeps every profile (the active one is written back on save). Profile 'p1' is the main profile:
+    // the only one synced with the provider account (S.sync = what the provider had at the last sync).
+    var S, MAIN = 'p1';
+    function blank() { return { v: 2, imported: { ch: false, vod: false }, profiles: [{ id: MAIN, name: 'Principal', ch: [], vod: [], order: null }], active: MAIN }; }
     try { S = JSON.parse(J.load() || 'null'); } catch (e) { S = null; }
-    if (!S || S.v !== 1 || !S.ch || !S.vod) S = blank();
+    if (S && S.v === 1 && S.ch && S.vod) {           // fix11 before profiles: everything becomes the main profile
+        S.profiles = [{ id: MAIN, name: 'Principal', ch: S.ch, vod: S.vod, order: S.order || null }];
+        S.active = MAIN; S.v = 2;
+        delete S.ch; delete S.vod; delete S.order;
+    }
+    if (!S || S.v !== 2 || !Array.isArray(S.profiles) || !S.profiles.length) S = blank();
     if (!S.imported) S.imported = { ch: false, vod: false };
+    function profile(id) { for (var i = 0; i < S.profiles.length; i++) if (S.profiles[i].id === id) return S.profiles[i]; return null; }
+    function useProfile(id) {                         // point S.ch / S.vod / S.order at a profile
+        var p = profile(id) || profile(MAIN) || S.profiles[0];
+        if (!p.ch) p.ch = []; if (!p.vod) p.vod = [];
+        S.active = p.id; S.ch = p.ch; S.vod = p.vod; S.order = p.order;
+        return p;
+    }
+    function storeBack() {                            // the active lists may have been replaced by filtering
+        var p = profile(S.active);
+        if (p) { p.ch = S.ch; p.vod = S.vod; p.order = S.order || null; }
+    }
+    useProfile(S.active);
 
     var saveTimer = null;
     function save() {
         if (saveTimer) return;
         saveTimer = setTimeout(function () {
             saveTimer = null;
-            try { J.save(JSON.stringify(S)); keepImages(); } catch (e) { log('save failed ' + e); }
+            try {
+                storeBack();
+                var o = {}; for (var k in S) if (S.hasOwnProperty(k) && k !== 'ch' && k !== 'vod' && k !== 'order') o[k] = S[k];
+                J.save(JSON.stringify(o)); keepImages();
+            } catch (e) { log('save failed ' + e); }
         }, 300);
     }
-    function keepImages() {
+    function keepImages() {                           // logos/posters of every profile stay
         var k = [];
-        S.ch.forEach(function (f) { f.logos.forEach(function (l) { k.push(l.k); }); });
-        S.vod.forEach(function (f) { f.posters.forEach(function (l) { k.push(l.k); }); });
+        storeBack();
+        S.profiles.forEach(function (p) {
+            (p.ch || []).forEach(function (f) { f.logos.forEach(function (l) { k.push(l.k); }); });
+            (p.vod || []).forEach(function (f) { f.posters.forEach(function (l) { k.push(l.k); }); });
+        });
         J.keep(k.join('\n'));
+    }
+    // run fn with another profile's lists as S.ch / S.vod / S.order, then switch back
+    function withProfile(id, fn) {
+        if (id === S.active) return fn();
+        var back = S.active;
+        storeBack(); useProfile(id);
+        try { return fn(); } finally { storeBack(); useProfile(back); }
     }
 
     // ------------------------------------------------------------------ helpers
@@ -329,6 +363,175 @@
         log('favourite moved ' + sel.id + ' to ' + (j + 1));
     }
 
+    // ------------------------------------------------------------------ main profile <-> provider account
+    // Three-way merge per channel/film: B = provider at the last sync, P = provider now, L = main profile now.
+    // P differs from B (changed on another device or in the official app) -> applied here; L differs from B
+    // (changed on this TV, not sent yet) -> sent to the provider. Changes on this TV are sent at once, so what
+    // the provider changed since is always the newer change. First sync: union (nothing removed on either side).
+    // If the provider dropped many favourites at once (3+ and half of them, or all of 2+), that is a provider reset, not a
+    // choice: ours are kept and sent back. Only the plain favourite on/off is synced; order, names/logos history
+    // and unavailable placeholders stay on the TV.
+    var URLS = { save: '/tvmiddleware/api/settings/save/', vset: '/tvmiddleware/api/video/settings/set/' }, VFLAG = 1;
+    function idSet(a) { var o = {}; (a || []).forEach(function (x) { o[+x] = 1; }); return o; }
+    function merge(kind, prov, local, inScope, addLocal, removeLocal) {
+        var first = !S.sync || !S.sync[kind], B = first ? {} : idSet(S.sync[kind]), P = idSet(prov), L = idSet(local);
+        var res = { first: first, added: 0, removed: 0, sent: 0, kept: 0 }, out = [], all = {};
+        [prov, local, first ? [] : S.sync[kind]].forEach(function (a) { a.forEach(function (x) { all[+x] = 1; }); });
+        var gone = 0, base = 0;
+        if (!first) Object.keys(B).forEach(function (k) { if (inScope(+k)) { base++; if (!P[k]) gone++; } });
+        var reset = (gone >= 3 && gone * 2 >= base) || (gone >= 2 && gone === base);   // lost many / all at once
+        Object.keys(all).forEach(function (k) {
+            var id = +k;
+            if (!inScope(id)) return;
+            var p = !!P[id], l = !!L[id], b = first ? p : !!B[id];
+            if (first) {
+                if (p && !l) { addLocal(id); res.added++; }
+                else if (l && !p) out.push([id, true]);
+                return;
+            }
+            if (p !== b && l === b) {
+                if (p) { addLocal(id); res.added++; }
+                else if (reset) { out.push([id, true]); res.kept++; }
+                else { removeLocal(id); res.removed++; }
+            } else if (l !== b && p === b) out.push([id, l]);
+        });
+        if (!S.sync) S.sync = {};
+        S.sync[kind] = prov.slice();
+        S.sync.t = now();
+        out.forEach(function (x) { push(kind, x[0], x[1]); });
+        res.sent = out.length;
+        save();
+        if (reset) log('sync: the provider lost ' + gone + ' of ' + base + ' ' + kind + ' favourites at once - kept ours and sending them back');
+        log('sync ' + kind + (first ? ' (first, merged both)' : '') + ': ' + res.added + ' added and ' + res.removed + ' removed from the provider, ' + res.sent + ' sent to it');
+        return res;
+    }
+    function syncChannels(prov) {
+        if (!S.imported.ch) return null;
+        var local = S.ch.filter(function (f) { return !f.miss; }).map(function (f) { return f.id; });
+        return merge('ch', prov, local, function (id) { return !!(LAST && LAST.byId[id]); },
+            function (id) { addChannel(id); }, function (id) { removeChannel(id); });
+    }
+    function syncFilms() {
+        if (!S.imported.vod) return;
+        var prov = [], page = 1;
+        (function next() {
+            passThrough(VIDEO_LIST, { favorited_only: 1, limit: 50, page: page, video_type: 'non_package' }, function (d) {
+                if (!d || +d.error || !Array.isArray(d.videos)) { log('sync films: provider list failed, next start'); return; }
+                d.videos.forEach(function (v) { VC[+v.id] = v; prov.push(+v.id); });
+                if (page * 50 < (+d.count || 0) && page < 50) { page++; next(); return; }
+                var res = withProfile(MAIN, function () {
+                    var local = S.vod.filter(function (f) { return !f.miss; }).map(function (f) { return f.id; });
+                    return merge('vod', prov, local, function () { return true; }, function (id) { addFilm(id); }, function (id) { removeFilm(id); });
+                });
+                if (res && (res.added || res.removed)) popup('Filme favorite sincronizate cu furnizorul: +' + res.added + ' / \u2212' + res.removed + '.', 4000);
+            });
+        })();
+    }
+    var pushQ = [], pushing = null;
+    function push(kind, id, on) {
+        if (!S.sync || id >= FAKE) return;        // before the first sync: the start-up sync sends everything
+        pushQ.push({ kind: kind, id: +id, on: !!on });
+        pump();
+    }
+    function pump() {
+        if (pushing || !pushQ.length) return;
+        var it = pushing = pushQ.shift(), url, params;
+        if (it.kind === 'ch') { url = URLS.save; params = {}; params[it.on ? 'favorite_channel' : 'unfavorite_channel'] = it.id; }
+        else { url = URLS.vset; params = { vid: it.id, is_favorited: typeof VFLAG === 'boolean' ? it.on : (typeof VFLAG === 'string' ? (it.on ? '1' : '0') : (it.on ? 1 : 0)) }; }
+        var t = setTimeout(function () { if (pushing === it) { pushing = null; pushQ = []; log('sync: no answer from the provider, retry at the next start'); } }, 15000);
+        try {
+            passThrough(url, params, function (d) {
+                clearTimeout(t);
+                if (pushing !== it) return;
+                pushing = null;
+                if (d && !+d.error) {
+                    var list = S.sync[it.kind] || (S.sync[it.kind] = []), i = list.indexOf(it.id);
+                    if (it.on && i < 0) list.push(it.id);
+                    if (!it.on && i >= 0) list.splice(i, 1);
+                    save();
+                    log('sync: ' + (it.kind === 'ch' ? 'channel ' : 'film ') + it.id + (it.on ? ' added to' : ' removed from') + ' the provider');
+                    pump();
+                } else { pushQ = []; log('sync: provider refused ' + JSON.stringify(params) + ', retry at the next start'); }
+            });
+        } catch (e) { clearTimeout(t); pushing = null; pushQ = []; log('sync push error ' + e); }
+    }
+    function sent(kind, id, on) { if (S.active === MAIN) push(kind, id, on); }
+
+    // ------------------------------------------------------------------ profiles (people on one TV)
+    function cleanName(n) { return String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24); }
+    function profileList() {
+        storeBack();
+        return S.profiles.map(function (p) {
+            return { id: p.id, name: p.name, main: p.id === MAIN, active: p.id === S.active,
+                ch: (p.ch || []).filter(function (f) { return !f.miss; }).length, vod: (p.vod || []).length };
+        });
+    }
+    function rebuildChannelLists() {           // the channel lists in the page, for the active profile
+        if (!LAST || !LAST.chans) return;
+        var lists = [LAST.chans], all = allArray();
+        if (all && all !== LAST.chans) lists.push(all);
+        var real = LAST.chans.filter(function (c) { return +c.id < FAKE; });
+        matchChannels(real);
+        var sample = real.length ? real[0].is_favorited : 1;
+        fakeMap = {};
+        var fakes = S.ch.filter(function (f) { return f.miss; }).map(function (f) { return fakeChannel(real[0], f, flagVal(sample, true)); });
+        lists.forEach(function (a) {
+            for (var i = a.length - 1; i >= 0; i--) if (+a[i].id >= FAKE) a.splice(i, 1);
+            fakes.forEach(function (c) { a.push(c); });
+        });
+        var ids = {}; S.ch.forEach(function (f) { if (!f.miss) ids[f.id] = 1; });
+        real.forEach(function (c) { c.is_favorited = flagVal(sample, ids[+c.id]); });
+        try { (all || []).forEach(function (c) { if (+c.id < FAKE) c.is_favorited = flagVal(sample, ids[+c.id]); }); } catch (e) { }
+        real.forEach(function (c) { delete c.__i; delete c.__h; });
+    }
+    function switchProfile(id, quiet) {
+        var p = profile(id);
+        if (!p) return;
+        if (id !== S.active) {
+            storeBack(); useProfile(id); save();
+            try { rebuildChannelLists(); } catch (e) { log('profile lists failed ' + e); }
+            refreshLists('profile ' + p.name, 'channel');
+            log('profile: ' + p.name + ' (' + S.ch.length + ' channels, ' + S.vod.length + ' films)');
+        }
+        if (!quiet) popup('Profil: ' + p.name, 2000);
+    }
+    function addProfile(name) {
+        if (S.profiles.length >= 8) { popup('Maximum 8 profiluri.', 3000); return; }
+        var id = 'p' + now().toString(36);
+        name = cleanName(name) || ('Profil ' + (S.profiles.length + 1));
+        S.profiles.push({ id: id, name: name, ch: [], vod: [], order: null });
+        save();
+        log('profile added: ' + name);
+        switchProfile(id);
+    }
+    function renameProfile(id, name) {
+        var p = profile(id); name = cleanName(name);
+        if (!p || !name) return;
+        p.name = name; save();
+        popup('Profil redenumit: ' + name, 2000);
+    }
+    function deleteProfile(id) {
+        var p = profile(id);
+        if (!p || id === MAIN) return;
+        if (S.active === id) switchProfile(MAIN, true);
+        S.profiles.splice(S.profiles.indexOf(p), 1);
+        save();
+        log('profile deleted: ' + p.name);
+        popup('Profil șters: ' + p.name, 2500);
+    }
+    function profileDialog(mode) {
+        try { if (J.profiles) { J.profiles(JSON.stringify(profileList()), mode); return true; } } catch (e) { log('profile dialog failed ' + e); }
+        return false;
+    }
+    var whoAsked = false;
+    function askWhoIsWatching() {               // once per start, when there are 2+ profiles, on the start screen
+        if (whoAsked || S.profiles.length < 2) return;
+        whoAsked = true;
+        var n = 0, t = setInterval(function () {
+            if (labelShown || ++n > 120) { clearInterval(t); if (labelShown) profileDialog('who'); }
+        }, 500);
+    }
+
     function listOf(d, key) { return d && Array.isArray(d[key]) ? d[key] : null; }
 
     // Startup step 2: what changed in the provider's channel list since the last start, and broken entries.
@@ -358,6 +561,7 @@
             (rep.broken || rep.dup ? ', ' + rep.broken + ' broken entries (no id or name), ' + rep.dup + ' duplicates' : ', nothing broken'));
         log('startup 3/3: favourites refreshed: ' + (fav - miss) + ' found, ' + miss + ' unavailable' +
             (MS ? ' (' + MS.moved + ' moved, ' + MS.renamed + ' renamed, ' + MS.logo + ' new logos, ' + MS.back + ' back, ' + MS.newMissing + ' newly unavailable)' : ''));
+        if (rep.sync && (rep.sync.added || rep.sync.removed)) popup('Favorite sincronizate cu furnizorul: +' + rep.sync.added + ' / \u2212' + rep.sync.removed + '.', 4000);
         if (!MS) return;
         var parts = [];
         if (MS.moved + MS.renamed) parts.push((MS.moved + MS.renamed) + (MS.moved + MS.renamed === 1 ? ' favorit urmărit (mutat/redenumit)' : ' favorite urmărite (mutate/redenumite)'));
@@ -379,14 +583,22 @@
             save();
             log('imported ' + S.ch.length + ' channel favourites from the provider; local from now on');
         }
-        var ids = matchChannels(chans);
+        var prov = [];                            // the provider's own favourites, before the flags are replaced
+        chans.forEach(function (c) { if (truthy(c.is_favorited)) prov.push(+c.id); });
         LAST = { byId: {}, chans: chans };
-        chans.forEach(function (c) { LAST.byId[+c.id] = c; c.is_favorited = flagVal(sample, ids[+c.id]); });
+        chans.forEach(function (c, i) { c.__i = i; LAST.byId[+c.id] = c; });
+        var sync = null;
+        if (S.active !== MAIN) withProfile(MAIN, function () { matchChannels(chans); sync = syncChannels(prov); });
+        matchChannels(chans);
+        if (S.active === MAIN) sync = syncChannels(prov);
+        if (rep) rep.sync = sync;
+        var ids = {}; S.ch.forEach(function (f) { if (!f.miss) ids[f.id] = 1; });
+        chans.forEach(function (c) { c.is_favorited = flagVal(sample, ids[+c.id]); });
         fakeMap = {};
         S.ch.forEach(function (f) { if (f.miss) chans.push(fakeChannel(chans[0], f, flagVal(sample, true))); });
         chans.forEach(function (c) { delete c.__i; delete c.__h; });
         log('channel list: ' + Object.keys(ids).length + ' favourites, ' + S.ch.filter(function (f) { return f.miss; }).length + ' unavailable; ' + J.stats());
-        if (rep) { startupDone = true; startupReport(rep); }   // the hook then syncs and orders the favourites (step 3)
+        if (rep) { startupDone = true; startupReport(rep); askWhoIsWatching(); setTimeout(syncFilms, 3000); }   // the hook then syncs and orders the favourites (step 3)
     }
 
     function localChannelIds() { return S.ch.filter(function (f) { return !f.miss; }).map(function (f) { return f.id; }); }
@@ -530,8 +742,9 @@
 
         // ---- writes: never sent to the provider
         if (/settings\/save\/?$/.test(p) && ('favorite_channel' in P || 'unfavorite_channel' in P)) {
-            if ('favorite_channel' in P) addChannel(+P.favorite_channel);
-            if ('unfavorite_channel' in P) removeChannel(+P.unfavorite_channel);
+            URLS.save = u;
+            if ('favorite_channel' in P) { addChannel(+P.favorite_channel); sent('ch', +P.favorite_channel, true); }
+            if ('unfavorite_channel' in P) { removeChannel(+P.unfavorite_channel); sent('ch', +P.unfavorite_channel, false); }
             if (own(P, ['favorite_channel', 'unfavorite_channel'])) {
                 var rest = {}; for (var k in P) if (k !== 'favorite_channel' && k !== 'unfavorite_channel') rest[k] = P[k];
                 return { forward: rest };
@@ -541,7 +754,9 @@
             return { done: true };
         }
         if (/video\/settings\/set\/?$/.test(p) && 'is_favorited' in P) {
+            URLS.vset = u; VFLAG = P.is_favorited;
             if (truthy(P.is_favorited)) addFilm(+P.vid); else removeFilm(+P.vid);
+            sent('vod', +P.vid, truthy(P.is_favorited));
             if (own(P, ['vid', 'is_favorited'])) {
                 var r2 = {}; for (var k2 in P) if (k2 !== 'is_favorited') r2[k2] = P[k2];
                 refreshLists('film favourite', 'film');
@@ -559,7 +774,9 @@
                 var n = 0;
                 list.forEach(function (it) {
                     if (!('is_favorited' in it)) return;
-                    if (truthy(it.is_favorited) || it.is_favorited === true) addChannel(+it.channel_id); else removeChannel(+it.channel_id);
+                    var on = truthy(it.is_favorited) || it.is_favorited === true;
+                    if (on) addChannel(+it.channel_id); else removeChannel(+it.channel_id);
+                    sent('ch', +it.channel_id, on);
                     delete it.is_favorited; n++;
                 });
                 log('edit list: ' + n + ' favourite changes kept on the TV; hidden/parental settings forwarded');
@@ -725,6 +942,7 @@
     }
     // Version and build number under the user ID on the start screen. The label is put INTO the page's top bar,
     // right below the ID, so it is shown and hidden together with it (no guessing which screen is on display).
+    var labelShown = false;   // the start screen is on display (the user ID with the version under it)
     (function versionLabel() {
         var text = '';
         try { text = J.version ? J.version() : ''; } catch (e) { }
@@ -749,6 +967,7 @@
         function place() {
             try {
                 var id = findId();
+                labelShown = !!id;
                 if (!id) return;
                 var parent = id.parentNode;
                 if (!lbl) {
@@ -799,6 +1018,7 @@
                 var sc = d.getCurrentScreen ? d.getCurrentScreen() : null;
                 var pop = d.getCurrentPopupScreen ? d.getCurrentPopupScreen() : null, popOpen = false;
                 try { popOpen = !!(pop && pop.getId && Helper.isVisible(pop.getId())); } catch (e) { }
+                if (+code === 82 && !popOpen && labelShown && profileDialog('menu')) return;   // start screen: profiles
                 if (sc && !popOpen && inFavourites(sc) && typeof sc.getSelectedChannel === 'function') {
                     code = +code;
                     if (code === 82) { var o = orderState(); setOrderMode(ORDER_CYCLE[(ORDER_CYCLE.indexOf(o.mode) + 1) % ORDER_CYCLE.length]); return; }
@@ -810,7 +1030,7 @@
         };
         W.__dfx = 1;
         window.onAppKeyEvent = W;
-        log('remote keys hooked (Favorites: menu = order, rewind/forward = move)');
+        log('remote keys hooked (start screen: menu = profiles; Favorites: menu = order, rewind/forward = move)');
         return true;
     }
     if (!patchAppKeys()) { var ak = 0, ai = setInterval(function () { if (patchAppKeys() || ++ak > 240) clearInterval(ai); }, 500); }
@@ -905,8 +1125,19 @@
         // centered message from the Java side (player): ms = how long, 0 = until hidden
         note: function (msg, ms) { try { centerNote(String(msg), +ms); } catch (e) { } },
         hideNote: function () { try { hideNote(); } catch (e) { } },
+        // profile window (Java): select / add / rename / delete
+        onProfile: function (action, id, name) {
+            try {
+                if (action === 'select') switchProfile(String(id));
+                else if (action === 'add') addProfile(name);
+                else if (action === 'rename') renameProfile(String(id), name);
+                else if (action === 'delete') deleteProfile(String(id));
+            } catch (e) { log('profile action failed ' + e); }
+        },
         // for tests and diagnostics
-        _store: function () { return S; },
+        _store: function () { storeBack(); return S; },
+        _profiles: { list: profileList, add: addProfile, switchTo: switchProfile, rename: renameProfile, del: deleteProfile },
+        _syncFilms: syncFilms,
         _match: matchChannels,
         _onChannelList: onChannelList,
         _wrap: wrap,

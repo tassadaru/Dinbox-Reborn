@@ -447,3 +447,33 @@ official Dinbox (which Android refuses over a build signed with another key).
   * Same package and signing key, so the update keeps the login, settings and favourites.
 * Log: `adb logcat -s DinboxFix | grep update:`.
 
+## 14. fix11-beta: favourite profiles, main profile synced with the provider (`patch/0012-self-update.diff`)
+
+**Store v2** (`favs.js`, prefs `dinboxfix_favourites` / `store`): `{v:2, imported, profiles:[{id, name, ch, vod,
+order}], active, sync:{ch:[], vod:[], t}, snap, hints}`. `p1` is the main profile ("Principal"). The active
+profile's lists are used as `S.ch / S.vod / S.order` by all the favourites code (unchanged from v1); `save()`
+writes them back into `profiles[]` (`storeBack()`); `withProfile(id, fn)` runs code on another profile.
+A v1 store (fix11 before profiles) becomes profile `p1`. `keepImages()` keeps the logos/posters of every
+profile. Switching profile rebuilds the page's channel lists in place (flags, greyed placeholders,
+favourites order) and refreshes the lists.
+
+**Windows** (`dinboxfix.Profiles`, native `AlertDialog`, dark device theme): `DfxFav.profiles(json, mode)`;
+`who` = "Cine se uită? / Who's watching?" (at start, 2+ profiles, when the start screen is on display),
+`menu` = Menu (`onAppKeyEvent(82)`) on the start screen (the version label is visible): profiles with counts,
+new (EditText, Fire TV keyboard), rename the active one, delete one (not `p1`, with confirmation). Answers
+go back as `DfxFavs.onProfile(action, id, name)`. `dinboxfix.Dialogs` shows one native window at a time
+(queue; follow-up windows from a button open at once); the update windows use it too.
+
+**Sync of `p1` with the provider account** (channels and films): for every id, B = provider at the last
+sync (`S.sync`), P = provider now, L = main profile now. P != B and L == B: changed elsewhere, applied here.
+L != B and P == B: changed here and not sent yet, sent now. Both changed: same result. First sync (no B):
+union both ways. A provider loss of 3+ favourites and at least half (or all of 2+) since the last sync is
+a reset (the "lost favourites" problem fix11 solves), not a choice: ours are kept and sent back. Channels:
+P = the raw `is_favorited` flags of each `channel/list` answer (read before they are replaced), only ids
+present in the list count. Films: P = a paged `video/list?favorited_only=1` 3 s after the start-up list.
+Sending: `settings/save {favorite_channel|unfavorite_channel: id}` and `video/settings/set {vid,
+is_favorited}` (same URL and value type the portal used), one at a time through the unwrapped request,
+B updated on each success; a refusal or no answer in 15 s stops the queue until the next start. Changes on
+this TV in profiles other than `p1` are never sent. Logs: `sync ch|vod: ...`, `sync: channel N added to the
+provider`, `profile: ...`.
+

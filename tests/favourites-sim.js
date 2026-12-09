@@ -3,7 +3,7 @@ let store='', thumbs={}, logs=[], hashes={}, clock=Date.parse('2026-12-05T12:00:
 const realNow=Date.now; Date.now=()=>clock;
 global.location={protocol:'https:',host:'portal.example'};
 global.window=global;
-global.setTimeout=(f)=>{f();return 1}; global.setInterval=()=>1;
+global.setTimeout=(f,ms)=>{if(!(ms>=1000))f();return 1}; global.clearTimeout=()=>{}; global.setInterval=()=>1;   // short timers run at once; long ones (timeouts) never fire
 global.DfxFav={load:()=>store,save:j=>{store=j},log:s=>logs.push(s),
  thumb:(k,u)=>{thumbs[k]=u; hashes[u]=hashes[u]||('h'+u).padEnd(16,'0').slice(0,16); setTimeout(()=>DfxFavs.onThumb(k,'0000000000000000'))},
  hashOf:u=>'', hashUrls:()=>{}, img:(k,g)=>'data:grey,'+k, keep:()=>{}, stats:()=>'stats', thumbHash:()=>''};
@@ -12,6 +12,8 @@ global.App={data:{request:(u,p,cb)=>{sent.push([u,JSON.stringify(p)]); cb&&cb(se
 let server={channels:[], videos:[]};
 function serverAnswer(u,p){ if(/video\/list/.test(u)){ let v=server.videos.filter(x=>p.favorited_only?x.is_favorited:(!p.search||x.name.includes(p.search))); return {error:0,count:v.length,videos:JSON.parse(JSON.stringify(v)).slice(0,p.limit||20)} }
  if(/channel\/list/.test(u)) return {error:0,channels:JSON.parse(JSON.stringify(server.channels))};
+ if(/settings\/save/.test(u)){ if('favorite_channel' in p) server.channels.forEach(c=>{if(c.id==p.favorite_channel)c.is_favorited=1}); if('unfavorite_channel' in p) server.channels.forEach(c=>{if(c.id==p.unfavorite_channel)c.is_favorited=0}); return {error:0} }
+ if(/video\/settings\/set/.test(u)){ server.videos.forEach(v=>{if(v.id==p.vid)v.is_favorited=p.is_favorited?1:0}); return {error:0} }
  if(/video\/detail/.test(u)){ let v=server.videos.find(x=>x.id==p.vid); return v?Object.assign({error:0},v):{error:404} }
  return {error:0}; }
 function ch(id,name,icon){return {id,name,icon:icon||('/logo/'+name.replace(/\W/g,'')+'.png'),is_favorited:0,show_in_all:1,url:'http://stream/'+id,program_name:'News',number:0}}
@@ -27,10 +29,10 @@ server.channels[0].is_favorited=1; server.channels[1].is_favorited=1;
 let L=load();
 check('import 2 channel favourites', S().ch.length===2 && S().imported.ch, S().ch);
 check('flags after import', fav(L).join()==='10:Pro TV,184:HBO 3 HD', fav(L));
-// 2 add via settings/save: answered locally, never sent
+// 2 add via settings/save: answered locally; the main profile sends it to the provider once (sync)
 sent=[]; let r; App.data.request('/tvmiddleware/api/settings/save/',{favorite_channel:185},d=>r=d);
-check('add answered locally', r&&r.error===0 && sent.length===0, sent);
-server.channels.forEach(c=>c.is_favorited=0); // server forgets: must not matter
+check('add answered locally, synced once', r&&r.error===0 && sent.length===1 && /favorite_channel":185/.test(sent[0][1]), sent);
+server.channels.forEach(c=>c.is_favorited=0); // the provider loses all favourites at once: a reset, ours are kept
 L=load(); check('local flags win over server', fav(L).join()==='10:Pro TV,184:HBO 3 HD,185:Eurosport 4K', fav(L));
 // 3 reorder
 server.channels.reverse(); L=load(); check('reorder keeps favourites', fav(L).length===3, fav(L));
@@ -96,6 +98,7 @@ App.data.request('/tvmiddleware/api/video/settings/set/',{vid:900,is_favorited:0
 check('film removed', !S().vod.some(x=>x.id===900));
 // combined settings call keeps other keys
 sent=[]; App.data.request('/tvmiddleware/api/settings/save/',{favorite_channel:7010,timezone:2},()=>{});
-check('other settings still sent, favourite stripped', sent.length===1 && !/favorite/.test(sent[0][1]) && /timezone/.test(sent[0][1]), sent);
+let tz=sent.filter(x=>/timezone/.test(x[1]));
+check('other settings still sent, favourite stripped', tz.length===1 && !/favorite/.test(tz[0][1]), sent);
 const size=store.length; console.log('store bytes',size,'channels',S().ch.length,'films',S().vod.length);
 console.log(`${ok} passed, ${bad} failed`); console.log(logs.join('\n'));

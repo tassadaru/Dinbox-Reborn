@@ -126,11 +126,16 @@ public final class Favs {
         if (inst != null) inst.callJs("window.DfxFavs&&DfxFavs.note(" + jsString(msg) + "," + ms + ")");
     }
 
+    /** Run a line of script in the portal page (answers from the native windows). */
+    static void js(String code) {
+        if (inst != null) inst.callJs(code);
+    }
+
     public static void hideNote() {
         if (inst != null) inst.callJs("window.DfxFavs&&DfxFavs.hideNote()");
     }
 
-    private static String jsString(String s) {
+    static String jsString(String s) {
         StringBuilder b = new StringBuilder("\"");
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -172,6 +177,12 @@ public final class Favs {
     }
 
     /** Start screen label: "update available" text (and the update dialog once per app start), see Updater. */
+    /** Favourite profiles window: mode "who" (at start) or "menu" (Menu on the start screen); see Profiles. */
+    @JavascriptInterface
+    public void profiles(String json, String mode) {
+        try { Profiles.show(view, json, mode); } catch (Throwable t) { Log.w(TAG, "profiles failed", t); }
+    }
+
     @JavascriptInterface
     public String updateState() {
         try { return Updater.state(); } catch (Throwable t) { return "done"; }
