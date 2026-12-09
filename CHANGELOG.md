@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix11-beta | 2060119 | *soon* | 9 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix11-beta | 2060120 | *soon* | 9 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
@@ -23,7 +23,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix11-beta (versionCode 2060119) - 9 Dec 2026 - latest release (beta)
+## 2.6.1-fix11-beta (versionCode 2060120) - 9 Dec 2026 - latest release (beta)
 Download: [Dinbox-2.6.1-fix11-beta.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk)
 Also contains everything from fix1 to fix10 (below).
 
@@ -58,7 +58,12 @@ Also contains everything from fix1 to fix10 (below).
   flag). Play = the screen's `key_enter` (else a synthetic OK). Short OK unchanged (plays). Favorites is checked
   before the start screen (on some boxes the user ID stays visible in the lists), for hold OK and Menu; on the
   start screen hold OK with nothing highlighted opens the profiles, and the item menu there has a Profiles line.
-  Menu and ⏪ ⏩ stay as Fire TV shortcuts. Tip text v4. Test: `tests/remote-sim.js` (25 cases).
+  Menu and ⏪ ⏩ stay as Fire TV shortcuts. Tip text v4.
+  Grid layout (Google TV Streamer, Xiaomi show Favorites as tiles): moving is by channel id (`moveFav`), and
+  the highlight is brought back by checking `getSelectedChannel()` after each key (up/down, else left/right,
+  else one row and along it), so up/down that jump a whole row no longer move a different channel next time.
+  Move mode takes all four arrows (DOM 37–40 and Android 19–22); menu Up/Down = one step, then move mode.
+  Test: `tests/remote-sim.js` (32 cases, incl. a 3-column grid).
 * **Favourite profiles + provider sync** (`favs.js` store v2, `dinboxfix.Profiles`, `dinboxfix.Dialogs`): the
   store keeps `profiles[]` (`p1` = main), the active profile's lists are `S.ch/S.vod/S.order`; v1 stores
   become profile "Principal". Menu (82) on the start screen opens a native profile window (select / new /

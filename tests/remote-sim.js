@@ -75,12 +75,15 @@ cursor = 0; onLongKeyEnter(); DfxFavs.onChoice(last().k, 1);
 check('Move menu has 6 lines', last().items.length === 6 && /Up/.test(last().items[0]) && /top/.test(last().items[2]) && /Free move/.test(last().items[4]) && /Sort/.test(last().items[5]), last().items);
 DfxFavs.onChoice(last().k, 1);   // Down
 check('Down: one step, cursor follows', ids() === '20,10,30' && cursor === 1, [ids(), cursor]);
+check('after menu Down, still in move mode (arrows keep moving)', /OK = gata/.test(note.textContent), note.textContent);
+key('keyup', 13); key('keydown', 13); key('keyup', 13);   // OK = done
 onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 3);   // To the bottom
 check('To the bottom', ids() === '20,30,10' && cursor === 2, [ids(), cursor]);
 onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 2);   // To the top
 check('To the top', ids() === '10,20,30' && cursor === 0, [ids(), cursor]);
 onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 0);   // Up at the top
 check('Up at the top: "already first"', /deja primul/.test(note.textContent), note.textContent);
+key('keyup', 13); key('keydown', 13); key('keyup', 13);
 check('order switched to custom', DfxFavs._store().order.mode === 'custom', DfxFavs._store().order);
 
 // 4 Free move with up/down, OK ends; the portal never sees those keys
@@ -125,6 +128,39 @@ category = 'favorites'; DfxFavs._setLabelShown(true); favList = L.channels.filte
 const before = DfxFavs._store().order.mode; profileWin.length = 0;
 onAppKeyEvent(82);
 check('Menu in Favorites = order, not profiles', profileWin.length === 0 && DfxFavs._store().order.mode !== before, [before, DfxFavs._store().order.mode, profileWin]);
+
+// 10 Favorites as a GRID (Google TV Streamer / Xiaomi): 3 tiles per row, up/down jump a whole row,
+//    left/right one tile without wrapping. Free move must keep moving the SAME channel and keep the highlight on it.
+(function gridTest() {
+  const COLS = 3;
+  const grid = [101, 102, 103, 104, 105, 106, 107].map(id => ({ id, name: 'G' + id, number: id, is_favorited: 1 }));
+  let gc = 0;
+  const g = {
+    getSelectedCategory: () => ({ id: 'favorites' }), getSelectedChannel: () => grid[gc], key_enter() {},
+    key_up() { if (gc - COLS >= 0) gc -= COLS; }, key_down() { if (gc + COLS < grid.length) gc += COLS; },
+    key_left() { if (gc % COLS > 0) gc--; }, key_right() { if (gc % COLS < COLS - 1 && gc + 1 < grid.length) gc++; },
+    refreshChannelsMenu() {}, refreshChannelList() {},
+  };
+  const oldScreen = App.display.getCurrentScreen, oldList = App.data.getProgramCategoryChannelList;
+  App.display.getCurrentScreen = () => g;
+  App.data.getProgramCategoryChannelList = id => id === 'favorites' ? grid : null;
+  const gids = () => grid.map(c => c.id).join(',');
+  gc = 0; onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 4); key('keyup', 13);
+  for (let n = 0; n < 6; n++) { key('keydown', 40); key('keyup', 40); }
+  check('grid: free move takes the same channel from first to last', gids() === '102,103,104,105,106,107,101', gids());
+  check('grid: highlight stays on the moved channel', grid[gc].id === 101, [gc, grid[gc].id]);
+  key('keydown', 37); key('keyup', 37);
+  check('grid: left = one position earlier, highlight follows', gids() === '102,103,104,105,106,101,107' && grid[gc].id === 101, [gids(), grid[gc].id]);
+  key('keydown', 13); key('keyup', 13);
+  gc = 2; onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 1);   // menu "Down": one step, then keep moving
+  check('grid: menu Down moves one step across the row end', gids() === '102,103,105,104,106,101,107' && grid[gc].id === 104, [gids(), grid[gc] && grid[gc].id]);
+  key('keyup', 13); key('keydown', 40); key('keyup', 40);
+  check('grid: after menu Down the arrows keep moving it', gids() === '102,103,105,106,104,101,107' && grid[gc].id === 104, [gids(), grid[gc].id]);
+  key('keydown', 13); key('keyup', 13);
+  gc = 5; onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 2);   // To the top
+  check('grid: to the top, highlight on it', grid[0].id === 101 && gc === 0, [gids(), gc]);
+  App.display.getCurrentScreen = oldScreen; App.data.getProgramCategoryChannelList = oldList;
+})();
 
 // 9 start screen: nothing highlighted -> profiles
 App.display.getCurrentScreen = () => ({ getSelectedCategory: () => null });

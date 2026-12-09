@@ -488,6 +488,12 @@ are taken by the system). Rule (9 Dec 2026): a short OK always plays; holding OK
   (the 4 orders, current one ticked). Moving switches to the custom order.
 * **Any other list** (channels, films): **Play** and **Add to favourites** or **Remove from favourites**,
   chosen from the item's (local) `is_favorited`. Add/Remove is the same toggle as before.
+* **List or grid:** on Fire TV Favorites is a vertical list; on the Google TV Streamer and Xiaomi Mi Box it is
+  a grid of tiles, where up/down jump a whole row. Moves are done by channel id (`moveFav(sc, id, how)`, how =
+  ±1 / top / bottom); then `follow()` puts the highlight back on that id, checking `getSelectedChannel()` after
+  each key: up/down, else left/right (undoing a wrong key), else one row and along it; `followFar()` for
+  top/bottom. Move mode remembers the id, so even if the highlight can't follow, the next arrow moves the same
+  channel. All four arrows (37–40, Android 19–22): ◀ ▲ earlier, ▶ ▼ later. Menu Up/Down = one step, then move mode.
 * **Play** = the screen's own OK handler (`key_enter`, else `key_ok`/`key_center`/`enter`, else a synthetic
   OK key event).
 * Windows: `DfxFav.choose(title, items, key)` → `Profiles.choose` (native list, through `Dialogs`) →

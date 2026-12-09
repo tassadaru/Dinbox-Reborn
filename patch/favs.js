@@ -285,7 +285,7 @@
         number: 'ca în lista canalelor',
         name: 'după nume (A–Z)',
         date: 'după data adăugării (cele mai noi primele)',
-        custom: 'personalizată (⏪ ⏩ mută canalul)'
+        custom: 'personalizată'
     };
     var ORDER_CYCLE = ['number', 'name', 'date', 'custom'];
     function orderState() {
@@ -345,47 +345,61 @@
         log('favourites order: ' + mode);
         refreshLists('order', 'channel');
     }
-    function moveFavouriteTo(sc, where) {
-        var fav = favArray(), sel = null;
-        try { sel = sc.getSelectedChannel(); } catch (e) { }
-        if (!fav || !sel) return;
+    // Moving a favourite: by its id (not by the highlight), then the highlight is brought back onto it. Favorites
+    // can be a vertical list (Fire TV) or a grid of tiles (Google TV Streamer, Xiaomi): up/down move one item in a
+    // list but a whole row in a grid, so every step is checked with getSelectedChannel() and corrected.
+    function selId(sc) { try { var c = sc.getSelectedChannel(); return c ? +c.id : null; } catch (e) { return null; } }
+    function press(sc, fn) { try { if (typeof sc[fn] === 'function') { sc[fn](); return true; } } catch (e) { } return false; }
+    var OPP = { key_up: 'key_down', key_down: 'key_up', key_left: 'key_right', key_right: 'key_left' };
+    function follow(sc, id, dir) {
+        if (selId(sc) === id) return true;
+        var tries = dir < 0 ? ['key_up', 'key_left'] : ['key_down', 'key_right'];
+        for (var t = 0; t < tries.length; t++) {
+            if (!press(sc, tries[t])) continue;
+            if (selId(sc) === id) return true;
+            press(sc, OPP[tries[t]]);                                   // wrong way: back
+        }
+        // grid, end of a row: one row up/down, then along the row
+        var v = dir < 0 ? 'key_up' : 'key_down', h = dir < 0 ? 'key_right' : 'key_left';
+        if (press(sc, v)) {
+            for (var n = 0; n < 12 && selId(sc) !== id; n++) { var before = selId(sc); press(sc, h); if (selId(sc) === before) break; }
+            if (selId(sc) === id) return true;
+        }
+        return false;
+    }
+    function followFar(sc, id, dir, steps) {                         // to the top / bottom
+        var v = dir < 0 ? 'key_up' : 'key_down', h = dir < 0 ? 'key_left' : 'key_right';
+        for (var n = 0; n < steps + 2 && selId(sc) !== id; n++) { var b = selId(sc); press(sc, v); if (selId(sc) === b) break; }
+        for (var m = 0; m < steps + 2 && selId(sc) !== id; m++) { var b2 = selId(sc); press(sc, h); if (selId(sc) === b2) break; }
+        return selId(sc) === id;
+    }
+    // how: -1 / +1 (one step), 'top', 'bottom'. Returns the channel name and new position, or null.
+    function moveFav(sc, id, how, inMoveMode) {
+        var fav = favArray();
+        if (!fav || id == null) return null;
         var real = fav.filter(function (c) { return +c.id < FAKE; });
-        var i = -1; for (var k = 0; k < real.length; k++) if (+real[k].id === +sel.id) { i = k; break; }
-        if (i < 0) return;
-        var j = where === 'top' ? 0 : real.length - 1;
-        if (i === j) { popup(j === 0 ? 'Este deja primul' : 'Este deja ultimul'); return; }
+        var i = -1; for (var k = 0; k < real.length; k++) if (+real[k].id === +id) { i = k; break; }
+        if (i < 0) return null;
+        var j = how === 'top' ? 0 : how === 'bottom' ? real.length - 1 : i + how;
+        var name = String(real[i].name || '');
+        if (j < 0 || j >= real.length || j === i) {
+            var edge = (j <= 0 && (how === 'top' || how < 0)) ? 'Este deja primul' : 'Este deja ultimul';
+            if (inMoveMode) centerNote(edge + '\n' + MOVE_HINT, 0); else popup(edge);
+            return null;
+        }
         var t = real.splice(i, 1)[0]; real.splice(j, 0, t);
         var o = orderState(); o.mode = 'custom'; o.custom = real.map(function (c) { return +c.id; });
         save();
         orderFavourites();
         try { sc.refreshChannelsMenu(true); } catch (e) { }
-        for (var n = Math.abs(j - i); n > 0; n--) { try { if (j < i) sc.key_up(); else sc.key_down(); } catch (e) { } }   // the cursor follows
-        popup(String(sel.name) + ' \u2013 poziția ' + (j + 1) + ' din ' + real.length);
-        log('favourite moved ' + sel.id + ' to ' + (j + 1));
-    }
-    function moveFavourite(sc, dir, inMoveMode) {
-        var fav = favArray(), sel = null;
-        try { sel = sc.getSelectedChannel(); } catch (e) { }
-        if (!fav || !sel) return;
-        var real = fav.filter(function (c) { return +c.id < FAKE; });
-        var i = -1; for (var k = 0; k < real.length; k++) if (+real[k].id === +sel.id) { i = k; break; }
-        var j = i + dir;
-        if (i < 0 || j < 0 || j >= real.length) {
-            var edge = dir < 0 ? 'Este deja primul' : 'Este deja ultimul';
-            if (inMoveMode) centerNote(edge + '\n' + MOVE_HINT, 0); else popup(edge);
-            return;
-        }
-        var t = real[i]; real[i] = real[j]; real[j] = t;
-        var o = orderState(); o.mode = 'custom'; o.custom = real.map(function (c) { return +c.id; });
-        save();
-        orderFavourites();
-        try { sc.refreshChannelsMenu(true); } catch (e) { }
-        try { if (dir < 0) sc.key_up(); else sc.key_down(); } catch (e) { }   // the cursor follows the channel
-        var where = String(sel.name) + ' \u2013 poziția ' + (j + 1) + ' din ' + real.length;
+        var ok = Math.abs(j - i) === 1 ? follow(sc, +id, j - i) : followFar(sc, +id, j < i ? -1 : 1, Math.abs(j - i));
+        var where = name + ' – poziția ' + (j + 1) + ' din ' + real.length;
         if (inMoveMode) centerNote(where + '\n' + MOVE_HINT, 0); else popup(where);
-        log('favourite moved ' + sel.id + ' to ' + (j + 1));
+        log('favourite moved ' + id + ' to ' + (j + 1) + (ok ? '' : ' (highlight not on it)'));
+        return where;
     }
-
+    // Fire TV rewind/forward: the highlighted channel, one step
+    function moveFavourite(sc, dir) { return moveFav(sc, selId(sc), dir, false); }
     // ------------------------------------------------------------------ main profile <-> provider account
     // Three-way merge per channel/film: B = provider at the last sync, P = provider now, L = main profile now.
     // P differs from B (changed on another device or in the official app) -> applied here; L differs from B
@@ -972,10 +986,9 @@
         var o = orderState();
         choose('Mută: ' + String(ch.name || '') + ' / Move', ['▲  Mai sus / Up', '▼  Mai jos / Down', '⤒  Primul / To the top', '⤓  Ultimul / To the bottom',
             '↕  Mutare liberă cu ▲ ▼ / Free move', '⇅  Ordine automată (acum: ' + ORDER_NAMES[o.mode] + ') / Sort'], function (i) {
-            if (i === 0) moveFavourite(sc, -1);
-            else if (i === 1) moveFavourite(sc, +1);
-            else if (i === 2) moveFavouriteTo(sc, 'top');
-            else if (i === 3) moveFavouriteTo(sc, 'bottom');
+            if (i === 0 || i === 1) { startMove(sc, ch, true); moveFav(sc, +ch.id, i === 0 ? -1 : +1, true); }   // then keep moving with the arrows
+            else if (i === 2) moveFav(sc, +ch.id, 'top');
+            else if (i === 3) moveFav(sc, +ch.id, 'bottom');
             else if (i === 4) startMove(sc, ch);
             else if (i === 5) chooseOrder();
         });
@@ -999,9 +1012,10 @@
     }
     // Move mode: up/down move the highlighted favourite, OK (or any other key) ends it.
     var moveMode = null, swallowUp = 0;
-    var MOVE_HINT = '\u25b2 \u25bc mută \u00b7 OK = gata';
-    function startMove(sc, ch) {
-        moveMode = { sc: sc, t: now() };
+    var MOVE_HINT = '\u25c0 \u25b2 \u25bc \u25b6 mută \u00b7 OK = gata';
+    function startMove(sc, ch, quiet) {
+        moveMode = { sc: sc, t: now(), id: +ch.id };
+        if (quiet) return;
         centerNote('Mutare: ' + String(ch.name || '') + '\n' + MOVE_HINT, 0);
         log('move mode on for ' + ch.id);
     }
@@ -1012,6 +1026,7 @@
         if (!quiet) popup('Ordinea a fost salvată.', 1500);
         log('move mode off');
     }
+    var EARLIER = { 37: 1, 38: 1, 19: 1, 21: 1 }, LATER = { 39: 1, 40: 1, 20: 1, 22: 1 };
     function moveKeys(e) {
         if (!moveMode) {
             if (swallowUp && e.type === 'keyup' && now() - swallowUp < 800) { e.preventDefault(); e.stopImmediatePropagation(); }
@@ -1020,11 +1035,11 @@
         var k = e.keyCode, sc = null;
         try { sc = App.display.getCurrentScreen(); } catch (x) { }
         if (!sc || !inFavourites(sc) || now() - moveMode.t > 120000) { endMove(true); return; }
-        if (k === 38 || k === 40 || k === 13 || k === 23) {
+        if (EARLIER[k] || LATER[k] || k === 13 || k === 23) {
             e.preventDefault(); e.stopImmediatePropagation();
             if (e.type !== 'keydown') return;
             moveMode.t = now();
-            if (k === 38 || k === 40) moveFavourite(sc, k === 38 ? -1 : 1, true);
+            if (EARLIER[k] || LATER[k]) moveFav(sc, moveMode.id, EARLIER[k] ? -1 : +1, true);
             else { endMove(); swallowUp = now(); }
             return;
         }

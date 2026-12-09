@@ -128,7 +128,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   |---|---|---|
   | Orice listă de canale sau filme | **OK** | Redă (întotdeauna) |
   | Orice listă de canale sau filme | **OK ținut apăsat** (cam o jumătate de secundă) | Un meniu: **Redă**, **Adaugă la favorite** sau **Elimină din favorite** (după caz) |
-  | Favorite (canale) | **OK ținut apăsat** | Un meniu: **Redă**, **Mută…** (Mai sus, Mai jos, Primul, Ultimul, Mutare liberă cu ▲ ▼ și OK = gata, Ordine automată: listă / nume / dată / personalizată), **Elimină**. Merge cu orice telecomandă (Xiaomi Mi Box, Google TV Streamer, ...) |
+  | Favorite (canale) | **OK ținut apăsat** | Un meniu: **Redă**, **Mută…** (Mai sus sau Mai jos, apoi continui cu săgețile, Primul, Ultimul, Mutare liberă cu săgețile și OK = gata, Ordine automată: listă / nume / dată / personalizată; merge și când Favorite e o listă, și când e o grilă de casete), **Elimină**. Merge cu orice telecomandă (Xiaomi Mi Box, Google TV Streamer, ...) |
   | Favorite (canale) | **Meniu ☰** (telecomanda Fire TV) | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
   | Favorite (canale) | **⏪ / ⏩** (telecomanda Fire TV) | Mută canalul selectat în sus / în jos (trece la ordinea personalizată) |
 
@@ -143,7 +143,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e
   disponibil acum. Schimbarea canalului oprește numărătoarea.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start (de exemplu
-  *Dinbox Reborn 2.6.1-fix11-beta (2060119)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060120)*).
 * **La pornire, în această ordine:** 1. verifică pe GitHub dacă există o versiune nouă; 2. încarcă
   lista de canale de la furnizor și verifică ce s-a schimbat față de pornirea anterioară (canale noi,
   dispărute, redenumite, intrări stricate); 3. reîmprospătează favoritele (le urmează pe cele mutate

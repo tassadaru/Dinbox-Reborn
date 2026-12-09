@@ -315,7 +315,7 @@ pe acest televizor.
 |---|---|---|
 | Orice listă de canale sau filme | **OK** | Redă (întotdeauna) |
 | Orice listă de canale sau filme | **OK ținut apăsat** (cam o jumătate de secundă) | Un meniu: **Redă**, **Adaugă la favorite** sau **Elimină din favorite** (după caz) |
-| Favorite (canale) | **OK ținut apăsat** | Un meniu: **Redă**, **Mută…** (Mai sus, Mai jos, Primul, Ultimul, Mutare liberă cu ▲ ▼ și OK = gata, Ordine automată: listă / nume / dată / personalizată), **Elimină**. Merge cu orice telecomandă (Xiaomi Mi Box, Google TV Streamer, ...) |
+| Favorite (canale) | **OK ținut apăsat** | Un meniu: **Redă**, **Mută…** (Mai sus sau Mai jos, apoi continui cu săgețile, Primul, Ultimul, Mutare liberă cu săgețile și OK = gata, Ordine automată: listă / nume / dată / personalizată; merge și când Favorite e o listă, și când e o grilă de casete), **Elimină**. Merge cu orice telecomandă (Xiaomi Mi Box, Google TV Streamer, ...) |
 | Favorite (canale) | **Meniu ☰** (telecomanda Fire TV) | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
 | Favorite (canale) | **⏪ / ⏩** (telecomanda Fire TV) | Mută canalul selectat în sus / în jos |
 | Ecranul de start | **Meniu ☰**, sau **OK ținut apăsat** fără nimic selectat | Profiluri: alegi, adaugi, redenumești, ștergi (pe ecranul de start, meniul OK ținut apăsat are și linia Profiluri) |
