@@ -345,6 +345,24 @@
         log('favourites order: ' + mode);
         refreshLists('order', 'channel');
     }
+    function moveFavouriteTo(sc, where) {
+        var fav = favArray(), sel = null;
+        try { sel = sc.getSelectedChannel(); } catch (e) { }
+        if (!fav || !sel) return;
+        var real = fav.filter(function (c) { return +c.id < FAKE; });
+        var i = -1; for (var k = 0; k < real.length; k++) if (+real[k].id === +sel.id) { i = k; break; }
+        if (i < 0) return;
+        var j = where === 'top' ? 0 : real.length - 1;
+        if (i === j) { popup(j === 0 ? 'Este deja primul' : 'Este deja ultimul'); return; }
+        var t = real.splice(i, 1)[0]; real.splice(j, 0, t);
+        var o = orderState(); o.mode = 'custom'; o.custom = real.map(function (c) { return +c.id; });
+        save();
+        orderFavourites();
+        try { sc.refreshChannelsMenu(true); } catch (e) { }
+        for (var n = Math.abs(j - i); n > 0; n--) { try { if (j < i) sc.key_up(); else sc.key_down(); } catch (e) { } }   // the cursor follows
+        popup(String(sel.name) + ' \u2013 poziția ' + (j + 1) + ' din ' + real.length);
+        log('favourite moved ' + sel.id + ' to ' + (j + 1));
+    }
     function moveFavourite(sc, dir, inMoveMode) {
         var fav = favArray(), sel = null;
         try { sel = sc.getSelectedChannel(); } catch (e) { }
@@ -926,20 +944,56 @@
         choiceCb[key] = cb;
         try { J.choose(title, JSON.stringify(items), key); } catch (e) { delete choiceCb[key]; log('choose failed ' + e); }
     }
-    function favouriteOptions(sc, ch, toggle) {
-        var name = String(ch.name || ''), o = orderState();
-        var prof = profile(S.active);
-        choose(name, ['\u2715  Elimină din favorite / Remove', '\u2195  Mută / Move', '\u21c5  Ordinea: ' + ORDER_NAMES[o.mode] + ' / Order',
-                      '\u263a  Profiluri / Profiles  (acum: ' + (prof ? prof.name : '') + ')'], function (i) {
-            if (i === 0) toggle();
-            else if (i === 1) startMove(sc, ch);
-            else if (i === 2) chooseOrder();
-            else if (i === 3) profileDialog('menu');
+    // Play = what a short OK does on that screen.
+    function playSelected(screen) {
+        swallowUp = 0;
+        var names = ['key_enter', 'key_ok', 'key_center', 'enter'];
+        for (var k = 0; k < names.length; k++) {
+            if (typeof screen[names[k]] === 'function') { log('play: ' + names[k]); try { screen[names[k]](); } catch (e) { log('play failed ' + e); } return; }
+        }
+        log('play: OK key event');
+        try {
+            var t = document.activeElement || document.body || document;
+            ['keydown', 'keyup'].forEach(function (type) {
+                var e = new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true });
+                try { Object.defineProperty(e, 'keyCode', { get: function () { return 13; } }); Object.defineProperty(e, 'which', { get: function () { return 13; } }); } catch (x) { }
+                t.dispatchEvent(e);
+            });
+        } catch (e) { log('play event failed ' + e); }
+    }
+    function favouritesMenu(sc, ch, toggle) {
+        choose(String(ch.name || ''), ['▶  Redă / Play', '↕  Mută… / Move…', '✕  Elimină din favorite / Remove'], function (i) {
+            if (i === 0) playSelected(sc);
+            else if (i === 1) moveMenu(sc, ch);
+            else if (i === 2) toggle();
+        });
+    }
+    function moveMenu(sc, ch) {
+        var o = orderState();
+        choose('Mută: ' + String(ch.name || '') + ' / Move', ['▲  Mai sus / Up', '▼  Mai jos / Down', '⤒  Primul / To the top', '⤓  Ultimul / To the bottom',
+            '↕  Mutare liberă cu ▲ ▼ / Free move', '⇅  Ordine automată (acum: ' + ORDER_NAMES[o.mode] + ') / Sort'], function (i) {
+            if (i === 0) moveFavourite(sc, -1);
+            else if (i === 1) moveFavourite(sc, +1);
+            else if (i === 2) moveFavouriteTo(sc, 'top');
+            else if (i === 3) moveFavouriteTo(sc, 'bottom');
+            else if (i === 4) startMove(sc, ch);
+            else if (i === 5) chooseOrder();
+        });
+    }
+    function itemMenu(screen, sel, toggle) {
+        var item = sel ? sel.item : null, on = item ? (truthy(item.is_favorited) || item.is_favorited === true) : null;
+        var items = ['▶  Redă / Play'];
+        items.push(on === true ? '✕  Elimină din favorite / Remove from favourites' : on === false ? '♥  Adaugă la favorite / Add to favourites' : '♥  Adaugă / elimină din favorite / Add or remove');
+        if (labelShown) items.push('☺  Profiluri / Profiles');   // start screen: the way in for remotes without Menu
+        choose(item ? String(item.name || item.title || '') : 'Dinbox', items, function (i) {
+            if (i === 0) playSelected(screen);
+            else if (i === 1) toggle();
+            else if (i === 2) profileDialog('menu');
         });
     }
     function chooseOrder() {
         var o = orderState();
-        choose('Ordinea favoritelor / Favourites order', ORDER_CYCLE.map(function (m) { return (m === o.mode ? '\u2713  ' : '     ') + ORDER_NAMES[m]; }), function (i) {
+        choose('Ordinea favoritelor / Favourites order', ORDER_CYCLE.map(function (m) { return (m === o.mode ? '✓  ' : '     ') + ORDER_NAMES[m]; }), function (i) {
             if (ORDER_CYCLE[i]) setOrderMode(ORDER_CYCLE[i]);
         });
     }
@@ -998,14 +1052,16 @@
                     if (fn) { log('long OK on ' + name + ': ' + fn); screen[fn](); return; }
                     if (sel) toggleItem(sel, name);
                 };
-                // Favorites (channels): Remove / Move / Order window, for remotes without Menu and rewind/forward
-                // (checked before the start screen: on some boxes the user ID stays visible in the lists)
+                // Rule (user, 9 Dec): hold OK = a menu. Favorites: Play / Move / Remove. Any other list: Play /
+                // Add to favourites or Remove from favourites. A short OK always plays (the portal's own OK).
+                // (Favorites is checked before the start screen: on some boxes the user ID stays visible in the lists.)
                 if (inFavourites(screen) && typeof screen.getSelectedChannel === 'function' && J.choose) {
                     var ch = null; try { ch = screen.getSelectedChannel(); } catch (e) { }
-                    if (ch) { favouriteOptions(screen, ch, toggle); return; }
+                    if (ch) { favouritesMenu(screen, ch, toggle); return; }
                 }
-                // start screen with nothing highlighted to favourite: the profiles (remotes without Menu)
+                // start screen with nothing highlighted: the profiles (remotes without Menu)
                 if (labelShown && !sel && profileDialog('menu')) { log('long OK on the start screen: profiles'); return; }
+                if ((fn || sel) && J.choose) { itemMenu(screen, sel, toggle); return; }
                 if (fn || sel) { toggle(); return; }
                 var names = [];
                 for (var k in screen) if (typeof screen[k] === 'function' && /select|current|focus|channel|video|item|favou?r|blue|enter/i.test(k)) names.push(k);
@@ -1077,10 +1133,10 @@
     })();
     var tipsShown = 0;
     function favouritesHint(sc) {
-        if (!S.hints || S.hintsV !== 3) { S.hints = 0; S.hintsV = 3; }   // tip text/duration changed: show it again
+        if (!S.hints || S.hintsV !== 4) { S.hints = 0; S.hintsV = 4; }   // tip text/duration changed: show it again
         if (S.hints >= 3 || tipsShown) return;
         tipsShown = 1; S.hints++; save();
-        popup('Favorite: OK ținut apăsat = elimină / mută / ordinea\n(telecomanda Fire TV: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută)', 10000);
+        popup('Favorite: OK = redă \u00b7 OK ținut apăsat = meniu (redă, mută, elimină)\n(telecomanda Fire TV: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută)', 10000);
         noteDismissOnKey = true;   // the tip goes away at the first button press
     }
     function patchAppKeys() {

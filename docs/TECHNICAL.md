@@ -477,19 +477,22 @@ B updated on each success; a refusal or no answer in 15 s stops the queue until 
 this TV in profiles other than `p1` are never sent. Logs: `sync ch|vod: ...`, `sync: channel N added to the
 provider`, `profile: ...`.
 
-## 15. fix11-beta: favourites with any remote
+## 15. fix11-beta: hold OK = a menu, with any remote
 
 The Xiaomi Mi Box S (3rd gen) and Google TV Streamer remotes have no Menu, ⏪ or ⏩ (their app/★/TV+ buttons
-are taken by the system), so reordering only by those keys left them out.
-* **Hold OK in channel Favorites** (`onLongKeyEnter`): `DfxFav.choose(title, items, key)` shows a native list
-  window (`Profiles.choose`, through `Dialogs`): **Remove** (the same toggle as before), **Move**, **Order**
-  (second window with the 4 orders, current one ticked), **Profiles**. The answer comes back as `DfxFavs.onChoice(key, i)`.
-* **Move mode:** a capture-phase `keydown`/`keyup` listener on `window`: ▲ (38) / ▼ (40) call
-  `moveFavourite(sc, ∓1, true)` (custom order, cursor follows, the message stays on screen), OK (13/23) ends it;
-  Back or any other key ends it and works as usual; leaving Favorites or 2 minutes without keys ends it. The OK
-  that picked a window line (its `keyup`) is swallowed for 0.8 s so it doesn't start the channel.
-* **Hold OK on the start screen** with nothing highlighted opens the profiles (same as Menu). Favorites is
-  checked first, for hold OK and Menu: on some boxes (Xiaomi Mi Box S) the user ID, which marks the start
-  screen, stays visible in the channel lists, and the profiles window used to win there.
-* Menu and ⏪ ⏩ keep working on Fire TV remotes. Films: hold OK still adds/removes directly.
-
+are taken by the system). Rule (9 Dec 2026): a short OK always plays; holding OK opens a menu.
+* **Channel Favorites** (`onLongKeyEnter`, checked first): **Play**, **Move…**, **Remove**. Move… =
+  **Up / Down** (`moveFavourite`), **To the top / To the bottom** (`moveFavouriteTo`, the cursor follows),
+  **Free move** (capture-phase `keydown`/`keyup` on `window`: ▲ 38 / ▼ 40 move, OK 13/23 ends, Back or any
+  other key ends and works as usual, leaving Favorites or 2 min idle ends; the message stays on screen), **Sort**
+  (the 4 orders, current one ticked). Moving switches to the custom order.
+* **Any other list** (channels, films): **Play** and **Add to favourites** or **Remove from favourites**,
+  chosen from the item's (local) `is_favorited`. Add/Remove is the same toggle as before.
+* **Play** = the screen's own OK handler (`key_enter`, else `key_ok`/`key_center`/`enter`, else a synthetic
+  OK key event).
+* Windows: `DfxFav.choose(title, items, key)` → `Profiles.choose` (native list, through `Dialogs`) →
+  `DfxFavs.onChoice(key, i)`; the OK `keyup` that picked a line is swallowed for 0.8 s.
+* **Start screen:** hold OK with nothing highlighted opens the profiles; with an item highlighted the menu has
+  an extra **Profiles** line. Favorites is checked before the start screen, for hold OK and Menu, because on
+  some boxes (Xiaomi Mi Box S) the user ID that marks the start screen stays visible in the channel lists.
+* Menu and ⏪ ⏩ keep working on Fire TV remotes.

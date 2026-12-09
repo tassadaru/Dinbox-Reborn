@@ -11,7 +11,7 @@ diff -ruN -x apktool.yml -x build p11/AndroidManifest.xml p12/AndroidManifest.xm
      <permission android:name="tv.dinboxtv.stb.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
 diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinboxfix/favs.js
 --- p11/assets/dinboxfix/favs.js	2026-12-08 20:20:08.021557526 +0000
-+++ p12/assets/dinboxfix/favs.js	2026-12-09 21:21:11.578462702 +0000
++++ p12/assets/dinboxfix/favs.js	2026-12-09 21:35:03.711797746 +0000
 @@ -16,26 +16,60 @@
      function now() { return Date.now(); }
  
@@ -154,11 +154,29 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      function inFavourites(sc) {
          try {
              var c = sc.getSelectedCategory ? sc.getSelectedCategory() : null;
-@@ -332,29 +345,240 @@
+@@ -332,29 +345,258 @@
          log('favourites order: ' + mode);
          refreshLists('order', 'channel');
      }
 -    function moveFavourite(sc, dir) {
++    function moveFavouriteTo(sc, where) {
++        var fav = favArray(), sel = null;
++        try { sel = sc.getSelectedChannel(); } catch (e) { }
++        if (!fav || !sel) return;
++        var real = fav.filter(function (c) { return +c.id < FAKE; });
++        var i = -1; for (var k = 0; k < real.length; k++) if (+real[k].id === +sel.id) { i = k; break; }
++        if (i < 0) return;
++        var j = where === 'top' ? 0 : real.length - 1;
++        if (i === j) { popup(j === 0 ? 'Este deja primul' : 'Este deja ultimul'); return; }
++        var t = real.splice(i, 1)[0]; real.splice(j, 0, t);
++        var o = orderState(); o.mode = 'custom'; o.custom = real.map(function (c) { return +c.id; });
++        save();
++        orderFavourites();
++        try { sc.refreshChannelsMenu(true); } catch (e) { }
++        for (var n = Math.abs(j - i); n > 0; n--) { try { if (j < i) sc.key_up(); else sc.key_down(); } catch (e) { } }   // the cursor follows
++        popup(String(sel.name) + ' \u2013 poziția ' + (j + 1) + ' din ' + real.length);
++        log('favourite moved ' + sel.id + ' to ' + (j + 1));
++    }
 +    function moveFavourite(sc, dir, inMoveMode) {
          var fav = favArray(), sel = null;
          try { sel = sc.getSelectedChannel(); } catch (e) { }
@@ -398,7 +416,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
          var sample = chans[0].is_favorited;
          if (!S.imported.ch) {                     // one-time import of the provider's favourites
              LAST = { byId: {} };
-@@ -364,13 +588,22 @@
+@@ -364,13 +606,22 @@
              save();
              log('imported ' + S.ch.length + ' channel favourites from the provider; local from now on');
          }
@@ -423,7 +441,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      }
  
      function localChannelIds() { return S.ch.filter(function (f) { return !f.miss; }).map(function (f) { return f.id; }); }
-@@ -514,8 +747,9 @@
+@@ -514,8 +765,9 @@
  
          // ---- writes: never sent to the provider
          if (/settings\/save\/?$/.test(p) && ('favorite_channel' in P || 'unfavorite_channel' in P)) {
@@ -435,7 +453,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
              if (own(P, ['favorite_channel', 'unfavorite_channel'])) {
                  var rest = {}; for (var k in P) if (k !== 'favorite_channel' && k !== 'unfavorite_channel') rest[k] = P[k];
                  return { forward: rest };
-@@ -525,7 +759,9 @@
+@@ -525,7 +777,9 @@
              return { done: true };
          }
          if (/video\/settings\/set\/?$/.test(p) && 'is_favorited' in P) {
@@ -445,7 +463,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
              if (own(P, ['vid', 'is_favorited'])) {
                  var r2 = {}; for (var k2 in P) if (k2 !== 'is_favorited') r2[k2] = P[k2];
                  refreshLists('film favourite', 'film');
-@@ -543,7 +779,9 @@
+@@ -543,7 +797,9 @@
                  var n = 0;
                  list.forEach(function (it) {
                      if (!('is_favorited' in it)) return;
@@ -456,7 +474,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                      delete it.is_favorited; n++;
                  });
                  log('edit list: ' + n + ' favourite changes kept on the TV; hidden/parental settings forwarded');
-@@ -588,19 +826,6 @@
+@@ -588,19 +844,6 @@
          log('imported ' + S.vod.length + ' film favourites from the provider; local from now on');
      }
  
@@ -476,7 +494,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      // Dinbox's Java side detects the long press itself and calls the page's onLongKeyEnter(). Make a long OK add or
      // remove a favourite on whatever list is on screen: find the screen's own favourite function (the one that
      // calls the portal's favourite requests) and run it; otherwise fall back to the portal's own handler.
-@@ -694,6 +919,65 @@
+@@ -694,6 +937,101 @@
              });
          }
      }
@@ -487,20 +505,56 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
 +        choiceCb[key] = cb;
 +        try { J.choose(title, JSON.stringify(items), key); } catch (e) { delete choiceCb[key]; log('choose failed ' + e); }
 +    }
-+    function favouriteOptions(sc, ch, toggle) {
-+        var name = String(ch.name || ''), o = orderState();
-+        var prof = profile(S.active);
-+        choose(name, ['\u2715  Elimină din favorite / Remove', '\u2195  Mută / Move', '\u21c5  Ordinea: ' + ORDER_NAMES[o.mode] + ' / Order',
-+                      '\u263a  Profiluri / Profiles  (acum: ' + (prof ? prof.name : '') + ')'], function (i) {
-+            if (i === 0) toggle();
-+            else if (i === 1) startMove(sc, ch);
-+            else if (i === 2) chooseOrder();
-+            else if (i === 3) profileDialog('menu');
++    // Play = what a short OK does on that screen.
++    function playSelected(screen) {
++        swallowUp = 0;
++        var names = ['key_enter', 'key_ok', 'key_center', 'enter'];
++        for (var k = 0; k < names.length; k++) {
++            if (typeof screen[names[k]] === 'function') { log('play: ' + names[k]); try { screen[names[k]](); } catch (e) { log('play failed ' + e); } return; }
++        }
++        log('play: OK key event');
++        try {
++            var t = document.activeElement || document.body || document;
++            ['keydown', 'keyup'].forEach(function (type) {
++                var e = new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true });
++                try { Object.defineProperty(e, 'keyCode', { get: function () { return 13; } }); Object.defineProperty(e, 'which', { get: function () { return 13; } }); } catch (x) { }
++                t.dispatchEvent(e);
++            });
++        } catch (e) { log('play event failed ' + e); }
++    }
++    function favouritesMenu(sc, ch, toggle) {
++        choose(String(ch.name || ''), ['▶  Redă / Play', '↕  Mută… / Move…', '✕  Elimină din favorite / Remove'], function (i) {
++            if (i === 0) playSelected(sc);
++            else if (i === 1) moveMenu(sc, ch);
++            else if (i === 2) toggle();
++        });
++    }
++    function moveMenu(sc, ch) {
++        var o = orderState();
++        choose('Mută: ' + String(ch.name || '') + ' / Move', ['▲  Mai sus / Up', '▼  Mai jos / Down', '⤒  Primul / To the top', '⤓  Ultimul / To the bottom',
++            '↕  Mutare liberă cu ▲ ▼ / Free move', '⇅  Ordine automată (acum: ' + ORDER_NAMES[o.mode] + ') / Sort'], function (i) {
++            if (i === 0) moveFavourite(sc, -1);
++            else if (i === 1) moveFavourite(sc, +1);
++            else if (i === 2) moveFavouriteTo(sc, 'top');
++            else if (i === 3) moveFavouriteTo(sc, 'bottom');
++            else if (i === 4) startMove(sc, ch);
++            else if (i === 5) chooseOrder();
++        });
++    }
++    function itemMenu(screen, sel, toggle) {
++        var item = sel ? sel.item : null, on = item ? (truthy(item.is_favorited) || item.is_favorited === true) : null;
++        var items = ['▶  Redă / Play'];
++        items.push(on === true ? '✕  Elimină din favorite / Remove from favourites' : on === false ? '♥  Adaugă la favorite / Add to favourites' : '♥  Adaugă / elimină din favorite / Add or remove');
++        if (labelShown) items.push('☺  Profiluri / Profiles');   // start screen: the way in for remotes without Menu
++        choose(item ? String(item.name || item.title || '') : 'Dinbox', items, function (i) {
++            if (i === 0) playSelected(screen);
++            else if (i === 1) toggle();
++            else if (i === 2) profileDialog('menu');
 +        });
 +    }
 +    function chooseOrder() {
 +        var o = orderState();
-+        choose('Ordinea favoritelor / Favourites order', ORDER_CYCLE.map(function (m) { return (m === o.mode ? '\u2713  ' : '     ') + ORDER_NAMES[m]; }), function (i) {
++        choose('Ordinea favoritelor / Favourites order', ORDER_CYCLE.map(function (m) { return (m === o.mode ? '✓  ' : '     ') + ORDER_NAMES[m]; }), function (i) {
 +            if (ORDER_CYCLE[i]) setOrderMode(ORDER_CYCLE[i]);
 +        });
 +    }
@@ -542,7 +596,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      function patchLongKey() {
          var orig = window.onLongKeyEnter;
          if (orig && orig.__dfx) return true;
-@@ -707,10 +991,22 @@
+@@ -707,10 +1045,24 @@
                  if (popOpen) { log('long OK on ' + name + ': popup open, ignored'); return; }
                  var screen = d.getCurrentScreen ? d.getCurrentScreen() : null;
                  if (!screen) { log('long OK: no screen'); return; }
@@ -555,19 +609,21 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
 +                    if (fn) { log('long OK on ' + name + ': ' + fn); screen[fn](); return; }
 +                    if (sel) toggleItem(sel, name);
 +                };
-+                // Favorites (channels): Remove / Move / Order window, for remotes without Menu and rewind/forward
-+                // (checked before the start screen: on some boxes the user ID stays visible in the lists)
++                // Rule (user, 9 Dec): hold OK = a menu. Favorites: Play / Move / Remove. Any other list: Play /
++                // Add to favourites or Remove from favourites. A short OK always plays (the portal's own OK).
++                // (Favorites is checked before the start screen: on some boxes the user ID stays visible in the lists.)
 +                if (inFavourites(screen) && typeof screen.getSelectedChannel === 'function' && J.choose) {
 +                    var ch = null; try { ch = screen.getSelectedChannel(); } catch (e) { }
-+                    if (ch) { favouriteOptions(screen, ch, toggle); return; }
++                    if (ch) { favouritesMenu(screen, ch, toggle); return; }
 +                }
-+                // start screen with nothing highlighted to favourite: the profiles (remotes without Menu)
++                // start screen with nothing highlighted: the profiles (remotes without Menu)
 +                if (labelShown && !sel && profileDialog('menu')) { log('long OK on the start screen: profiles'); return; }
++                if ((fn || sel) && J.choose) { itemMenu(screen, sel, toggle); return; }
 +                if (fn || sel) { toggle(); return; }
                  var names = [];
                  for (var k in screen) if (typeof screen[k] === 'function' && /select|current|focus|channel|video|item|favou?r|blue|enter/i.test(k)) names.push(k);
                  log('long OK on ' + name + ': nothing to favourite here; functions: ' + names.join(' '));
-@@ -722,6 +1018,7 @@
+@@ -722,6 +1074,7 @@
      }
      // Version and build number under the user ID on the start screen. The label is put INTO the page's top bar,
      // right below the ID, so it is shown and hidden together with it (no guessing which screen is on display).
@@ -575,7 +631,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      (function versionLabel() {
          var text = '';
          try { text = J.version ? J.version() : ''; } catch (e) { }
-@@ -746,6 +1043,7 @@
+@@ -746,6 +1099,7 @@
          function place() {
              try {
                  var id = findId();
@@ -583,7 +639,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  if (!id) return;
                  var parent = id.parentNode;
                  if (!lbl) {
-@@ -755,6 +1053,10 @@
+@@ -755,6 +1109,10 @@
                      lbl.style.cssText = 'position:absolute;z-index:5;pointer-events:none;white-space:nowrap;margin:0;padding:0;' +
                          'font:400 17px/1.2 Roboto,Arial,sans-serif;color:rgba(255,255,255,0.55);';
                  }
@@ -594,20 +650,20 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  if (lbl.parentNode !== parent) {
                      if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
                      parent.appendChild(lbl);
-@@ -775,10 +1077,10 @@
+@@ -775,10 +1133,10 @@
      })();
      var tipsShown = 0;
      function favouritesHint(sc) {
 -        if (!S.hints || S.hintsV !== 2) { S.hints = 0; S.hintsV = 2; }   // tip text/duration changed: show it again
-+        if (!S.hints || S.hintsV !== 3) { S.hints = 0; S.hintsV = 3; }   // tip text/duration changed: show it again
++        if (!S.hints || S.hintsV !== 4) { S.hints = 0; S.hintsV = 4; }   // tip text/duration changed: show it again
          if (S.hints >= 3 || tipsShown) return;
          tipsShown = 1; S.hints++; save();
 -        popup('Favorite: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută canalul \u00b7 OK ținut apăsat = elimină', 10000);
-+        popup('Favorite: OK ținut apăsat = elimină / mută / ordinea\n(telecomanda Fire TV: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută)', 10000);
++        popup('Favorite: OK = redă \u00b7 OK ținut apăsat = meniu (redă, mută, elimină)\n(telecomanda Fire TV: Meniu \u2630 = ordinea \u00b7 \u23ea \u23e9 = mută)', 10000);
          noteDismissOnKey = true;   // the tip goes away at the first button press
      }
      function patchAppKeys() {
-@@ -792,7 +1094,9 @@
+@@ -792,7 +1150,9 @@
                  var sc = d.getCurrentScreen ? d.getCurrentScreen() : null;
                  var pop = d.getCurrentPopupScreen ? d.getCurrentPopupScreen() : null, popOpen = false;
                  try { popOpen = !!(pop && pop.getId && Helper.isVisible(pop.getId())); } catch (e) { }
@@ -618,7 +674,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                      code = +code;
                      if (code === 82) { var o = orderState(); setOrderMode(ORDER_CYCLE[(ORDER_CYCLE.indexOf(o.mode) + 1) % ORDER_CYCLE.length]); return; }
                      if (code === 89) { moveFavourite(sc, -1); return; }
-@@ -803,7 +1107,7 @@
+@@ -803,7 +1163,7 @@
          };
          W.__dfx = 1;
          window.onAppKeyEvent = W;
@@ -627,7 +683,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
          return true;
      }
      if (!patchAppKeys()) { var ak = 0, ai = setInterval(function () { if (patchAppKeys() || ++ak > 240) clearInterval(ai); }, 500); }
-@@ -811,8 +1115,25 @@
+@@ -811,8 +1171,25 @@
      setInterval(function () {
          try { var sc = App.display.getCurrentScreen(); if (sc && inFavourites(sc)) favouritesHint(sc); else tipsShown = 0; } catch (e) { }
      }, 700);
@@ -654,7 +710,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
  
      function hook() {
          try {
-@@ -820,6 +1141,10 @@
+@@ -820,6 +1197,10 @@
              R = App.data.request;
              var W = function (u, params, cb) {
                  var args = [].slice.call(arguments), w = null;
@@ -665,7 +721,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  try { w = wrap(u, params, cb); } catch (e) { log('request hook error ' + e); }
                  if (w && w.done) return;
                  if (w && w.forward) args[1] = w.forward;
-@@ -877,8 +1202,27 @@
+@@ -877,8 +1258,27 @@
          // centered message from the Java side (player): ms = how long, 0 = until hidden
          note: function (msg, ms) { try { centerNote(String(msg), +ms); } catch (e) { } },
          hideNote: function () { try { hideNote(); } catch (e) { } },

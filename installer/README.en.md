@@ -289,11 +289,12 @@ start. The other profiles stay on this TV.
 
 | Where | Button | What it does |
 |---|---|---|
-| Any channel or film list | **Hold OK** (about half a second) | Adds or removes the favourite; a short message appears in the middle of the screen |
-| Favorites (channels) | **Hold OK** | A window: **Remove**, **Move** (▲ ▼ move the channel, OK = done), **Order**, **Profiles**. Works with any remote |
+| Any channel or film list | **OK** | Plays (always) |
+| Any channel or film list | **Hold OK** (about half a second) | A menu: **Play**, **Add to favourites** or **Remove from favourites** (whichever applies) |
+| Favorites (channels) | **Hold OK** | A menu: **Play**, **Move…** (Up, Down, To the top, To the bottom, Free move with ▲ ▼ and OK = done, Sort: list / name / date / custom), **Remove**. Works with any remote (Xiaomi Mi Box, Google TV Streamer, ...) |
 | Favorites (channels) | **Menu ☰** (Fire TV remote) | Switches the order: *as in the channel list*, *by name*, *by date added*, *custom* |
 | Favorites (channels) | **⏪ / ⏩** (Fire TV remote) | Moves the highlighted channel up / down |
-| Start screen | **Menu ☰**, or **hold OK** with nothing highlighted | Profiles: pick, add, rename, delete (also from the hold-OK window in Favorites) |
+| Start screen | **Menu ☰**, or **hold OK** with nothing highlighted | Profiles: pick, add, rename, delete (on the start screen the hold-OK menu also has a Profiles line) |
 
 A favourite the provider removed stays at the end of the list for 90 days, greyed out and marked
 *unavailable*; if it comes back, it turns normal again.

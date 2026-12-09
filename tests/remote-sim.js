@@ -1,6 +1,6 @@
-// Favourites with remotes that have no Menu or rewind/forward keys (Xiaomi Mi Box S, Google TV Streamer, ...):
-// hold OK in Favorites opens Remove / Move / Order; Move uses up/down, OK ends it. Hold OK on the start screen
-// opens the profiles. Run: node tests/remote-sim.js
+// Hold OK = a menu (rule, 9 Dec 2026), for every remote incl. Xiaomi Mi Box S / Google TV Streamer:
+// Favorites: Play / Move / Remove; any other list: Play / Add or Remove from favourites; short OK plays.
+// Hold OK on the start screen with nothing highlighted opens the profiles. Run: node tests/remote-sim.js
 const fs = require('fs');
 global.location = { protocol: 'https:', host: 'portal.example' };
 global.window = global;
@@ -40,9 +40,10 @@ global.App = {
   display: { getCurrentScreenName: () => 'tv', getCurrentPopupScreen: () => null, getCurrentScreen: () => tv },
 };
 global.Helper = { isVisible: () => false };
-let cursor = 0;
+let cursor = 0, played = 0, category = 'favorites';
 const tv = {
-  getSelectedCategory: () => ({ id: 'favorites' }),
+  getSelectedCategory: () => ({ id: category }),
+  key_enter() { played++; },
   getSelectedChannel: () => favList[cursor],
   key_up() { cursor = Math.max(0, cursor - 1); }, key_down() { cursor = Math.min(favList.length - 1, cursor + 1); },
   refreshChannelsMenu() {}, refreshChannelList() {},
@@ -58,52 +59,74 @@ favList = L.channels.filter(c => c.is_favorited && c.id < 1900000000);
 const ids = () => favList.map(c => c.id).join(',');
 let ok = 0, bad = 0; function check(n, c, x) { if (c) { ok++; console.log('PASS', n); } else { bad++; console.log('FAIL', n, x !== undefined ? JSON.stringify(x) : ''); } }
 
-// 1 hold OK in Favorites: the options window, nothing removed yet
-DfxFavs._setLabelShown(true);   // some boxes still show the user ID in the lists: Favorites must win
+const last = () => choices[choices.length - 1];
+// 1 hold OK in Favorites: Play / Move / Remove (even with the user ID visible), nothing done yet
+DfxFavs._setLabelShown(true);
 cursor = 0; onLongKeyEnter();
-check('hold OK in Favorites opens Remove / Move / Order / Profiles (even with the user ID visible)', profileWin.length === 0 && choices.length === 1 && choices[0].items.length === 4 && /Profil/.test(choices[0].items[3]) && /Elimin/.test(choices[0].items[0]) && /Mut/.test(choices[0].items[1]) && /Ordinea/.test(choices[0].items[2]), choices);
+check('Favorites menu: Play / Move / Remove', profileWin.length === 0 && last().items.length === 3 && /Play/.test(last().items[0]) && /Move/.test(last().items[1]) && /Remove/.test(last().items[2]), last());
 check('nothing removed by just opening it', DfxFavs._store().ch.length === 3);
 
-// 2 Move: down twice moves "Ch 10" to the end; the portal never sees those keys; OK ends move mode
-DfxFavs.onChoice(choices[0].k, 1);
-check('the OK that picked "Move" does not reach the list', key('keyup', 13) === true);
-check('move mode: hint on screen', /Mutare/.test(note.textContent) && /OK = gata/.test(note.textContent), note.textContent);
+// 2 Play = the portal's own OK
+DfxFavs.onChoice(last().k, 0);
+check('Play plays the highlighted channel', played === 1);
+
+// 3 Move menu: Up / Down / To the top / To the bottom / Free move / Sort
+cursor = 0; onLongKeyEnter(); DfxFavs.onChoice(last().k, 1);
+check('Move menu has 6 lines', last().items.length === 6 && /Up/.test(last().items[0]) && /top/.test(last().items[2]) && /Free move/.test(last().items[4]) && /Sort/.test(last().items[5]), last().items);
+DfxFavs.onChoice(last().k, 1);   // Down
+check('Down: one step, cursor follows', ids() === '20,10,30' && cursor === 1, [ids(), cursor]);
+onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 3);   // To the bottom
+check('To the bottom', ids() === '20,30,10' && cursor === 2, [ids(), cursor]);
+onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 2);   // To the top
+check('To the top', ids() === '10,20,30' && cursor === 0, [ids(), cursor]);
+onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 0);   // Up at the top
+check('Up at the top: "already first"', /deja primul/.test(note.textContent), note.textContent);
+check('order switched to custom', DfxFavs._store().order.mode === 'custom', DfxFavs._store().order);
+
+// 4 Free move with up/down, OK ends; the portal never sees those keys
+cursor = 0; onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 4);
+check('the OK that picked "Free move" does not reach the list', key('keyup', 13) === true);
+check('free move: hint on screen', /Mutare/.test(note.textContent) && /OK = gata/.test(note.textContent), note.textContent);
 check('down is taken by move mode', key('keydown', 40) === true);
 key('keyup', 40); key('keydown', 40); key('keyup', 40);
-check('channel moved to the end, cursor followed', ids() === '20,30,10' && cursor === 2, [ids(), cursor]);
-check('order switched to custom', DfxFavs._store().order.mode === 'custom' && DfxFavs._store().order.custom.join(',') === '20,30,10', DfxFavs._store().order);
-check('edge message at the end', (key('keydown', 40), /deja ultimul/.test(note.textContent)), note.textContent);
+check('moved to the end, cursor followed', ids() === '20,30,10' && cursor === 2, [ids(), cursor]);
 check('OK ends move mode (and is not passed on)', key('keydown', 13) === true && key('keyup', 13) === true);
 check('after move mode, arrows work normally again', key('keydown', 40) === false);
+cursor = 0; onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 4); key('keyup', 13);
+check('Back is passed on and ends move mode', key('keydown', 8) === false && key('keydown', 38) === false);
 
-// 3 Order window: pick "by name"
-cursor = 0; onLongKeyEnter();
-DfxFavs.onChoice(choices[choices.length - 1].k, 2);
-const orderWin = choices[choices.length - 1];
-check('order window lists the 4 orders with the current one ticked', orderWin.items.length === 4 && orderWin.items.some(x => /✓/.test(x)), orderWin.items);
-DfxFavs.onChoice(orderWin.k, 1);
+// 5 Sort from the Move menu
+cursor = 0; onLongKeyEnter(); DfxFavs.onChoice(last().k, 1); DfxFavs.onChoice(last().k, 5);
+check('sort window lists the 4 orders with the current one ticked', last().items.length === 4 && last().items.some(x => /✓/.test(x)), last().items);
+DfxFavs.onChoice(last().k, 1);
 check('order set by name', DfxFavs._store().order.mode === 'name');
 
-// 4 Remove
+// 6 Remove
 cursor = 0; const first = favList[0].id; onLongKeyEnter();
-DfxFavs.onChoice(choices[choices.length - 1].k, 0);
+DfxFavs.onChoice(last().k, 2);
 check('Remove removes the highlighted favourite', !DfxFavs._store().ch.some(f => f.id === first), DfxFavs._store().ch.map(f => f.id));
 
-// 5 Back leaves move mode and is passed on to the portal
-cursor = 0; onLongKeyEnter(); DfxFavs.onChoice(choices[choices.length - 1].k, 1); key('keyup', 13);
-check('Back is passed on to the portal', key('keydown', 8) === false);
-check('arrows free after Back', key('keydown', 38) === false);
+// 7 any other list: Play / Add (not a favourite) or Remove (a favourite)
+category = 'all'; DfxFavs._setLabelShown(false);
+favList = L.channels.filter(c => c.id < 1900000000);
+cursor = favList.findIndex(c => c.id === 40);
+onLongKeyEnter();
+check('other list, not a favourite: Play / Add', last().items.length === 2 && /Play/.test(last().items[0]) && /Add to favourites/.test(last().items[1]), last().items);
+DfxFavs.onChoice(last().k, 1);
+check('Add adds it', DfxFavs._store().ch.some(f => f.id === 40), DfxFavs._store().ch.map(f => f.id));
+favList[cursor].is_favorited = 1;
+onLongKeyEnter();
+check('other list, a favourite: Play / Remove', /Remove from favourites/.test(last().items[1]), last().items);
+const p0 = played; DfxFavs.onChoice(last().k, 0);
+check('Play from another list', played === p0 + 1);
 
-// 6 the Profiles line of the Favorites window
-cursor = 0; onLongKeyEnter(); DfxFavs.onChoice(choices[choices.length - 1].k, 3);
-check('"Profiles" line opens the profile window', profileWin[profileWin.length - 1] === 'menu', profileWin);
-
-// 7 Menu in Favorites keeps cycling the order even with the user ID visible
+// 8 Menu (Fire TV) in Favorites still cycles the order, even with the user ID visible
+category = 'favorites'; DfxFavs._setLabelShown(true); favList = L.channels.filter(c => c.is_favorited && c.id < 1900000000);
 const before = DfxFavs._store().order.mode; profileWin.length = 0;
 onAppKeyEvent(82);
 check('Menu in Favorites = order, not profiles', profileWin.length === 0 && DfxFavs._store().order.mode !== before, [before, DfxFavs._store().order.mode, profileWin]);
 
-// 8 hold OK on the start screen (nothing highlighted) = profiles
+// 9 start screen: nothing highlighted -> profiles
 App.display.getCurrentScreen = () => ({ getSelectedCategory: () => null });
 onLongKeyEnter();
 check('hold OK on the start screen opens the profiles', profileWin[profileWin.length - 1] === 'menu', profileWin);

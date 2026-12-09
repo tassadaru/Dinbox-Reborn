@@ -84,7 +84,7 @@ The exact menu names vary a little between models. *Stereo* / *Never* for surrou
 | **Favourites** are sent to the provider and get lost or mixed up when it changes its list | fix11-beta (kept on the TV) |
 | One favourites list for the whole family | fix11-beta (profiles; the main one synced with the provider) |
 | Can't add a channel to favourites from the list with a Fire TV remote (no blue button) | fix11-beta (hold OK) |
-| Favourites can't be reordered with remotes that have no Menu/⏪⏩ (Xiaomi Mi Box, Google TV Streamer) | fix11-beta (hold OK in Favorites: Remove / Move / Order) |
+| Favourites can't be reordered with remotes that have no Menu/⏪⏩ (Xiaomi Mi Box, Google TV Streamer) | fix11-beta (hold OK in Favorites: Play / Move / Remove) |
 | Favourites can't be reordered | fix11-beta |
 | Endless *Connection error* when the provider sends an empty stream | fix11-beta (retry every 10 s, 6 times) |
 | Every new version had to be installed by hand; the provider's portal could offer the official Dinbox | fix11-beta (automatic update from GitHub) |
@@ -118,8 +118,9 @@ Newest first. Each version contains everything from the versions below it.
 
   | Where | Button | What it does |
   |---|---|---|
-  | Any channel or film list | **Hold OK** (about half a second) | Adds or removes the favourite, with a short message in the middle of the screen |
-  | Favorites (channels) | **Hold OK** | A window: **Remove**, **Move** (▲ ▼ move the channel, OK = done), **Order** (pick one of the 4), **Profiles**. Works with any remote (Xiaomi Mi Box, Google TV Streamer, ...) |
+  | Any channel or film list | **OK** | Plays (always) |
+  | Any channel or film list | **Hold OK** (about half a second) | A menu: **Play**, **Add to favourites** or **Remove from favourites** (whichever applies) |
+  | Favorites (channels) | **Hold OK** | A menu: **Play**, **Move…** (Up, Down, To the top, To the bottom, Free move with ▲ ▼ and OK = done, Sort: list / name / date / custom), **Remove**. Works with any remote (Xiaomi Mi Box, Google TV Streamer, ...) |
   | Favorites (channels) | **Menu ☰** (Fire TV remote) | Switches the order: *as in the channel list*, *by name*, *by date added*, *custom* |
   | Favorites (channels) | **⏪ / ⏩** (Fire TV remote) | Moves the highlighted channel up / down (switches to the custom order) |
 
@@ -134,7 +135,7 @@ Newest first. Each version contains everything from the versions below it.
   the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't
   available right now. Changing channel stops it.
 * **Version and build number** shown under the user ID on the start screen (for example
-  *Dinbox Reborn 2.6.1-fix11-beta (2060118)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060119)*).
 * **At start, in this order:** 1. checks GitHub for a newer version; 2. loads the provider's channel
   list and checks what changed since the last start (new, gone, renamed channels, broken entries);
   3. refreshes the favourites (follows the ones that moved or were renamed). If your favourites were
