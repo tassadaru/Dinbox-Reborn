@@ -314,10 +314,10 @@ pe acest televizor.
 | Unde | Buton | Ce face |
 |---|---|---|
 | Orice listă de canale sau filme | **OK ținut apăsat** (cam o jumătate de secundă) | Adaugă sau elimină favoritul; un mesaj scurt apare în mijlocul ecranului |
-| Favorite (canale) | **OK ținut apăsat** | O fereastră: **Elimină**, **Mută** (▲ ▼ mută canalul, OK = gata), **Ordinea**. Merge cu orice telecomandă |
+| Favorite (canale) | **OK ținut apăsat** | O fereastră: **Elimină**, **Mută** (▲ ▼ mută canalul, OK = gata), **Ordinea**, **Profiluri**. Merge cu orice telecomandă |
 | Favorite (canale) | **Meniu ☰** (telecomanda Fire TV) | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
 | Favorite (canale) | **⏪ / ⏩** (telecomanda Fire TV) | Mută canalul selectat în sus / în jos |
-| Ecranul de start | **Meniu ☰** sau **OK ținut apăsat** | Profiluri: alegi, adaugi, redenumești, ștergi |
+| Ecranul de start | **Meniu ☰**, sau **OK ținut apăsat** fără nimic selectat | Profiluri: alegi, adaugi, redenumești, ștergi (și din fereastra OK ținut apăsat din Favorite) |
 
 Un favorit pe care furnizorul l-a scos rămâne 90 de zile la finalul listei, gri și marcat
 *indisponibil*; dacă revine, redevine normal.

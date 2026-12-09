@@ -127,7 +127,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   | Unde | Buton | Ce face |
   |---|---|---|
   | Orice listă de canale sau filme | **OK ținut apăsat** (cam o jumătate de secundă) | Adaugă sau elimină favoritul, cu un mesaj scurt în mijlocul ecranului |
-  | Favorite (canale) | **OK ținut apăsat** | O fereastră: **Elimină**, **Mută** (▲ ▼ mută canalul, OK = gata), **Ordinea** (alegi una din cele 4). Merge cu orice telecomandă (Xiaomi Mi Box, Google TV Streamer, ...) |
+  | Favorite (canale) | **OK ținut apăsat** | O fereastră: **Elimină**, **Mută** (▲ ▼ mută canalul, OK = gata), **Ordinea** (alegi una din cele 4), **Profiluri**. Merge cu orice telecomandă (Xiaomi Mi Box, Google TV Streamer, ...) |
   | Favorite (canale) | **Meniu ☰** (telecomanda Fire TV) | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
   | Favorite (canale) | **⏪ / ⏩** (telecomanda Fire TV) | Mută canalul selectat în sus / în jos (trece la ordinea personalizată) |
 
@@ -142,7 +142,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e
   disponibil acum. Schimbarea canalului oprește numărătoarea.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start (de exemplu
-  *Dinbox Reborn 2.6.1-fix11-beta (2060117)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060118)*).
 * **La pornire, în această ordine:** 1. verifică pe GitHub dacă există o versiune nouă; 2. încarcă
   lista de canale de la furnizor și verifică ce s-a schimbat față de pornirea anterioară (canale noi,
   dispărute, redenumite, intrări stricate); 3. reîmprospătează favoritele (le urmează pe cele mutate

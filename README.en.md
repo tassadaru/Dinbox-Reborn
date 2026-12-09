@@ -119,7 +119,7 @@ Newest first. Each version contains everything from the versions below it.
   | Where | Button | What it does |
   |---|---|---|
   | Any channel or film list | **Hold OK** (about half a second) | Adds or removes the favourite, with a short message in the middle of the screen |
-  | Favorites (channels) | **Hold OK** | A window: **Remove**, **Move** (▲ ▼ move the channel, OK = done), **Order** (pick one of the 4). Works with any remote (Xiaomi Mi Box, Google TV Streamer, ...) |
+  | Favorites (channels) | **Hold OK** | A window: **Remove**, **Move** (▲ ▼ move the channel, OK = done), **Order** (pick one of the 4), **Profiles**. Works with any remote (Xiaomi Mi Box, Google TV Streamer, ...) |
   | Favorites (channels) | **Menu ☰** (Fire TV remote) | Switches the order: *as in the channel list*, *by name*, *by date added*, *custom* |
   | Favorites (channels) | **⏪ / ⏩** (Fire TV remote) | Moves the highlighted channel up / down (switches to the custom order) |
 
@@ -134,7 +134,7 @@ Newest first. Each version contains everything from the versions below it.
   the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't
   available right now. Changing channel stops it.
 * **Version and build number** shown under the user ID on the start screen (for example
-  *Dinbox Reborn 2.6.1-fix11-beta (2060117)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060118)*).
 * **At start, in this order:** 1. checks GitHub for a newer version; 2. loads the provider's channel
   list and checks what changed since the last start (new, gone, renamed channels, broken entries);
   3. refreshes the favourites (follows the ones that moved or were renamed). If your favourites were

@@ -928,10 +928,13 @@
     }
     function favouriteOptions(sc, ch, toggle) {
         var name = String(ch.name || ''), o = orderState();
-        choose(name, ['\u2715  Elimină din favorite / Remove', '\u2195  Mută / Move', '\u21c5  Ordinea: ' + ORDER_NAMES[o.mode] + ' / Order'], function (i) {
+        var prof = profile(S.active);
+        choose(name, ['\u2715  Elimină din favorite / Remove', '\u2195  Mută / Move', '\u21c5  Ordinea: ' + ORDER_NAMES[o.mode] + ' / Order',
+                      '\u263a  Profiluri / Profiles  (acum: ' + (prof ? prof.name : '') + ')'], function (i) {
             if (i === 0) toggle();
             else if (i === 1) startMove(sc, ch);
             else if (i === 2) chooseOrder();
+            else if (i === 3) profileDialog('menu');
         });
     }
     function chooseOrder() {
@@ -989,7 +992,6 @@
                 var screen = d.getCurrentScreen ? d.getCurrentScreen() : null;
                 if (!screen) { log('long OK: no screen'); return; }
                 if (moveMode) { endMove(); return; }
-                if (labelShown && profileDialog('menu')) { log('long OK on the start screen: profiles'); return; }
                 var fn = favFunctionOf(screen, name);
                 var sel = selectedItem(screen);
                 var toggle = function () {
@@ -997,10 +999,13 @@
                     if (sel) toggleItem(sel, name);
                 };
                 // Favorites (channels): Remove / Move / Order window, for remotes without Menu and rewind/forward
+                // (checked before the start screen: on some boxes the user ID stays visible in the lists)
                 if (inFavourites(screen) && typeof screen.getSelectedChannel === 'function' && J.choose) {
                     var ch = null; try { ch = screen.getSelectedChannel(); } catch (e) { }
                     if (ch) { favouriteOptions(screen, ch, toggle); return; }
                 }
+                // start screen with nothing highlighted to favourite: the profiles (remotes without Menu)
+                if (labelShown && !sel && profileDialog('menu')) { log('long OK on the start screen: profiles'); return; }
                 if (fn || sel) { toggle(); return; }
                 var names = [];
                 for (var k in screen) if (typeof screen[k] === 'function' && /select|current|focus|channel|video|item|favou?r|blue|enter/i.test(k)) names.push(k);
@@ -1089,8 +1094,9 @@
                 var sc = d.getCurrentScreen ? d.getCurrentScreen() : null;
                 var pop = d.getCurrentPopupScreen ? d.getCurrentPopupScreen() : null, popOpen = false;
                 try { popOpen = !!(pop && pop.getId && Helper.isVisible(pop.getId())); } catch (e) { }
-                if (+code === 82 && !popOpen && labelShown && profileDialog('menu')) return;   // start screen: profiles
-                if (sc && !popOpen && inFavourites(sc) && typeof sc.getSelectedChannel === 'function') {
+                var inFav = sc && !popOpen && inFavourites(sc) && typeof sc.getSelectedChannel === 'function';
+                if (+code === 82 && !popOpen && !inFav && labelShown && profileDialog('menu')) return;   // start screen: profiles
+                if (inFav) {
                     code = +code;
                     if (code === 82) { var o = orderState(); setOrderMode(ORDER_CYCLE[(ORDER_CYCLE.indexOf(o.mode) + 1) % ORDER_CYCLE.length]); return; }
                     if (code === 89) { moveFavourite(sc, -1); return; }

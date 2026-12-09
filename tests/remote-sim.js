@@ -59,8 +59,9 @@ const ids = () => favList.map(c => c.id).join(',');
 let ok = 0, bad = 0; function check(n, c, x) { if (c) { ok++; console.log('PASS', n); } else { bad++; console.log('FAIL', n, x !== undefined ? JSON.stringify(x) : ''); } }
 
 // 1 hold OK in Favorites: the options window, nothing removed yet
+DfxFavs._setLabelShown(true);   // some boxes still show the user ID in the lists: Favorites must win
 cursor = 0; onLongKeyEnter();
-check('hold OK in Favorites opens Remove / Move / Order', choices.length === 1 && choices[0].items.length === 3 && /Elimin/.test(choices[0].items[0]) && /Mut/.test(choices[0].items[1]) && /Ordinea/.test(choices[0].items[2]), choices);
+check('hold OK in Favorites opens Remove / Move / Order / Profiles (even with the user ID visible)', profileWin.length === 0 && choices.length === 1 && choices[0].items.length === 4 && /Profil/.test(choices[0].items[3]) && /Elimin/.test(choices[0].items[0]) && /Mut/.test(choices[0].items[1]) && /Ordinea/.test(choices[0].items[2]), choices);
 check('nothing removed by just opening it', DfxFavs._store().ch.length === 3);
 
 // 2 Move: down twice moves "Ch 10" to the end; the portal never sees those keys; OK ends move mode
@@ -93,9 +94,19 @@ cursor = 0; onLongKeyEnter(); DfxFavs.onChoice(choices[choices.length - 1].k, 1)
 check('Back is passed on to the portal', key('keydown', 8) === false);
 check('arrows free after Back', key('keydown', 38) === false);
 
-// 6 hold OK on the start screen = profiles
-DfxFavs._setLabelShown && DfxFavs._setLabelShown(true);
-if (DfxFavs._setLabelShown) { onLongKeyEnter(); check('hold OK on the start screen opens the profiles', profileWin[profileWin.length - 1] === 'menu', profileWin); }
+// 6 the Profiles line of the Favorites window
+cursor = 0; onLongKeyEnter(); DfxFavs.onChoice(choices[choices.length - 1].k, 3);
+check('"Profiles" line opens the profile window', profileWin[profileWin.length - 1] === 'menu', profileWin);
+
+// 7 Menu in Favorites keeps cycling the order even with the user ID visible
+const before = DfxFavs._store().order.mode; profileWin.length = 0;
+onAppKeyEvent(82);
+check('Menu in Favorites = order, not profiles', profileWin.length === 0 && DfxFavs._store().order.mode !== before, [before, DfxFavs._store().order.mode, profileWin]);
+
+// 8 hold OK on the start screen (nothing highlighted) = profiles
+App.display.getCurrentScreen = () => ({ getSelectedCategory: () => null });
+onLongKeyEnter();
+check('hold OK on the start screen opens the profiles', profileWin[profileWin.length - 1] === 'menu', profileWin);
 
 console.log(`${ok} passed, ${bad} failed`);
 if (bad) { console.log(logs.join('\n')); process.exit(1); }

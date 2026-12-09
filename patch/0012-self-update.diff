@@ -11,7 +11,7 @@ diff -ruN -x apktool.yml -x build p11/AndroidManifest.xml p12/AndroidManifest.xm
      <permission android:name="tv.dinboxtv.stb.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
 diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinboxfix/favs.js
 --- p11/assets/dinboxfix/favs.js	2026-12-08 20:20:08.021557526 +0000
-+++ p12/assets/dinboxfix/favs.js	2026-12-09 20:48:37.892381312 +0000
++++ p12/assets/dinboxfix/favs.js	2026-12-09 21:21:11.578462702 +0000
 @@ -16,26 +16,60 @@
      function now() { return Date.now(); }
  
@@ -476,7 +476,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      // Dinbox's Java side detects the long press itself and calls the page's onLongKeyEnter(). Make a long OK add or
      // remove a favourite on whatever list is on screen: find the screen's own favourite function (the one that
      // calls the portal's favourite requests) and run it; otherwise fall back to the portal's own handler.
-@@ -694,6 +919,62 @@
+@@ -694,6 +919,65 @@
              });
          }
      }
@@ -489,10 +489,13 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
 +    }
 +    function favouriteOptions(sc, ch, toggle) {
 +        var name = String(ch.name || ''), o = orderState();
-+        choose(name, ['\u2715  Elimină din favorite / Remove', '\u2195  Mută / Move', '\u21c5  Ordinea: ' + ORDER_NAMES[o.mode] + ' / Order'], function (i) {
++        var prof = profile(S.active);
++        choose(name, ['\u2715  Elimină din favorite / Remove', '\u2195  Mută / Move', '\u21c5  Ordinea: ' + ORDER_NAMES[o.mode] + ' / Order',
++                      '\u263a  Profiluri / Profiles  (acum: ' + (prof ? prof.name : '') + ')'], function (i) {
 +            if (i === 0) toggle();
 +            else if (i === 1) startMove(sc, ch);
 +            else if (i === 2) chooseOrder();
++            else if (i === 3) profileDialog('menu');
 +        });
 +    }
 +    function chooseOrder() {
@@ -539,12 +542,11 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      function patchLongKey() {
          var orig = window.onLongKeyEnter;
          if (orig && orig.__dfx) return true;
-@@ -707,10 +988,20 @@
+@@ -707,10 +991,22 @@
                  if (popOpen) { log('long OK on ' + name + ': popup open, ignored'); return; }
                  var screen = d.getCurrentScreen ? d.getCurrentScreen() : null;
                  if (!screen) { log('long OK: no screen'); return; }
 +                if (moveMode) { endMove(); return; }
-+                if (labelShown && profileDialog('menu')) { log('long OK on the start screen: profiles'); return; }
                  var fn = favFunctionOf(screen, name);
 -                if (fn) { log('long OK on ' + name + ': ' + fn); screen[fn](); return; }
                  var sel = selectedItem(screen);
@@ -554,15 +556,18 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
 +                    if (sel) toggleItem(sel, name);
 +                };
 +                // Favorites (channels): Remove / Move / Order window, for remotes without Menu and rewind/forward
++                // (checked before the start screen: on some boxes the user ID stays visible in the lists)
 +                if (inFavourites(screen) && typeof screen.getSelectedChannel === 'function' && J.choose) {
 +                    var ch = null; try { ch = screen.getSelectedChannel(); } catch (e) { }
 +                    if (ch) { favouriteOptions(screen, ch, toggle); return; }
 +                }
++                // start screen with nothing highlighted to favourite: the profiles (remotes without Menu)
++                if (labelShown && !sel && profileDialog('menu')) { log('long OK on the start screen: profiles'); return; }
 +                if (fn || sel) { toggle(); return; }
                  var names = [];
                  for (var k in screen) if (typeof screen[k] === 'function' && /select|current|focus|channel|video|item|favou?r|blue|enter/i.test(k)) names.push(k);
                  log('long OK on ' + name + ': nothing to favourite here; functions: ' + names.join(' '));
-@@ -722,6 +1013,7 @@
+@@ -722,6 +1018,7 @@
      }
      // Version and build number under the user ID on the start screen. The label is put INTO the page's top bar,
      // right below the ID, so it is shown and hidden together with it (no guessing which screen is on display).
@@ -570,7 +575,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
      (function versionLabel() {
          var text = '';
          try { text = J.version ? J.version() : ''; } catch (e) { }
-@@ -746,6 +1038,7 @@
+@@ -746,6 +1043,7 @@
          function place() {
              try {
                  var id = findId();
@@ -578,7 +583,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  if (!id) return;
                  var parent = id.parentNode;
                  if (!lbl) {
-@@ -755,6 +1048,10 @@
+@@ -755,6 +1053,10 @@
                      lbl.style.cssText = 'position:absolute;z-index:5;pointer-events:none;white-space:nowrap;margin:0;padding:0;' +
                          'font:400 17px/1.2 Roboto,Arial,sans-serif;color:rgba(255,255,255,0.55);';
                  }
@@ -589,7 +594,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  if (lbl.parentNode !== parent) {
                      if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
                      parent.appendChild(lbl);
-@@ -775,10 +1072,10 @@
+@@ -775,10 +1077,10 @@
      })();
      var tipsShown = 0;
      function favouritesHint(sc) {
@@ -602,15 +607,18 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
          noteDismissOnKey = true;   // the tip goes away at the first button press
      }
      function patchAppKeys() {
-@@ -792,6 +1089,7 @@
+@@ -792,7 +1094,9 @@
                  var sc = d.getCurrentScreen ? d.getCurrentScreen() : null;
                  var pop = d.getCurrentPopupScreen ? d.getCurrentPopupScreen() : null, popOpen = false;
                  try { popOpen = !!(pop && pop.getId && Helper.isVisible(pop.getId())); } catch (e) { }
-+                if (+code === 82 && !popOpen && labelShown && profileDialog('menu')) return;   // start screen: profiles
-                 if (sc && !popOpen && inFavourites(sc) && typeof sc.getSelectedChannel === 'function') {
+-                if (sc && !popOpen && inFavourites(sc) && typeof sc.getSelectedChannel === 'function') {
++                var inFav = sc && !popOpen && inFavourites(sc) && typeof sc.getSelectedChannel === 'function';
++                if (+code === 82 && !popOpen && !inFav && labelShown && profileDialog('menu')) return;   // start screen: profiles
++                if (inFav) {
                      code = +code;
                      if (code === 82) { var o = orderState(); setOrderMode(ORDER_CYCLE[(ORDER_CYCLE.indexOf(o.mode) + 1) % ORDER_CYCLE.length]); return; }
-@@ -803,7 +1101,7 @@
+                     if (code === 89) { moveFavourite(sc, -1); return; }
+@@ -803,7 +1107,7 @@
          };
          W.__dfx = 1;
          window.onAppKeyEvent = W;
@@ -619,7 +627,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
          return true;
      }
      if (!patchAppKeys()) { var ak = 0, ai = setInterval(function () { if (patchAppKeys() || ++ak > 240) clearInterval(ai); }, 500); }
-@@ -811,8 +1109,25 @@
+@@ -811,8 +1115,25 @@
      setInterval(function () {
          try { var sc = App.display.getCurrentScreen(); if (sc && inFavourites(sc)) favouritesHint(sc); else tipsShown = 0; } catch (e) { }
      }, 700);
@@ -646,7 +654,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
  
      function hook() {
          try {
-@@ -820,6 +1135,10 @@
+@@ -820,6 +1141,10 @@
              R = App.data.request;
              var W = function (u, params, cb) {
                  var args = [].slice.call(arguments), w = null;
@@ -657,7 +665,7 @@ diff -ruN -x apktool.yml -x build p11/assets/dinboxfix/favs.js p12/assets/dinbox
                  try { w = wrap(u, params, cb); } catch (e) { log('request hook error ' + e); }
                  if (w && w.done) return;
                  if (w && w.forward) args[1] = w.forward;
-@@ -877,8 +1196,27 @@
+@@ -877,8 +1202,27 @@
          // centered message from the Java side (player): ms = how long, 0 = until hidden
          note: function (msg, ms) { try { centerNote(String(msg), +ms); } catch (e) { } },
          hideNote: function () { try { hideNote(); } catch (e) { } },

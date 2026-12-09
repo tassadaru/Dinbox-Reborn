@@ -483,11 +483,13 @@ The Xiaomi Mi Box S (3rd gen) and Google TV Streamer remotes have no Menu, ⏪ o
 are taken by the system), so reordering only by those keys left them out.
 * **Hold OK in channel Favorites** (`onLongKeyEnter`): `DfxFav.choose(title, items, key)` shows a native list
   window (`Profiles.choose`, through `Dialogs`): **Remove** (the same toggle as before), **Move**, **Order**
-  (second window with the 4 orders, current one ticked). The answer comes back as `DfxFavs.onChoice(key, i)`.
+  (second window with the 4 orders, current one ticked), **Profiles**. The answer comes back as `DfxFavs.onChoice(key, i)`.
 * **Move mode:** a capture-phase `keydown`/`keyup` listener on `window`: ▲ (38) / ▼ (40) call
   `moveFavourite(sc, ∓1, true)` (custom order, cursor follows, the message stays on screen), OK (13/23) ends it;
   Back or any other key ends it and works as usual; leaving Favorites or 2 minutes without keys ends it. The OK
   that picked a window line (its `keyup`) is swallowed for 0.8 s so it doesn't start the channel.
-* **Hold OK on the start screen** opens the profiles (same as Menu).
+* **Hold OK on the start screen** with nothing highlighted opens the profiles (same as Menu). Favorites is
+  checked first, for hold OK and Menu: on some boxes (Xiaomi Mi Box S) the user ID, which marks the start
+  screen, stays visible in the channel lists, and the profiles window used to win there.
 * Menu and ⏪ ⏩ keep working on Fire TV remotes. Films: hold OK still adds/removes directly.
 
