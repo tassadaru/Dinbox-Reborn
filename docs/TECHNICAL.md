@@ -447,35 +447,23 @@ official Dinbox (which Android refuses over a build signed with another key).
   * Same package and signing key, so the update keeps the login, settings and favourites.
 * Log: `adb logcat -s DinboxFix | grep update:`.
 
-## 14. fix11-beta: favourite profiles, main profile synced with the provider (`patch/0012-self-update.diff`)
+## 14. fix11-beta: the TV decides, the provider follows (`patch/0012-self-update.diff`)
 
-**Store v2** (`favs.js`, prefs `dinboxfix_favourites` / `store`): `{v:2, imported, profiles:[{id, name, ch, vod,
-order}], active, sync:{ch:[], vod:[], t}, snap, hints}`. `p1` is the main profile ("Principal"). The active
-profile's lists are used as `S.ch / S.vod / S.order` by all the favourites code (unchanged from v1); `save()`
-writes them back into `profiles[]` (`storeBack()`); `withProfile(id, fn)` runs code on another profile.
-A v1 store (fix11 before profiles) becomes profile `p1`. `keepImages()` keeps the logos/posters of every
-profile. Switching profile rebuilds the page's channel lists in place (flags, greyed placeholders,
-favourites order) and refreshes the lists.
-
-**Windows** (`dinboxfix.Profiles`, native `AlertDialog`, dark device theme): `DfxFav.profiles(json, mode)`;
-`who` = "Cine se uită? / Who's watching?" (at start, 2+ profiles, when the start screen is on display),
-`menu` = Menu (`onAppKeyEvent(82)`) on the start screen (the version label is visible): profiles with counts,
-new (EditText, Fire TV keyboard), rename the active one, delete one (not `p1`, with confirmation). Answers
-go back as `DfxFavs.onProfile(action, id, name)`. `dinboxfix.Dialogs` shows one native window at a time
-(queue; follow-up windows from a button open at once); the update windows use it too.
-
-**Sync of `p1` with the provider account** (channels and films): for every id, B = provider at the last
-sync (`S.sync`), P = provider now, L = main profile now. P != B and L == B: changed elsewhere, applied here.
-L != B and P == B: changed here and not sent yet, sent now. Both changed: same result. First sync (no B):
-union both ways. A provider loss of 3+ favourites and at least half (or all of 2+) since the last sync is
-a reset (the "lost favourites" problem fix11 solves), not a choice: ours are kept and sent back. Channels:
-P = the raw `is_favorited` flags of each `channel/list` answer (read before they are replaced), only ids
-present in the list count. Films: P = a paged `video/list?favorited_only=1` 3 s after the start-up list.
-Sending: `settings/save {favorite_channel|unfavorite_channel: id}` and `video/settings/set {vid,
-is_favorited}` (same URL and value type the portal used), one at a time through the unwrapped request,
-B updated on each success; a refusal or no answer in 15 s stops the queue until the next start. Changes on
-this TV in profiles other than `p1` are never sent. Logs: `sync ch|vod: ...`, `sync: channel N added to the
-provider`, `profile: ...`.
+Rule (10 Dec 2026): after the one-time import of the provider's favourites, the TV's list is the truth.
+* **Store v3** (`favs.js`, prefs `dinboxfix_favourites` / `store`): `{v:3, imported, ch, vod, order, sync,
+  snap, hints}`, one list. Stores from the intermediate profile betas (v2, 2060116–2060120) keep only the
+  main profile `p1` ("Principal") and record `migratedFromProfiles`; v1 stores are taken as they are.
+* **One way, TV -> provider:** `enforce(kind, prov, local, inScope)` sends every difference: favourites on the
+  TV missing on the provider are added there, favourites on the provider not on the TV are removed there.
+  Channels: `prov` = the raw `is_favorited` flags of each `channel/list` answer (read before they are
+  replaced), only ids present in the list count. Films: a paged `video/list?favorited_only=1` 3 s after the
+  start-up list. A change on the TV (hold OK, edit list) is sent at once. Sending: `settings/save
+  {favorite_channel|unfavorite_channel: id}` and `video/settings/set {vid, is_favorited}` (same URL and value
+  type the portal used), one at a time through the unwrapped request; a refusal or no answer in 15 s stops
+  the queue until the next channel list. `S.sync` records what the provider had. Nothing the provider has is
+  ever copied to the TV after the import.
+* Logs: `provider ch|vod: N added and M removed there to match the TV` / `matches the TV`,
+  `sync: channel N added to / removed from the provider`.
 
 ## 15. fix11-beta: hold OK = a menu, with any remote
 
@@ -496,9 +484,8 @@ are taken by the system). Rule (9 Dec 2026): a short OK always plays; holding OK
   channel. All four arrows (37–40, Android 19–22): ◀ ▲ earlier, ▶ ▼ later. Menu Up/Down = one step, then move mode.
 * **Play** = the screen's own OK handler (`key_enter`, else `key_ok`/`key_center`/`enter`, else a synthetic
   OK key event).
-* Windows: `DfxFav.choose(title, items, key)` → `Profiles.choose` (native list, through `Dialogs`) →
+* Windows: `DfxFav.choose(title, items, key)` → `Menus.choose` (native list, through `Dialogs`) →
   `DfxFavs.onChoice(key, i)`; the OK `keyup` that picked a line is swallowed for 0.8 s.
-* **Start screen:** hold OK with nothing highlighted opens the profiles; with an item highlighted the menu has
-  an extra **Profiles** line. Favorites is checked before the start screen, for hold OK and Menu, because on
-  some boxes (Xiaomi Mi Box S) the user ID that marks the start screen stays visible in the channel lists.
+* Favorites is checked first, for hold OK and Menu, because on some boxes (Xiaomi Mi Box S) the user ID that
+  marks the start screen stays visible in the channel lists.
 * Menu and ⏪ ⏩ keep working on Fire TV remotes.

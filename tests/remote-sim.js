@@ -1,6 +1,6 @@
 // Hold OK = a menu (rule, 9 Dec 2026), for every remote incl. Xiaomi Mi Box S / Google TV Streamer:
 // Favorites: Play / Move / Remove; any other list: Play / Add or Remove from favourites; short OK plays.
-// Hold OK on the start screen with nothing highlighted opens the profiles. Run: node tests/remote-sim.js
+// Run: node tests/remote-sim.js
 const fs = require('fs');
 global.location = { protocol: 'https:', host: 'portal.example' };
 global.window = global;
@@ -15,13 +15,11 @@ function key(type, keyCode) {
 }
 const note = { textContent: '', style: {}, setAttribute() {}, get offsetWidth() { return 0; } };
 global.document = { body: { appendChild() {} }, createElement: () => note, querySelectorAll: () => [] };
-let logs = [], choices = [], profileWin = [];
-let store = JSON.stringify({ v: 2, imported: { ch: true, vod: true }, active: 'p1', sync: { ch: [10, 20, 30], vod: [], t: 1 },
-  profiles: [{ id: 'p1', name: 'Principal', vod: [], order: { mode: 'number', custom: [] }, ch: [10, 20, 30].map((id, i) =>
-    ({ id, pos: i, names: ['Ch ' + id], logos: [{ u: '/l/' + id + '.png', h: '', k: 'c' + id }], added: i + 1, miss: 0 })) }] });
+let logs = [], choices = [];
+let store = JSON.stringify({ v: 3, imported: { ch: true, vod: true }, sync: { ch: [10, 20, 30], vod: [], t: 1 }, vod: [], order: { mode: 'number', custom: [] },
+  ch: [10, 20, 30].map((id, i) => ({ id, pos: i, names: ['Ch ' + id], logos: [{ u: '/l/' + id + '.png', h: '', k: 'c' + id }], added: i + 1, miss: 0 })) });
 global.DfxFav = { load: () => store, save: j => { store = j; }, log: s => logs.push(s), thumb() {}, hashOf: () => '', hashUrls() {},
-  img: k => 'data:' + k, keep() {}, stats: () => '', choose: (t, items, k) => choices.push({ t, items: JSON.parse(items), k }),
-  profiles: (json, mode) => profileWin.push(mode) };
+  img: k => 'data:' + k, keep() {}, stats: () => '', choose: (t, items, k) => choices.push({ t, items: JSON.parse(items), k }) };
 const server = [10, 20, 30, 40].map(id => ({ id, name: 'Ch ' + id, icon: '/l/' + id + '.png', number: id, is_favorited: id < 40 ? 1 : 0 }));
 let favList = [];
 const sentReq = [];
@@ -63,7 +61,7 @@ const last = () => choices[choices.length - 1];
 // 1 hold OK in Favorites: Play / Move / Remove (even with the user ID visible), nothing done yet
 DfxFavs._setLabelShown(true);
 cursor = 0; onLongKeyEnter();
-check('Favorites menu: Play / Move / Remove', profileWin.length === 0 && last().items.length === 3 && /Play/.test(last().items[0]) && /Move/.test(last().items[1]) && /Remove/.test(last().items[2]), last());
+check('Favorites menu: Play / Move / Remove', last().items.length === 3 && /Play/.test(last().items[0]) && /Move/.test(last().items[1]) && /Remove/.test(last().items[2]), last());
 check('nothing removed by just opening it', DfxFavs._store().ch.length === 3);
 
 // 2 Play = the portal's own OK
@@ -125,9 +123,9 @@ check('Play from another list', played === p0 + 1);
 
 // 8 Menu (Fire TV) in Favorites still cycles the order, even with the user ID visible
 category = 'favorites'; DfxFavs._setLabelShown(true); favList = L.channels.filter(c => c.is_favorited && c.id < 1900000000);
-const before = DfxFavs._store().order.mode; profileWin.length = 0;
+const before = DfxFavs._store().order.mode;
 onAppKeyEvent(82);
-check('Menu in Favorites = order, not profiles', profileWin.length === 0 && DfxFavs._store().order.mode !== before, [before, DfxFavs._store().order.mode, profileWin]);
+check('Menu in Favorites = order', DfxFavs._store().order.mode !== before, [before, DfxFavs._store().order.mode]);
 
 // 10 Favorites as a GRID (Google TV Streamer / Xiaomi): 3 tiles per row, up/down jump a whole row,
 //    left/right one tile without wrapping. Free move must keep moving the SAME channel and keep the highlight on it.
@@ -162,10 +160,10 @@ check('Menu in Favorites = order, not profiles', profileWin.length === 0 && DfxF
   App.display.getCurrentScreen = oldScreen; App.data.getProgramCategoryChannelList = oldList;
 })();
 
-// 9 start screen: nothing highlighted -> profiles
+// 9 start screen with nothing highlighted: no profile window any more, nothing happens
 App.display.getCurrentScreen = () => ({ getSelectedCategory: () => null });
-onLongKeyEnter();
-check('hold OK on the start screen opens the profiles', profileWin[profileWin.length - 1] === 'menu', profileWin);
+const nChoices = choices.length; onLongKeyEnter();
+check('start screen, nothing highlighted: no window', choices.length === nChoices);
 
 console.log(`${ok} passed, ${bad} failed`);
 if (bad) { console.log(logs.join('\n')); process.exit(1); }

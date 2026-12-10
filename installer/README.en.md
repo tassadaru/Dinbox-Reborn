@@ -280,12 +280,9 @@ Only TV speakers or headphones? Leave the sound setting as it is: the app then p
 Favourites are kept on the TV. At the first start, the ones you already have with the provider are
 copied once.
 
-**Profiles:** several favourite lists on one TV (for example one per person). Press **Menu ☰ on the
-start screen** (or **hold OK** there, on remotes without Menu) to pick, add, rename or delete a profile; to type a name, Fire TV's keyboard appears.
-With 2 or more profiles, Dinbox asks **Cine se uită? / Who's watching?** at every start. The main
-profile (**Principal**) is synced with your provider account: what you change on the TV goes to the
-provider at once, and changes made on another device or in the official app arrive here at the next
-start. The other profiles stay on this TV.
+**The TV decides:** what you add or remove is sent to your provider account at once, and if the
+provider's list differs (another device, the official app), it is overwritten from the TV at the next
+start. The provider never changes the TV's favourites.
 
 | Where | Button | What it does |
 |---|---|---|
@@ -294,7 +291,6 @@ start. The other profiles stay on this TV.
 | Favorites (channels) | **Hold OK** | A menu: **Play**, **Move…** (Up or Down then keep moving with the arrows, To the top, To the bottom, Free move with the arrows and OK = done, Sort: list / name / date / custom; works whether Favorites is a list or a grid of tiles), **Remove**. Works with any remote (Xiaomi Mi Box, Google TV Streamer, ...) |
 | Favorites (channels) | **Menu ☰** (Fire TV remote) | Switches the order: *as in the channel list*, *by name*, *by date added*, *custom* |
 | Favorites (channels) | **⏪ / ⏩** (Fire TV remote) | Moves the highlighted channel up / down |
-| Start screen | **Menu ☰**, or **hold OK** with nothing highlighted | Profiles: pick, add, rename, delete (on the start screen the hold-OK menu also has a Profiles line) |
 
 A favourite the provider removed stays at the end of the list for 90 days, greyed out and marked
 *unavailable*; if it comes back, it turns normal again.

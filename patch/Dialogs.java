@@ -8,8 +8,8 @@ import android.os.Looper;
 import java.util.ArrayList;
 
 /**
- * fix11: one native window at a time. The update window and the profile windows ("Who's watching?", Menu on the
- * start screen) can want the screen at the same moment at start-up; the second one waits until the first closes.
+ * fix11: one native window at a time. The update window and the hold-OK menu can want the screen at the same
+ * moment; the second one waits until the first closes.
  * A window opened from a button of another window (a follow-up step) is shown at once with now().
  */
 final class Dialogs {

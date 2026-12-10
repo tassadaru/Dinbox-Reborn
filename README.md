@@ -33,7 +33,7 @@ autentificat**.
 
 | Versiune | Cod Downloader | Descărcare (clic pentru a salva APK-ul) | Ce conține |
 |---|---|---|---|
-| **2.6.1-fix11-beta: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favoritele rămân pe televizor, în profiluri (cel principal sincronizat cu contul de la furnizor), și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
+| **2.6.1-fix11-beta: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favoritele rămân pe televizor (televizorul decide, contul de la furnizor urmează) și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
 | 2.6.1-fix10: stabilă | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Formatul imaginii funcționează cu ambele playere (Fit, Zoom, Fill, 16:9, 4:3), Fit implicit și ținut minte; fără acces la fișierele media; plus tot din fix9: toate pistele audio în meniu, VLC pentru canalele pe care ExoPlayer nu le poate reda, cea mai bună pistă audio, potrivirea ratei de cadre, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Opțiunile de format al imaginii nu funcționează corect (rezolvat în fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Înlocuită: trecerea la VLC nu se producea (fără sunet pe Eurosport 4K), iar canalele HLS arătau o singură pistă audio |
@@ -87,7 +87,6 @@ exacte diferă puțin de la un model la altul. *Stereo* / *Never* la surround î
 | Opțiunile de **format al imaginii** nu fac nimic, se adună sau sunt uitate la fiecare canal; lipsește 4:3 | fix10 |
 | Aplicația cere acces la **fotografii și fișiere media** | fix10 (accesul a fost eliminat) |
 | **Favoritele** sunt trimise furnizorului și se pierd sau se încurcă atunci când acesta își schimbă lista | fix11-beta (păstrate pe televizor) |
-| O singură listă de favorite pentru toată familia | fix11-beta (profiluri; cel principal sincronizat cu furnizorul) |
 | Nu poți adăuga un canal la favorite din listă cu telecomanda Fire TV (nu are butonul albastru) | fix11-beta (OK ținut apăsat) |
 | Favoritele nu pot fi reordonate cu telecomenzi fără Meniu/⏪⏩ (Xiaomi Mi Box, Google TV Streamer) | fix11-beta (OK ținut apăsat în Favorite: Redă / Mută / Elimină) |
 | Favoritele nu pot fi ordonate | fix11-beta |
@@ -105,18 +104,12 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
 * **Favoritele sunt păstrate pe televizor.** La prima pornire, favoritele pe care le ai deja la
   furnizor sunt copiate o singură dată. Sunt salvate în spațiul privat al aplicației (câțiva KB
   fiecare, cu o siglă sau un poster mic), fără acces la fișierele media.
-* **Profiluri: mai multe liste de favorite pe același televizor** (de exemplu Mama, Tata, Copii),
-  fiecare cu canalele, filmele și ordinea lui. **Meniu ☰ pe ecranul de start** (sau **OK ținut apăsat** acolo, pe telecomenzile fără Meniu) deschide fereastra de
-  profiluri: alegi un profil, adaugi unul, îl redenumești pe cel activ (apare tastatura Fire TV), ștergi
-  unul. Cu 2 sau mai multe profiluri, la fiecare pornire apare fereastra **Cine se uită? / Who's
-  watching?**.
-* **Profilul principal („Principal”) se sincronizează cu contul tău de la furnizor**, canale și filme:
-  ce adaugi sau elimini pe televizor ajunge imediat la furnizor, iar ce s-a schimbat în altă parte
-  (alt dispozitiv, aplicația oficială) ajunge aici la pornirea următoare. Prima sincronizare unește
-  cele două liste (nu se șterge nimic). Ordinea ta, istoricul numelor/siglelor și intrările gri
-  *indisponibil* rămân pe televizor. Dacă furnizorul pierde brusc majoritatea favoritelor, televizorul
-  le păstrează și le trimite înapoi. Celelalte profiluri rămân doar pe acest televizor (sunt incluse
-  în copia de siguranță de pe PC).
+* **Televizorul decide, furnizorul urmează.** După acea copiere unică, favoritele tale (canale și
+  filme) trăiesc pe televizor. Ce adaugi sau elimini este trimis imediat în contul tău de la furnizor,
+  iar dacă lista furnizorului diferă (schimbată pe alt dispozitiv, în aplicația oficială sau resetată
+  de furnizor), este rescrisă de pe televizor la pornirea următoare. Furnizorul nu schimbă niciodată
+  favoritele de pe televizor. Ordinea ta, istoricul numelor/siglelor și intrările gri *indisponibil*
+  rămân pe televizor.
 * **Favoritele rezistă schimbărilor furnizorului.** Fiecare își amintește ultimele 3 nume și
   sigle/postere, așa că urmează un canal renumerotat, redenumit, cu siglă nouă sau adăugat din nou.
   Un canal SD care dispare trece la varianta HD. Unul care nu mai poate fi găsit e păstrat 90 de
@@ -143,7 +136,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e
   disponibil acum. Schimbarea canalului oprește numărătoarea.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start (de exemplu
-  *Dinbox Reborn 2.6.1-fix11-beta (2060120)*).
+  *Dinbox Reborn 2.6.1-fix11-beta (2060121)*).
 * **La pornire, în această ordine:** 1. verifică pe GitHub dacă există o versiune nouă; 2. încarcă
   lista de canale de la furnizor și verifică ce s-a schimbat față de pornirea anterioară (canale noi,
   dispărute, redenumite, intrări stricate); 3. reîmprospătează favoritele (le urmează pe cele mutate

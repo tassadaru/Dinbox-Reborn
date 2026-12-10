@@ -33,16 +33,16 @@ git-ignored. Then the script:
    `0011-local-favourites.diff` and `0012-self-update.diff`. The Java sources of the added classes are `patch/FrameRate.java`,
    `patch/AudioTracks.java`, `patch/ExoPlay.java`, `patch/HlsTracks.java`, `patch/Aspect.java`,
    `patch/Favs.java`, `patch/FavsProvider.java`, `patch/Updater.java`, `patch/Dialogs.java` and
-   `patch/Profiles.java`; the page script is `patch/favs.js`
+   `patch/Menus.java`; the page script is `patch/favs.js`
    (`assets/dinboxfix/favs.js` in the APK).
-4. Sets versionCode 2060120 and versionName 2.6.1-fix11-beta.
+4. Sets versionCode 2060121 and versionName 2.6.1-fix11-beta.
 5. Rebuilds with apktool.
 6. Zipaligns and signs with v1, v2 and v3 signatures.
 
 Output: `Dinbox-2.6.1-fix11-beta.apk`.
 
 Test the favourites logic without a TV: `node tests/favourites-sim.js` (25 simulated cases) and
-`node tests/profiles-sim.js` (profiles and provider sync, 24 cases) and `node tests/remote-sim.js`
+`node tests/sync-sim.js` (the TV decides, the provider follows, 12 cases) and `node tests/remote-sim.js`
 (hold-OK menus, remotes without Menu/⏪⏩, list and grid layouts, 32 cases).
 
 ## Changing the patch

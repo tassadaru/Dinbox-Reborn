@@ -303,13 +303,9 @@ stereo.
 Favoritele sunt păstrate pe televizor. La prima pornire, cele pe care le ai deja la furnizor sunt
 copiate o singură dată.
 
-**Profiluri:** mai multe liste de favorite pe același televizor (de exemplu câte una pentru fiecare
-persoană). Apasă **Meniu ☰ pe ecranul de start** (sau ține apăsat **OK** acolo, pe telecomenzile fără Meniu) ca să alegi, adaugi, redenumești sau ștergi un
-profil; pentru nume apare tastatura Fire TV. Cu 2 sau mai multe profiluri, Dinbox întreabă **Cine se
-uită? / Who's watching?** la fiecare pornire. Profilul principal (**Principal**) se sincronizează cu
-contul tău de la furnizor: ce schimbi pe televizor ajunge imediat la furnizor, iar schimbările făcute
-pe alt dispozitiv sau în aplicația oficială ajung aici la pornirea următoare. Celelalte profiluri rămân
-pe acest televizor.
+**Televizorul decide:** ce adaugi sau elimini este trimis imediat în contul tău de la furnizor, iar
+dacă lista furnizorului diferă (alt dispozitiv, aplicația oficială), este rescrisă de pe televizor la
+pornirea următoare. Furnizorul nu schimbă niciodată favoritele de pe televizor.
 
 | Unde | Buton | Ce face |
 |---|---|---|
@@ -318,7 +314,6 @@ pe acest televizor.
 | Favorite (canale) | **OK ținut apăsat** | Un meniu: **Redă**, **Mută…** (Mai sus sau Mai jos, apoi continui cu săgețile, Primul, Ultimul, Mutare liberă cu săgețile și OK = gata, Ordine automată: listă / nume / dată / personalizată; merge și când Favorite e o listă, și când e o grilă de casete), **Elimină**. Merge cu orice telecomandă (Xiaomi Mi Box, Google TV Streamer, ...) |
 | Favorite (canale) | **Meniu ☰** (telecomanda Fire TV) | Schimbă ordinea: *ca în lista canalelor*, *după nume*, *după data adăugării*, *personalizată* |
 | Favorite (canale) | **⏪ / ⏩** (telecomanda Fire TV) | Mută canalul selectat în sus / în jos |
-| Ecranul de start | **Meniu ☰**, sau **OK ținut apăsat** fără nimic selectat | Profiluri: alegi, adaugi, redenumești, ștergi (pe ecranul de start, meniul OK ținut apăsat are și linia Profiluri) |
 
 Un favorit pe care furnizorul l-a scos rămâne 90 de zile la finalul listei, gri și marcat
 *indisponibil*; dacă revine, redevine normal.

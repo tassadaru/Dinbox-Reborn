@@ -177,16 +177,10 @@ public final class Favs {
     }
 
     /** Start screen label: "update available" text (and the update dialog once per app start), see Updater. */
-    /** Favourite profiles window: mode "who" (at start) or "menu" (Menu on the start screen); see Profiles. */
-    @JavascriptInterface
-    public void profiles(String json, String mode) {
-        try { Profiles.show(view, json, mode); } catch (Throwable t) { Log.w(TAG, "profiles failed", t); }
-    }
-
-    /** A list window (Favorites options); see Profiles.choose. */
+    /** The hold-OK menu window; see Menus.choose. */
     @JavascriptInterface
     public void choose(String title, String itemsJson, String key) {
-        try { Profiles.choose(view, title, itemsJson, key); } catch (Throwable t) { Log.w(TAG, "choose failed", t); }
+        try { Menus.choose(view, title, itemsJson, key); } catch (Throwable t) { Log.w(TAG, "choose failed", t); }
     }
 
     @JavascriptInterface
