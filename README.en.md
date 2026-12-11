@@ -13,8 +13,8 @@ and stereo-only sound.
 1. Install the free **Downloader** app (Fire TV: search for it; Google TV / Android TV: Google Play).
 2. Allow Downloader to install apps (*Install unknown apps*).
 3. If the **official** Dinbox is installed, uninstall it (you will log in again afterwards).
-4. In Downloader, type this link and press **Go**, then **Install** (the short Downloader code for
-   this version will be added here soon):
+4. In Downloader, type the code **9482754** and press **Go**, then **Install**.
+   The code opens this download link (you can also type it in full):
    ```
    https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk
    ```
@@ -31,7 +31,7 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 
 | Version | Downloader code | Download (click to save the APK) | What's in it |
 |---|---|---|---|
-| **2.6.1-fix11: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix11.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites kept on the TV (the TV decides, your provider account follows) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
+| **2.6.1-fix11: latest** | **9482754** | [**⬇ Dinbox-2.6.1-fix11.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites kept on the TV (the TV decides, your provider account follows) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
 | 2.6.1-fix10: stable | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio that works with both players (Fit, Zoom, Fill, 16:9, 4:3), Fit by default and remembered; no access to media files; plus everything from fix9: all audio tracks in the menu, VLC for channels ExoPlayer can't play, best audio track, frame-rate matching, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Aspect-ratio options don't work properly (fixed in fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Superseded: the switch to VLC never happened (no sound on Eurosport 4K), and HLS channels showed only one audio track |

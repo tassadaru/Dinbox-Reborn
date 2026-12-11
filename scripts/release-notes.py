@@ -10,7 +10,7 @@ os.makedirs(OUT, exist_ok=True)
 R='https://github.com/tassadaru/Dinbox-Reborn'
 D=R+'/releases/download/v2.6.1-fix%d/Dinbox-2.6.1-fix%d.apk'
 # Downloader codes (AFTVnews URL shortener, aftv.news/<code>): each points to that release's APK.
-CODES={2:4700553,3:6545975,4:7785890,5:1307992,6:4293104,7:4194790,8:7533711,9:8127283,10:2480019}
+CODES={2:4700553,3:6545975,4:7785890,5:1307992,6:4293104,7:4194790,8:7533711,9:8127283,10:2480019,11:9482754}
 sums={}; NAME={}
 for l in open(os.path.join(ROOT,'releases','SHA256SUMS')):
     h,f=l.split(); m=re.search(r'(fix(\d+)(?:-beta)?)\.apk',f); n=int(m.group(2)); sums[n]=h; NAME[n]=m.group(1)

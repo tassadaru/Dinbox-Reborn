@@ -39,15 +39,16 @@ obicei ca să intri în Dinbox).
 * Dacă ai deja o versiune *Dinbox Reborn* mai veche, cea nouă se instalează peste ea și rămâi
   autentificat.
 
-**Linkul de descărcare** (îl vei tasta la Calea A sau B):
+**Codul Downloader** (îl vei tasta la Calea A sau B): **9482754**
+
+E un număr, așa că se tastează repede cu telecomanda sau îl poți spune cu telecomanda vocală. În
+Downloader deschide acest link de descărcare, pe care îl poți tasta și pe tot, dacă codul nu merge:
 
 ```
 https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk
 ```
 
-Un cod Downloader scurt pentru această versiune (un număr, mai ușor de tastat cu telecomanda) va fi
-adăugat aici în curând. Codurile versiunilor mai vechi sunt în
-[tabelul de descărcare](../README.md#descarcare).
+Codurile pentru versiunile mai vechi sunt în [tabelul de descărcare](../README.md#descarcare).
 
 ---
 
@@ -88,8 +89,8 @@ Sari peste acest pas dacă ai deja Dinbox Reborn sau dacă nu ai deloc Dinbox.
 ### A5. Descarcă și instalează Dinbox Reborn
 
 1. Deschide **Downloader**. Dacă cere permisiunea de a accesa fișierele, alege **Allow**.
-2. În caseta de adresă tastează linkul de descărcare (din [Înainte de a începe](#inainte-de-a-incepe))
-   exact, apoi apasă **Go**.
+2. În caseta de adresă tastează codul **9482754** (din [Înainte de a începe](#inainte-de-a-incepe)),
+   apoi apasă **Go**. (Sau tastează linkul complet de descărcare.)
 3. Așteaptă să se termine descărcarea (cam 81 MB). Apare un ecran de instalare. Alege **Install**.
 4. Când apare *App installed*, alege **Done**. Downloader se poate oferi să șteargă (**Delete**)
    fișierul descărcat; alege **Delete** ca să eliberezi spațiu. Aplicația rămâne instalată.
@@ -135,8 +136,8 @@ apps > Dinbox > Uninstall**).
 ### B4. Descarcă și instalează Dinbox Reborn
 
 1. Deschide **Downloader**. Dacă cere permisiunea de a accesa fișierele, alege **Allow**.
-2. Tastează linkul de descărcare (din [Înainte de a începe](#inainte-de-a-incepe)) exact, apoi
-   apasă **Go**.
+2. Tastează codul **9482754** (din [Înainte de a începe](#inainte-de-a-incepe)), apoi apasă
+   **Go**. (Sau tastează linkul complet de descărcare.)
 3. Când se termină descărcarea (cam 81 MB), alege **Install**, apoi **Done**. Lasă Downloader să
    șteargă fișierul descărcat, ca să eliberezi spațiu.
 
@@ -359,7 +360,7 @@ scrie IP-ul și răspunde **y**; apoi deschide Dinbox.
 | **App not installed** când revii la o versiune mai veche | Android nu instalează o versiune mai mică peste una mai mare. Dezinstalează întâi Dinbox, apoi instalează versiunea mai veche. |
 | **There was a problem parsing the package** (Downloader) | Descărcarea a fost incompletă. Șterge-o și descarcă din nou; verifică dacă linkul e tastat exact. |
 | Downloader spune că **nu poate instala aplicații** | Permite-i: A3 (Fire TV) sau B2 (Google TV / Android TV). |
-| Downloader arată **404** sau o pagină web în loc să descarce | Linkul are o greșeală (literele mari contează: `Dinbox-Reborn`, `Dinbox-2.6.1-fix11.apk`). |
+| Downloader arată **404** sau o pagină web în loc să descarce | Linkul are o greșeală (literele mari contează: `Dinbox-Reborn`, `Dinbox-2.6.1-fix11.apk`). Sau folosește codul **9482754**. |
 | **Could not connect** (programul de pe PC) | Verifică dacă depanarea e pe **ON** (C3), dacă IP-ul e corect (C4) și dacă PC-ul și televizorul sunt în aceeași rețea. Pornește din nou programul și **uită-te la televizor** după caseta *Allow debugging*. Dacă ai ratat-o, programul așteaptă cam 30 de secunde și renunță; pornește-l din nou. |
 | **Download failed** (adb) | PC-ul nu are internet sau un firewall ori antivirus a blocat `dl.google.com`. Fă pașii manuali de la C2 (*Fă-o de mână*). |
 | **adb.exe is not validly signed by Google** | Descărcarea a fost deteriorată sau modificată, așa că programul a refuzat-o. Pornește din nou programul. Dacă se repetă, fă pașii manuali de la C2. |

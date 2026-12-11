@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix11 | 2060122 | *soon* | 11 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix11 | 2060122 | **9482754** | 11 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
@@ -24,7 +24,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
 ## 2.6.1-fix11 (versionCode 2060122) - 11 Dec 2026 - latest release
-Download: [Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk)
+Download: [Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) · Downloader code **9482754**
 Also contains everything from fix1 to fix10 (below).
 
 * **Local favourites.** New class `dinboxfix.Favs` (JavaScript interface `DfxFav`, attached in `vy1.d`

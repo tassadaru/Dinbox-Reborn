@@ -11,11 +11,15 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 
 **Dinbox Reborn 2.6.1-fix11: Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta** · versionCode 2060122 · 11 dec. 2026 · stare: cea mai nouă; testată pe Fire OS 8
 
+## Cod Downloader / Downloader code: **9482754**
+
 **Limba / Language:** [Română](#ro-fix11) · [English](#en-fix11)
 
 <a name="ro-fix11"></a>
 
 ## Română
+
+Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **9482754** și apasă **Go**, apoi **Install**.
 
 ### Nou în fix11
 * **Favoritele sunt păstrate pe televizor**; favoritele actuale sunt copiate o singură dată, la prima pornire. Sunt salvate în spațiul privat al aplicației (câțiva KB fiecare, cu o siglă sau un poster mic); fără acces la fișierele media.
@@ -46,7 +50,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 
 ### Instalare
 * **E prima dată?** Urmează [ghidul pas cu pas pentru începători](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows).
-* Pe televizor, în aplicația **Downloader**, tastează:
+* Pe televizor, în aplicația **Downloader**, tastează codul **9482754** și apasă **Go**. Sau tastează adresa completă:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk
   ```
@@ -64,6 +68,8 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 ## English
 
 **Dinbox Reborn 2.6.1-fix11: Favourites on the TV, hold OK to add or remove, your own order** · 11 Dec 2026 · status: latest; tested on Fire OS 8
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **9482754** and press **Go**, then **Install**.
 
 ### New in fix11
 * **Favourites are kept on the TV**; your current favourites are copied once at the first start. Stored in the app's private storage (a few KB each, with a small logo or poster); no media permission.
@@ -94,7 +100,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.en.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **9482754** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk
   ```
