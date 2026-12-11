@@ -17,7 +17,7 @@ rezolvă problemele de redare: scurgerea de memorie, ecranul negru, rata de reî
 4. În Downloader, tastează acest link și apasă **Go**, apoi **Install** (codul Downloader scurt
    pentru această versiune va apărea aici în curând):
    ```
-   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk
+   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk
    ```
 5. Deschide Dinbox și autentifică-te.
 
@@ -33,7 +33,7 @@ autentificat**.
 
 | Versiune | Cod Downloader | Descărcare (clic pentru a salva APK-ul) | Ce conține |
 |---|---|---|---|
-| **2.6.1-fix11-beta: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favoritele rămân pe televizor (televizorul decide, contul de la furnizor urmează) și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
+| **2.6.1-fix11: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix11.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favoritele rămân pe televizor (televizorul decide, contul de la furnizor urmează) și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
 | 2.6.1-fix10: stabilă | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Formatul imaginii funcționează cu ambele playere (Fit, Zoom, Fill, 16:9, 4:3), Fit implicit și ținut minte; fără acces la fișierele media; plus tot din fix9: toate pistele audio în meniu, VLC pentru canalele pe care ExoPlayer nu le poate reda, cea mai bună pistă audio, potrivirea ratei de cadre, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Opțiunile de format al imaginii nu funcționează corect (rezolvat în fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Înlocuită: trecerea la VLC nu se producea (fără sunet pe Eurosport 4K), iar canalele HLS arătau o singură pistă audio |
@@ -44,8 +44,7 @@ autentificat**.
 | 2.6.1-fix3 | **6545975** | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Înlocuită: schimbarea ratei de reîmprospătare nu funcționa pe canalele live (televizorul rămânea la 60 Hz) |
 | 2.6.1-fix2: rezervă | **4700553** | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, reconectare automată, fără scurgerea de memorie; fără potrivirea ratei de cadre, fără passthrough |
 
-**Pe care să o instalez?** Pe cea mai nouă (**fix11-beta**). Este o versiune beta, abia testată:
-dacă îți dă probleme, dezinstaleaz-o și instalează **fix10**, versiunea stabilă anterioară, sau
+**Pe care să o instalez?** Pe cea mai nouă (**fix11**). Dacă îți dă probleme, dezinstaleaz-o și instalează **fix10**, versiunea stabilă anterioară, sau
 **fix2**, versiunea de rezervă testată mult timp (te vei autentifica din nou, pentru că Android nu
 permite revenirea la o versiune mai veche fără dezinstalare). Înainte, poți salva favoritele cu
 `installer\Backup-Favourites.bat` (vezi [Favorite](#favorite)).
@@ -86,12 +85,12 @@ exacte diferă puțin de la un model la altul. *Stereo* / *Never* la surround î
 | O singură pistă audio în **meniul de sunet** pe canalele HLS | fix9 |
 | Opțiunile de **format al imaginii** nu fac nimic, se adună sau sunt uitate la fiecare canal; lipsește 4:3 | fix10 |
 | Aplicația cere acces la **fotografii și fișiere media** | fix10 (accesul a fost eliminat) |
-| **Favoritele** sunt trimise furnizorului și se pierd sau se încurcă atunci când acesta își schimbă lista | fix11-beta (păstrate pe televizor) |
-| Nu poți adăuga un canal la favorite din listă cu telecomanda Fire TV (nu are butonul albastru) | fix11-beta (OK ținut apăsat) |
-| Favoritele nu pot fi reordonate cu telecomenzi fără Meniu/⏪⏩ (Xiaomi Mi Box, Google TV Streamer) | fix11-beta (OK ținut apăsat în Favorite: Redă / Mută / Elimină) |
-| Favoritele nu pot fi ordonate | fix11-beta |
-| *Connection error* fără sfârșit când furnizorul trimite un flux gol | fix11-beta (reîncercare la 10 s, de 6 ori) |
-| Fiecare versiune nouă trebuie instalată manual; portalul furnizorului poate propune Dinbox oficial | fix11-beta (actualizare automată de pe GitHub) |
+| **Favoritele** sunt trimise furnizorului și se pierd sau se încurcă atunci când acesta își schimbă lista | fix11 (păstrate pe televizor) |
+| Nu poți adăuga un canal la favorite din listă cu telecomanda Fire TV (nu are butonul albastru) | fix11 (OK ținut apăsat) |
+| Favoritele nu pot fi reordonate cu telecomenzi fără Meniu/⏪⏩ (Xiaomi Mi Box, Google TV Streamer) | fix11 (OK ținut apăsat în Favorite: Redă / Mută / Elimină) |
+| Favoritele nu pot fi ordonate | fix11 |
+| *Connection error* fără sfârșit când furnizorul trimite un flux gol | fix11 (reîncercare la 10 s, de 6 ori) |
+| Fiecare versiune nouă trebuie instalată manual; portalul furnizorului poate propune Dinbox oficial | fix11 (actualizare automată de pe GitHub) |
 
 <a name="istoric"></a>
 ## Istoricul versiunilor
@@ -99,7 +98,7 @@ exacte diferă puțin de la un model la altul. *Stereo* / *Never* la surround î
 De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
 
 <a name="favorite"></a>
-### fix11-beta (cea mai nouă): favorite pe televizor, OK ținut apăsat, ordinea ta
+### fix11 (cea mai nouă): favorite pe televizor, OK ținut apăsat, ordinea ta
 
 * **Favoritele sunt păstrate pe televizor.** La prima pornire, favoritele pe care le ai deja la
   furnizor sunt copiate o singură dată. Sunt salvate în spațiul privat al aplicației (câțiva KB
@@ -136,7 +135,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   în mijlocul ecranului reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e
   disponibil acum. Schimbarea canalului oprește numărătoarea.
 * **Versiunea și numărul build-ului** apar sub ID-ul de utilizator, pe ecranul de start (de exemplu
-  *Dinbox Reborn 2.6.1-fix11-beta (2060121)*).
+  *Dinbox Reborn 2.6.1-fix11 (2060122)*).
 * **La pornire, în această ordine:** 1. verifică pe GitHub dacă există o versiune nouă; 2. încarcă
   lista de canale de la furnizor și verifică ce s-a schimbat față de pornirea anterioară (canale noi,
   dispărute, redenumite, intrări stricate); 3. reîmprospătează favoritele (le urmează pe cele mutate
@@ -158,7 +157,7 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   * Se trimite o singură cerere simplă către GitHub (fără date despre dispozitiv sau despre tine).
     Actualizarea propusă de portalul furnizorului (care ar fi adus Dinbox oficial) este oprită.
   * Nu vrei actualizări? Apasă **Sari peste**; o poți instala oricând manual, ca înainte.
-* Beta: testată pe un Fire TV Stick 4K (Fire OS 8). Te rog semnalează orice problemă.
+* Testată pe un Fire TV Stick 4K (Fire OS 8); meniurile OK ținut apăsat și mutarea favoritelor și pe Xiaomi Mi Box S și Google TV Streamer. Te rog semnalează orice problemă.
 
 ### fix10: formatul imaginii funcționează, Fit implicit, fără acces la media
 

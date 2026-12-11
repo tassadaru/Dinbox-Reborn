@@ -356,7 +356,7 @@ Tested on a Fire TV Stick 4K (Fire OS 8): ExoPlayer live (SD/HD, preview window)
 
 Released as v2.6.1-fix10 on 5 Dec 2026.
 
-## 12. fix11-beta: local favourites, hold OK, order, backup, empty stream (`patch/0011-local-favourites.diff`)
+## 12. fix11: local favourites, hold OK, order, backup, empty stream (`patch/0011-local-favourites.diff`)
 
 **Where favourites live.** The provider's portal (a Microimpuls Smarty template; on the tested Fire TV the
 newer "sibseti" design) stores favourites on the server: `settings/save` with `favorite_channel` /
@@ -397,7 +397,7 @@ list (`v2/channel/list`), the film Favorites genre is `video/list` with `favorit
 * Tests: `node tests/favourites-sim.js` runs 25 simulated cases (import, add/remove, reorder, renamed and
   re-added channels, placeholders, SD/HD, 90 days, films, forwarded settings).
 
-## 13. fix11-beta: self-update from GitHub (`patch/0012-self-update.diff`)
+## 13. fix11: self-update from GitHub (`patch/0012-self-update.diff`)
 
 **Why.** Every new Dinbox Reborn had to be installed by hand (Downloader code or PC). The app's own
 updater (`i6.updateApp(url, version, installWhenDownloaded)`, `ru.dienet.wolfy.tv.androidstb.util.updater`)
@@ -447,7 +447,7 @@ official Dinbox (which Android refuses over a build signed with another key).
   * Same package and signing key, so the update keeps the login, settings and favourites.
 * Log: `adb logcat -s DinboxFix | grep update:`.
 
-## 14. fix11-beta: the TV decides, the provider follows (`patch/0012-self-update.diff`)
+## 14. fix11: the TV decides, the provider follows (`patch/0012-self-update.diff`)
 
 Rule (10 Dec 2026): after the one-time import of the provider's favourites, the TV's list is the truth.
 * **Store v3** (`favs.js`, prefs `dinboxfix_favourites` / `store`): `{v:3, imported, ch, vod, order, sync,
@@ -465,7 +465,7 @@ Rule (10 Dec 2026): after the one-time import of the provider's favourites, the 
 * Logs: `provider ch|vod: N added and M removed there to match the TV` / `matches the TV`,
   `sync: channel N added to / removed from the provider`.
 
-## 15. fix11-beta: hold OK = a menu, with any remote
+## 15. fix11: hold OK = a menu, with any remote
 
 The Xiaomi Mi Box S (3rd gen) and Google TV Streamer remotes have no Menu, ⏪ or ⏩ (their app/★/TV+ buttons
 are taken by the system). Rule (9 Dec 2026): a short OK always plays; holding OK opens a menu.

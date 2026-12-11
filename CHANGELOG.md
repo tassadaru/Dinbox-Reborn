@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix11-beta | 2060121 | *soon* | 9 Dec 2026 | **latest (beta)**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix11 | 2060122 | *soon* | 11 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
@@ -23,8 +23,8 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix11-beta (versionCode 2060121) - 9 Dec 2026 - latest release (beta)
-Download: [Dinbox-2.6.1-fix11-beta.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk)
+## 2.6.1-fix11 (versionCode 2060122) - 11 Dec 2026 - latest release
+Download: [Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk)
 Also contains everything from fix1 to fix10 (below).
 
 * **Local favourites.** New class `dinboxfix.Favs` (JavaScript interface `DfxFav`, attached in `vy1.d`
@@ -68,7 +68,7 @@ Also contains everything from fix1 to fix10 (below).
   after the start-up list) with the TV's and sends the differences (`settings/save` favorite_channel /
   unfavorite_channel, `video/settings/set` is_favorited) through the unwrapped request; changes on the TV are
   sent at once. The provider never changes the TV's list. The favourite profiles of the intermediate betas
-  2060116–2060121 were removed: a store with profiles (v2) keeps only "Principal" (`p1`) as the one list (v3);
+  2060116–2060122 were removed: a store with profiles (v2) keeps only "Principal" (`p1`) as the one list (v3);
   `Profiles.java` is gone, the hold-OK window is `Menus.java`; `Dialogs` keeps the update and menu windows from
   overlapping. Test: `tests/sync-sim.js` (12 cases).
 * **Start-up order:** update check (from `Favs.attach`), then the first `channel/list` (held by `favs.js`

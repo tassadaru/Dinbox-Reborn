@@ -35,11 +35,11 @@ git-ignored. Then the script:
    `patch/Favs.java`, `patch/FavsProvider.java`, `patch/Updater.java`, `patch/Dialogs.java` and
    `patch/Menus.java`; the page script is `patch/favs.js`
    (`assets/dinboxfix/favs.js` in the APK).
-4. Sets versionCode 2060121 and versionName 2.6.1-fix11-beta.
+4. Sets versionCode 2060122 and versionName 2.6.1-fix11.
 5. Rebuilds with apktool.
 6. Zipaligns and signs with v1, v2 and v3 signatures.
 
-Output: `Dinbox-2.6.1-fix11-beta.apk`.
+Output: `Dinbox-2.6.1-fix11.apk`.
 
 Test the favourites logic without a TV: `node tests/favourites-sim.js` (25 simulated cases) and
 `node tests/sync-sim.js` (the TV decides, the provider follows, 12 cases) and `node tests/remote-sim.js`

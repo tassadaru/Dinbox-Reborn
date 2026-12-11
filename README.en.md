@@ -16,7 +16,7 @@ and stereo-only sound.
 4. In Downloader, type this link and press **Go**, then **Install** (the short Downloader code for
    this version will be added here soon):
    ```
-   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk
+   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk
    ```
 5. Open Dinbox and log in.
 
@@ -31,7 +31,7 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 
 | Version | Downloader code | Download (click to save the APK) | What's in it |
 |---|---|---|---|
-| **2.6.1-fix11-beta: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix11-beta.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11-beta/Dinbox-2.6.1-fix11-beta.apk) | Favourites kept on the TV (the TV decides, your provider account follows) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
+| **2.6.1-fix11: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix11.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites kept on the TV (the TV decides, your provider account follows) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
 | 2.6.1-fix10: stable | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio that works with both players (Fit, Zoom, Fill, 16:9, 4:3), Fit by default and remembered; no access to media files; plus everything from fix9: all audio tracks in the menu, VLC for channels ExoPlayer can't play, best audio track, frame-rate matching, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Aspect-ratio options don't work properly (fixed in fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Superseded: the switch to VLC never happened (no sound on Eurosport 4K), and HLS channels showed only one audio track |
@@ -42,7 +42,7 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 | 2.6.1-fix3 | **6545975** | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: the frame-rate switch did not work on live channels (the TV stayed at 60 Hz) |
 | 2.6.1-fix2: fallback | **4700553** | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix; no frame-rate matching, no passthrough |
 
-**Which one should I install?** The latest (**fix11-beta**). It is a beta, only just tested: if it
+**Which one should I install?** The latest (**fix11**). If it
 gives you trouble, uninstall it and install **fix10**, the previous stable version, or **fix2**, the
 long-tested fallback (you will log in again, because Android doesn't allow going back to a lower
 version without uninstalling). Before that, you can save your favourites with
@@ -81,19 +81,19 @@ The exact menu names vary a little between models. *Stereo* / *Never* for surrou
 | Only one audio track in the **sound menu** on HLS channels | fix9 |
 | **Aspect ratio** options doing nothing, stacking, or forgotten at every channel; no 4:3 | fix10 |
 | App asks for access to **photos and media** | fix10 (access removed) |
-| **Favourites** are sent to the provider and get lost or mixed up when it changes its list | fix11-beta (kept on the TV) |
-| Can't add a channel to favourites from the list with a Fire TV remote (no blue button) | fix11-beta (hold OK) |
-| Favourites can't be reordered with remotes that have no Menu/⏪⏩ (Xiaomi Mi Box, Google TV Streamer) | fix11-beta (hold OK in Favorites: Play / Move / Remove) |
-| Favourites can't be reordered | fix11-beta |
-| Endless *Connection error* when the provider sends an empty stream | fix11-beta (retry every 10 s, 6 times) |
-| Every new version had to be installed by hand; the provider's portal could offer the official Dinbox | fix11-beta (automatic update from GitHub) |
+| **Favourites** are sent to the provider and get lost or mixed up when it changes its list | fix11 (kept on the TV) |
+| Can't add a channel to favourites from the list with a Fire TV remote (no blue button) | fix11 (hold OK) |
+| Favourites can't be reordered with remotes that have no Menu/⏪⏩ (Xiaomi Mi Box, Google TV Streamer) | fix11 (hold OK in Favorites: Play / Move / Remove) |
+| Favourites can't be reordered | fix11 |
+| Endless *Connection error* when the provider sends an empty stream | fix11 (retry every 10 s, 6 times) |
+| Every new version had to be installed by hand; the provider's portal could offer the official Dinbox | fix11 (automatic update from GitHub) |
 
 ## Version history
 
 Newest first. Each version contains everything from the versions below it.
 
 <a name="favourites"></a>
-### fix11-beta (latest): favourites on the TV, hold OK, your own order
+### fix11 (latest): favourites on the TV, hold OK, your own order
 
 * **Favourites are kept on the TV.** At the first start, the favourites you already have with the
   provider are copied once. They are stored in the app's private storage (a few KB each, with a small logo or poster),
@@ -129,7 +129,7 @@ Newest first. Each version contains everything from the versions below it.
   the middle of the screen retries every 10 seconds, 6 times, then says the channel isn't
   available right now. Changing channel stops it.
 * **Version and build number** shown under the user ID on the start screen (for example
-  *Dinbox Reborn 2.6.1-fix11-beta (2060121)*).
+  *Dinbox Reborn 2.6.1-fix11 (2060122)*).
 * **At start, in this order:** 1. checks GitHub for a newer version; 2. loads the provider's channel
   list and checks what changed since the last start (new, gone, renamed channels, broken entries);
   3. refreshes the favourites (follows the ones that moved or were renamed). If your favourites were
@@ -149,7 +149,7 @@ Newest first. Each version contains everything from the versions below it.
   * Only one plain request goes to GitHub (nothing about the device or you). The update offered by
     the provider's portal (which would bring back the official Dinbox) is switched off.
   * Don't want updates? Press **Skip**; you can always install by hand, as before.
-* Beta: tested on a Fire TV Stick 4K (Fire OS 8). Please report anything odd.
+* Tested on a Fire TV Stick 4K (Fire OS 8); the hold-OK menus and moving favourites also on a Xiaomi Mi Box S and a Google TV Streamer. Please report anything odd.
 
 ### fix10: aspect ratio that works, Fit by default, no media access
 
