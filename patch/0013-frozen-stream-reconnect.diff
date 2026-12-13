@@ -1,6 +1,6 @@
 diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
 --- p12/assets/dinboxfix/favs.js	2026-12-10 04:14:04.385392725 +0000
-+++ p13/assets/dinboxfix/favs.js	2026-12-13 21:38:57.494266145 +0000
++++ p13/assets/dinboxfix/favs.js	2026-12-13 22:11:35.939766227 +0000
 @@ -1,4 +1,4 @@
 -/* Dinbox Reborn fix11 - local favourites.
 +/* Dinbox Reborn fix11+ - local favourites (fix12: fresh stream links for the player).
@@ -63,11 +63,14 @@ diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
          var b = document.body;
          if (!b) return false;
          if (!noteEl) {
-@@ -769,6 +809,12 @@
+@@ -769,6 +809,15 @@
                  'pointer-events:none;opacity:0;transition:opacity 220ms ease;white-space:pre-line;';
              b.appendChild(noteEl);
          }
-+        // player messages (from the app): larger and darker, readable over any picture
++        // player messages (from the app): larger and darker, at the top centre, so the picture and the player's
++        // own loading circle in the middle stay visible; other messages stay in the middle of the screen
++        noteEl.style.top = big ? '5%' : '50%';
++        noteEl.style.transform = big ? 'translate(-50%,0)' : 'translate(-50%,-50%)';
 +        noteEl.style.maxWidth = big ? '74%' : '60%';
 +        noteEl.style.padding = big ? '24px 40px' : '14px 28px';
 +        noteEl.style.background = big ? 'rgba(8,10,16,0.9)' : 'rgba(20,22,30,0.82)';
@@ -76,7 +79,7 @@ diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
          noteEl.textContent = msg;
          noteDismissOnKey = false;
          clearTimeout(noteT1); clearTimeout(noteT2);
-@@ -1090,6 +1136,7 @@
+@@ -1090,6 +1139,7 @@
                  if (typeof cb === 'function' && !bypass) {
                      var P = args[1];
                      args[2] = function (d) {
@@ -84,7 +87,7 @@ diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
                          try { onAnswer(u, P, d); } catch (e) { log('answer hook error ' + e); }
                          var res = cb.apply(this, arguments);
                          if (/channel\/list\/?$/.test(pathOf(u))) { try { syncFavouritesInMemory(); orderFavourites(); } catch (e) { } }
-@@ -1139,7 +1186,9 @@
+@@ -1139,7 +1189,9 @@
              } catch (e) { }
          },
          // centered message from the Java side (player): ms = how long, 0 = until hidden

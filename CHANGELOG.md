@@ -34,11 +34,11 @@ Also contains everything from fix1 to fix11 (below).
   buffering for 6 s after it was playing - the error is no longer passed to the portal or to
   `AutoRecover`. `PlayerView.setKeepContentOnPlayerReset(true)` (set once a channel is ready, cleared
   when the portal starts another channel) keeps the last frame on screen.
-* **Centered bilingual message with the retries** (Romanian first, then English, plain words):
+* **Bilingual message at the top centre, with the retries** (Romanian first, then English, plain words):
   *Imaginea s-a oprit. Furnizorul a întrerupt transmisia… Reconectez… încercarea 3 din 20 · următoarea
   în 2 s* / *The picture paused. The TV provider briefly interrupted the broadcast… attempt 3 of 20 ·
   next in 2 s*; three causes (provider, connection, stuck); after 2 s of buffering a "waiting for the
-  signal" message. Larger, darker style for player messages (`DfxFavs.note`).
+  signal" message. Player messages (`DfxFavs.note`, also the empty-stream countdown) are larger and darker and sit at the top centre (5% from the top), so the picture and the player's loading circle stay visible.
 * **Fresh link right away, then every 3 s for 60 s (20 tries).** favs.js remembers which portal
   request answered with each stream link (`learnLinks` on every answer) and repeats it
   (`DfxFavs.freshLink` → `DfxFav.freshUrl`); the player opens the new link the same way the empty-stream

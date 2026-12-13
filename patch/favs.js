@@ -809,7 +809,10 @@
                 'pointer-events:none;opacity:0;transition:opacity 220ms ease;white-space:pre-line;';
             b.appendChild(noteEl);
         }
-        // player messages (from the app): larger and darker, readable over any picture
+        // player messages (from the app): larger and darker, at the top centre, so the picture and the player's
+        // own loading circle in the middle stay visible; other messages stay in the middle of the screen
+        noteEl.style.top = big ? '5%' : '50%';
+        noteEl.style.transform = big ? 'translate(-50%,0)' : 'translate(-50%,-50%)';
         noteEl.style.maxWidth = big ? '74%' : '60%';
         noteEl.style.padding = big ? '24px 40px' : '14px 28px';
         noteEl.style.background = big ? 'rgba(8,10,16,0.9)' : 'rgba(20,22,30,0.82)';

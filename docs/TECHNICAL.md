@@ -519,7 +519,8 @@ on one TV the first new link got another 402 and the portal waited 10 s more. Bl
    empty-stream retry: `fp1.i(url)` then `rx0.F()`, with `busy` set so our own `w10.stop` does not
    cancel the cycle. Errors of a try are swallowed (no portal report); the next try waits for its
    3-second slot.
-5. **Message** (`Favs.note`, centered, larger and darker for player messages, updated every second):
+5. **Message** (`Favs.note`; player messages are larger, darker and at the top centre, 5% from the top, so the
+   loading circle in the middle stays visible; updated every second):
    Romanian first, then English, in plain words, with the cause and *attempt n of 20 · next in s*.
    Success (state 3): *Transmisia a revenit. / The broadcast is back.* for 2.5 s. After 60 s:
    *Nu am putut relua transmisia timp de un minut… / The broadcast could not be resumed for a

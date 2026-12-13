@@ -33,7 +33,7 @@ autentificat**.
 
 | Versiune | Cod Downloader | Descărcare (clic pentru a salva APK-ul) | Ce conține |
 |---|---|---|---|
-| **2.6.1-fix12: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | Când transmisia se oprește, imaginea rămâne pe ecran în loc să se facă neagră, cu un mesaj clar în mijloc (română și engleză) care arată și reîncercările; cere imediat un link nou de la furnizor și reîncearcă la fiecare 3 secunde, timp de cel mult un minut; plus tot din fix11 |
+| **2.6.1-fix12: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | Când transmisia se oprește, imaginea rămâne pe ecran în loc să se facă neagră, cu un mesaj clar sus, în centru (română și engleză), care arată și reîncercările; cere imediat un link nou de la furnizor și reîncearcă la fiecare 3 secunde, timp de cel mult un minut; plus tot din fix11 |
 | 2.6.1-fix11: stabilă | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favoritele rămân pe televizor (televizorul decide, contul de la furnizor urmează) și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
 | 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Formatul imaginii funcționează cu ambele playere (Fit, Zoom, Fill, 16:9, 4:3), Fit implicit și ținut minte; fără acces la fișierele media; plus tot din fix9: toate pistele audio în meniu, VLC pentru canalele pe care ExoPlayer nu le poate reda, cea mai bună pistă audio, potrivirea ratei de cadre, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Opțiunile de format al imaginii nu funcționează corect (rezolvat în fix10) |
@@ -105,7 +105,8 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
 * **Fără ecran negru.** Când un canal care rula se oprește (furnizorul întrerupe transmisia pentru
   câteva clipe, legătura cade sau imaginea se blochează mai mult de 6 secunde), ultima imagine
   rămâne pe ecran.
-* **Un mesaj clar, în mijlocul ecranului,** spune pe înțelesul tuturor, în română și în engleză, ce
+* **Un mesaj clar, sus, în centrul ecranului** (ca imaginea și cercul de încărcare să rămână vizibile), spune
+  pe înțelesul tuturor, în română și în engleză, ce
   s-a întâmplat și arată reîncercările, de exemplu: *Imaginea s-a oprit. Furnizorul a întrerupt
   transmisia pentru câteva clipe. Reconectez… încercarea 3 din 20 · următoarea în 2 s*. Dacă imaginea
   doar întârzie (între 2 și 6 secunde), mesajul spune că se așteaptă semnalul.
