@@ -11,8 +11,9 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix11 | 2060122 | **9482754** | 11 Dec 2026 | **latest**; tested on Fire OS 8 | ExoPlayer, VLC fallback |
-| fix10 | 2060110 | **2480019** | 5 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix12 | 2060124 | *soon* | 13 Dec 2026 | **latest** | ExoPlayer, VLC fallback |
+| fix11 | 2060122 | **9482754** | 11 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix10 | 2060110 | **2480019** | 5 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
 | fix7 | 2060107 | **4194790** | 1 Dec 2026 | tested on Fire OS 8 | VLC |
@@ -23,7 +24,32 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix11 (versionCode 2060122) - 11 Dec 2026 - latest release
+## 2.6.1-fix12 (versionCode 2060124) - 13 Dec 2026 - latest release
+Download: [Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) · Downloader code *soon*
+Also contains everything from fix1 to fix11 (below).
+
+* **Frozen picture instead of a black screen** (`patch/0013-frozen-stream-reconnect.diff`, class
+  `dinboxfix.ExoPlay$Reconnect`). When a channel that has played stops - an HTTP status from the
+  provider's stream server (seen: 402 on every stream of the account at once), a network error, or
+  buffering for 6 s after it was playing - the error is no longer passed to the portal or to
+  `AutoRecover`. `PlayerView.setKeepContentOnPlayerReset(true)` (set once a channel is ready, cleared
+  when the portal starts another channel) keeps the last frame on screen.
+* **Centered bilingual message with the retries** (Romanian first, then English, plain words):
+  *Imaginea s-a oprit. Furnizorul a întrerupt transmisia… Reconectez… încercarea 3 din 20 · următoarea
+  în 2 s* / *The picture paused. The TV provider briefly interrupted the broadcast… attempt 3 of 20 ·
+  next in 2 s*; three causes (provider, connection, stuck); after 2 s of buffering a "waiting for the
+  signal" message. Larger, darker style for player messages (`DfxFavs.note`).
+* **Fresh link right away, then every 3 s for 60 s (20 tries).** favs.js remembers which portal
+  request answered with each stream link (`learnLinks` on every answer) and repeats it
+  (`DfxFavs.freshLink` → `DfxFav.freshUrl`); the player opens the new link the same way the empty-stream
+  retry does (`fp1.i(url)` + `rx0.F()`). Unknown link or no answer in 2.5 s: the same link is reopened.
+  Success: *Transmisia a revenit / The broadcast is back*. After 60 s: a final message, the frame is
+  released and the error goes to the portal (`onVideoError(code)`), as before fix12. A channel change
+  or stop cancels it. Errors before a channel ever played keep the old handling.
+* The empty-stream messages (fix11) are bilingual now.
+* Tests: `tests/freshlink-sim.js` 6/6 (other simulations unchanged).
+
+## 2.6.1-fix11 (versionCode 2060122) - 11 Dec 2026
 Download: [Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) · Downloader code **9482754**
 Also contains everything from fix1 to fix10 (below).
 

@@ -13,10 +13,10 @@ and stereo-only sound.
 1. Install the free **Downloader** app (Fire TV: search for it; Google TV / Android TV: Google Play).
 2. Allow Downloader to install apps (*Install unknown apps*).
 3. If the **official** Dinbox is installed, uninstall it (you will log in again afterwards).
-4. In Downloader, type the code **9482754** and press **Go**, then **Install**.
-   The code opens this download link (you can also type it in full):
+4. In Downloader, type the link below exactly and press **Go**, then **Install**
+   (the short Downloader code for fix12 will be added here *soon*):
    ```
-   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk
+   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk
    ```
 5. Open Dinbox and log in.
 
@@ -31,8 +31,9 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 
 | Version | Downloader code | Download (click to save the APK) | What's in it |
 |---|---|---|---|
-| **2.6.1-fix11: latest** | **9482754** | [**⬇ Dinbox-2.6.1-fix11.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites kept on the TV (the TV decides, your provider account follows) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
-| 2.6.1-fix10: stable | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio that works with both players (Fit, Zoom, Fill, 16:9, 4:3), Fit by default and remembered; no access to media files; plus everything from fix9: all audio tracks in the menu, VLC for channels ExoPlayer can't play, best audio track, frame-rate matching, Dolby passthrough |
+| **2.6.1-fix12: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | When the stream stops, the picture stays on screen instead of going black, with a clear message in the middle (Romanian and English) that also shows the retries; asks the provider for a fresh link at once and retries every 3 seconds for up to a minute; plus everything from fix11 |
+| 2.6.1-fix11: stable | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites kept on the TV (the TV decides, your provider account follows) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
+| 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio that works with both players (Fit, Zoom, Fill, 16:9, 4:3), Fit by default and remembered; no access to media files; plus everything from fix9: all audio tracks in the menu, VLC for channels ExoPlayer can't play, best audio track, frame-rate matching, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Aspect-ratio options don't work properly (fixed in fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Superseded: the switch to VLC never happened (no sound on Eurosport 4K), and HLS channels showed only one audio track |
 | 2.6.1-fix7 | **4194790** | [⬇ Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk) | VLC only; frame-rate switch and surround passthrough on Fire TV |
@@ -42,8 +43,8 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 | 2.6.1-fix3 | **6545975** | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: the frame-rate switch did not work on live channels (the TV stayed at 60 Hz) |
 | 2.6.1-fix2: fallback | **4700553** | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, auto-reconnect, memory-leak fix; no frame-rate matching, no passthrough |
 
-**Which one should I install?** The latest (**fix11**). If it
-gives you trouble, uninstall it and install **fix10**, the previous stable version, or **fix2**, the
+**Which one should I install?** The latest (**fix12**). If it
+gives you trouble, uninstall it and install **fix11**, the previous stable version, or **fix2**, the
 long-tested fallback (you will log in again, because Android doesn't allow going back to a lower
 version without uninstalling). Before that, you can save your favourites with
 `installer\Backup-Favourites.bat` (see [Favourites](#favourites)).
@@ -87,13 +88,31 @@ The exact menu names vary a little between models. *Stereo* / *Never* for surrou
 | Favourites can't be reordered | fix11 |
 | Endless *Connection error* when the provider sends an empty stream | fix11 (retry every 10 s, 6 times) |
 | Every new version had to be installed by hand; the provider's portal could offer the official Dinbox | fix11 (automatic update from GitHub) |
+| **Black screen** for a few seconds (or longer) when the provider interrupts the stream or the connection drops | fix12 (the picture stays, with a message; a fresh link at once, then every 3 s for up to a minute) |
 
 ## Version history
 
 Newest first. Each version contains everything from the versions below it.
 
+<a name="fix12"></a>
+### fix12 (latest): the picture stays on screen when the stream stops
+
+* **No more black screen.** When a channel that was playing stops (the provider briefly interrupts
+  the broadcast, the connection drops, or the picture is stuck for more than 6 seconds), the last
+  picture stays on screen.
+* **A clear message in the middle of the screen** says in plain words, in Romanian and English, what
+  happened, and shows the retries, for example: *The picture paused. The TV provider briefly
+  interrupted the broadcast. Reconnecting… attempt 3 of 20 · next in 2 s*. If the picture is only
+  late (between 2 and 6 seconds), the message says it is waiting for the signal.
+* **Faster reconnect.** Dinbox asks the provider for a fresh link for the channel at once (before,
+  the portal waited about 5–15 seconds), then every 3 seconds, for up to a minute. When it works,
+  the message says *The broadcast is back*. If it still doesn't work after a minute, the message
+  suggests another channel and the provider's portal takes over, as before.
+* Changing the channel or leaving the player stops the retries.
+* The messages for a channel that sends an empty stream (from fix11) are now in English too.
+
 <a name="favourites"></a>
-### fix11 (latest): favourites on the TV, hold OK, your own order
+### fix11: favourites on the TV, hold OK, your own order
 
 * **Favourites are kept on the TV.** At the first start, the favourites you already have with the
   provider are copied once. They are stored in the app's private storage (a few KB each, with a small logo or poster),

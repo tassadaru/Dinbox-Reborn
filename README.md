@@ -14,10 +14,10 @@ rezolvă problemele de redare: scurgerea de memorie, ecranul negru, rata de reî
 1. Instalează aplicația gratuită **Downloader** (Fire TV: caut-o; Google TV / Android TV: Google Play).
 2. Permite aplicației Downloader să instaleze aplicații (*Install unknown apps*).
 3. Dacă ai instalată aplicația Dinbox **oficială**, dezinstaleaz-o (te vei autentifica din nou după aceea).
-4. În Downloader, tastează codul **9482754** și apasă **Go**, apoi **Install**.
-   Codul deschide acest link de descărcare (îl poți tasta și pe tot):
+4. În Downloader, tastează exact linkul de mai jos și apasă **Go**, apoi **Install**
+   (codul Downloader scurt pentru fix12 va fi adăugat aici *în curând*):
    ```
-   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk
+   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk
    ```
 5. Deschide Dinbox și autentifică-te.
 
@@ -33,8 +33,9 @@ autentificat**.
 
 | Versiune | Cod Downloader | Descărcare (clic pentru a salva APK-ul) | Ce conține |
 |---|---|---|---|
-| **2.6.1-fix11: cea mai nouă** | **9482754** | [**⬇ Dinbox-2.6.1-fix11.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favoritele rămân pe televizor (televizorul decide, contul de la furnizor urmează) și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
-| 2.6.1-fix10: stabilă | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Formatul imaginii funcționează cu ambele playere (Fit, Zoom, Fill, 16:9, 4:3), Fit implicit și ținut minte; fără acces la fișierele media; plus tot din fix9: toate pistele audio în meniu, VLC pentru canalele pe care ExoPlayer nu le poate reda, cea mai bună pistă audio, potrivirea ratei de cadre, Dolby passthrough |
+| **2.6.1-fix12: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | Când transmisia se oprește, imaginea rămâne pe ecran în loc să se facă neagră, cu un mesaj clar în mijloc (română și engleză) care arată și reîncercările; cere imediat un link nou de la furnizor și reîncearcă la fiecare 3 secunde, timp de cel mult un minut; plus tot din fix11 |
+| 2.6.1-fix11: stabilă | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favoritele rămân pe televizor (televizorul decide, contul de la furnizor urmează) și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
+| 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Formatul imaginii funcționează cu ambele playere (Fit, Zoom, Fill, 16:9, 4:3), Fit implicit și ținut minte; fără acces la fișierele media; plus tot din fix9: toate pistele audio în meniu, VLC pentru canalele pe care ExoPlayer nu le poate reda, cea mai bună pistă audio, potrivirea ratei de cadre, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Opțiunile de format al imaginii nu funcționează corect (rezolvat în fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Înlocuită: trecerea la VLC nu se producea (fără sunet pe Eurosport 4K), iar canalele HLS arătau o singură pistă audio |
 | 2.6.1-fix7 | **4194790** | [⬇ Dinbox-2.6.1-fix7.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix7/Dinbox-2.6.1-fix7.apk) | Doar VLC; schimbarea ratei de reîmprospătare și surround passthrough pe Fire TV |
@@ -44,7 +45,7 @@ autentificat**.
 | 2.6.1-fix3 | **6545975** | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Înlocuită: schimbarea ratei de reîmprospătare nu funcționa pe canalele live (televizorul rămânea la 60 Hz) |
 | 2.6.1-fix2: rezervă | **4700553** | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | ExoPlayer, reconectare automată, fără scurgerea de memorie; fără potrivirea ratei de cadre, fără passthrough |
 
-**Pe care să o instalez?** Pe cea mai nouă (**fix11**). Dacă îți dă probleme, dezinstaleaz-o și instalează **fix10**, versiunea stabilă anterioară, sau
+**Pe care să o instalez?** Pe cea mai nouă (**fix12**). Dacă îți dă probleme, dezinstaleaz-o și instalează **fix11**, versiunea stabilă anterioară, sau
 **fix2**, versiunea de rezervă testată mult timp (te vei autentifica din nou, pentru că Android nu
 permite revenirea la o versiune mai veche fără dezinstalare). Înainte, poți salva favoritele cu
 `installer\Backup-Favourites.bat` (vezi [Favorite](#favorite)).
@@ -91,14 +92,32 @@ exacte diferă puțin de la un model la altul. *Stereo* / *Never* la surround î
 | Favoritele nu pot fi ordonate | fix11 |
 | *Connection error* fără sfârșit când furnizorul trimite un flux gol | fix11 (reîncercare la 10 s, de 6 ori) |
 | Fiecare versiune nouă trebuie instalată manual; portalul furnizorului poate propune Dinbox oficial | fix11 (actualizare automată de pe GitHub) |
+| **Ecran negru** câteva secunde (sau mai mult) când furnizorul întrerupe transmisia sau legătura cade | fix12 (imaginea rămâne, cu un mesaj; link nou imediat, apoi la fiecare 3 s, timp de un minut) |
 
 <a name="istoric"></a>
 ## Istoricul versiunilor
 
 De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
 
+<a name="fix12"></a>
+### fix12 (cea mai nouă): imaginea rămâne pe ecran când transmisia se oprește
+
+* **Fără ecran negru.** Când un canal care rula se oprește (furnizorul întrerupe transmisia pentru
+  câteva clipe, legătura cade sau imaginea se blochează mai mult de 6 secunde), ultima imagine
+  rămâne pe ecran.
+* **Un mesaj clar, în mijlocul ecranului,** spune pe înțelesul tuturor, în română și în engleză, ce
+  s-a întâmplat și arată reîncercările, de exemplu: *Imaginea s-a oprit. Furnizorul a întrerupt
+  transmisia pentru câteva clipe. Reconectez… încercarea 3 din 20 · următoarea în 2 s*. Dacă imaginea
+  doar întârzie (între 2 și 6 secunde), mesajul spune că se așteaptă semnalul.
+* **Reconectare mai rapidă.** Dinbox cere imediat furnizorului un link nou pentru canal (înainte,
+  portalul aștepta cam 5–15 secunde), apoi la fiecare 3 secunde, timp de cel mult un minut. Când
+  merge, mesajul spune *Transmisia a revenit*. Dacă după un minut tot nu merge, mesajul îți propune
+  alt canal, iar portalul furnizorului preia, ca înainte.
+* Schimbarea canalului sau ieșirea din player oprește reîncercările.
+* Mesajele pentru un canal care trimite un flux gol (din fix11) sunt acum și în engleză.
+
 <a name="favorite"></a>
-### fix11 (cea mai nouă): favorite pe televizor, OK ținut apăsat, ordinea ta
+### fix11: favorite pe televizor, OK ținut apăsat, ordinea ta
 
 * **Favoritele sunt păstrate pe televizor.** La prima pornire, favoritele pe care le ai deja la
   furnizor sunt copiate o singură dată. Sunt salvate în spațiul privat al aplicației (câțiva KB

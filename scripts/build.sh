@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Dinbox 2.6.1-fix11 from the original Dinbox 2.6.1 APK (tv.dinboxtv.stb, versionCode 2060100).
+# Builds Dinbox 2.6.1-fix12 from the original Dinbox 2.6.1 APK (tv.dinboxtv.stb, versionCode 2060100).
 #
 # Usage:
 #   KS_PASS=... scripts/build.sh <original-dinbox-2.6.1.apk> <keystore.jks> <key-alias> [out.apk]
@@ -13,8 +13,8 @@
 set -euo pipefail
 
 ORIG_SHA256=301f8f5a23287a5d40c51f3c3f774768b437ceb307913f0e8f4182a739fdb0b9
-VERSION_CODE=2060122
-VERSION_NAME=2.6.1-fix11
+VERSION_CODE=2060124
+VERSION_NAME=2.6.1-fix12
 
 [ $# -ge 3 ] || { sed -n '2,12p' "$0"; exit 2; }
 IN=$(realpath "$1"); KS=$(realpath "$2"); ALIAS=$3
@@ -53,6 +53,7 @@ patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0009-hls-audio-tracks-
 patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0010-aspect-ratio-no-storage.diff"
 patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0011-local-favourites.diff"
 patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0012-self-update.diff"
+patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0013-frozen-stream-reconnect.diff"
 
 echo "== 4/6 set version $VERSION_NAME ($VERSION_CODE)"
 sed -i "s/^  versionCode: .*/  versionCode: $VERSION_CODE/; s/^  versionName: .*/  versionName: $VERSION_NAME/" "$WORK/src/apktool.yml"

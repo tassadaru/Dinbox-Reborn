@@ -64,6 +64,7 @@ public final class ExoPlay {
     public static void onPlay(rx0 r, String url) {
         try {
             lastRx0 = r;
+            if (!Reconnect.busy) Reconnect.channelChanged(r, url);
             lastUrl = url;
             lastMapped = null;
             FrameRate.generation++;
@@ -82,6 +83,7 @@ public final class ExoPlay {
     /** w10$b.S: ExoPlayer playback state changed (main thread). 3 = ready. */
     public static void onState(w10 w, int state) {
         Log.i(TAG, "ExoPlayer state " + state + " (1 idle, 2 buffering, 3 ready, 4 ended)");
+        Reconnect.state(w, state);
         if (state != 3) return;
         Empty.playing();
         try {
@@ -116,7 +118,8 @@ public final class ExoPlay {
             Log.w(TAG, "ExoPlayer error type " + e.g + ": " + e.getMessage(), e);
             if (emptyPlaylist(e)) return Empty.failed();
             String why = formatProblem(e);
-            if (why == null) return false;
+            if (why == null) return Reconnect.failed(w, e);   // network / provider: freeze, message, fresh link
+            if (Reconnect.active) Reconnect.cancel("format problem");
             return toVlc(why);
         } catch (Throwable t) {
             Log.w(TAG, "fallback check failed", t);
@@ -156,6 +159,7 @@ public final class ExoPlay {
     /** w10.stop / w10.release: playback stopped (channel change, leaving the player). */
     public static void onStopped() {
         Empty.stopped();
+        Reconnect.stopped();
     }
 
     /**
@@ -182,7 +186,7 @@ public final class ExoPlay {
                 if (!timedOut) {
                     timedOut = true;
                     Log.i(TAG, "empty stream: gave up after " + TRIES + " tries");
-                    Favs.note("Canalul nu este disponibil acum.\nÎncearcă mai târziu sau alege alt canal.", 8000);
+                    Favs.note("Canalul nu este disponibil acum.\nÎncearcă mai târziu sau alege alt canal.\n\nThis channel is not available right now.\nTry again later or pick another channel.", 8000);
                 }
                 return true;
             }
@@ -197,14 +201,14 @@ public final class ExoPlay {
         public void run() {
             if (url == null || lastRx0 == null) return;
             if (left > 0) {
-                Favs.note("Canalul nu transmite momentan.\nReîncerc în " + left + " s (" + (tries + 1) + "/" + TRIES + ")", 0);
+                Favs.note("Canalul nu transmite momentan.\nReîncerc în " + left + " s (" + (tries + 1) + "/" + TRIES + ")\n\nThis channel is not broadcasting right now.\nTrying again in " + left + " s (" + (tries + 1) + "/" + TRIES + ")", 0);
                 left--;
                 MAIN.postDelayed(this, 1000);
                 return;
             }
             tries++;
             waiting = false;
-            Favs.note("Reîncerc… (" + tries + "/" + TRIES + ")", 0);
+            Favs.note("Reîncerc… (" + tries + "/" + TRIES + ")\n\nTrying again… (" + tries + "/" + TRIES + ")", 0);
             Log.i(TAG, "empty stream: retry " + tries + "/" + TRIES);
             busy = true;
             try {
@@ -240,6 +244,230 @@ public final class ExoPlay {
             if (why != null) Log.i(TAG, "empty stream: retries cancelled (" + why + ")");
             if (!timedOut) Favs.hideNote();
             url = null; tries = 0; timedOut = false; waiting = false;
+        }
+    }
+
+    // ---------------------------------------------------------------- frozen stream (fix12)
+
+    /**
+     * fix12: when a channel that was playing stops (the provider refuses the link, the connection drops, or the
+     * picture is stuck buffering for 6 s), the last picture stays on screen and a centered message in Romanian and
+     * English says what happened. A fresh link is asked for right away (favs.js repeats the portal's own link
+     * request; if it doesn't know it, the same link is reopened), then every 3 s for at most one minute (20 tries).
+     * The message counts the tries. Success: "the broadcast is back". After a minute: a final message and the
+     * error goes to the portal as before. A channel change or leaving the player cancels it.
+     */
+    static final class Reconnect implements Runnable {
+        static final int EVERY_S = 3, MAX_S = 60, TRIES = MAX_S / EVERY_S;   // 20 tries: at 0, 3, 6 ... 57 s
+        static final int WAIT_NOTE_MS = 2000, STALL_MS = 6000;
+        static boolean active, busy, sawReady;
+        static int tries, kind, code, gen, lastState;
+        static long t0, lastTry;
+        static String url;          // the link that was playing
+        static String token;        // answer we wait for from favs.js
+        static w10 player;
+        static final Reconnect TICK = new Reconnect(0), STALL_NOTE = new Reconnect(1), STALL = new Reconnect(2), NOANSWER = new Reconnect(3);
+        static final int PROVIDER = 1, CONNECTION = 2, STUCK = 3;
+        private final int what;
+        private Reconnect(int what) { this.what = what; }
+
+        /** ExoPlayer state change (main thread). */
+        static void state(w10 w, int st) {
+            int prev = lastState;
+            lastState = st;
+            player = w;
+            if (st == 3) {
+                sawReady = true;
+                MAIN.removeCallbacks(STALL_NOTE); MAIN.removeCallbacks(STALL);
+                keepPicture(w, true);   // from now on a reset keeps the last picture instead of black
+                if (active) recovered();
+                else if (stallNote) { stallNote = false; Favs.hideNote(); }
+                return;
+            }
+            if (st == 2 && prev == 3 && !active) {   // a playing channel started buffering
+                stallUrl = lastUrl;
+                MAIN.postDelayed(STALL_NOTE, WAIT_NOTE_MS);
+                MAIN.postDelayed(STALL, STALL_MS);
+            }
+        }
+        static boolean stallNote;
+        static String stallUrl;
+
+        /** A stream error that is not a format problem. True = handled here (no report to the portal). */
+        static boolean failed(w10 w, e00 e) {
+            player = w;
+            int c = httpCode(e);
+            if (active) {
+                if (c > 0) code = c;
+                Log.i(TAG, "reconnect: try " + tries + " failed (" + (c > 0 ? "HTTP " + c : "connection") + "), next in "
+                        + Math.max(0, EVERY_S - (SystemClock.elapsedRealtime() - lastTry) / 1000) + " s");
+                return true;
+            }
+            if (!sawReady || lastRx0 == null || lastUrl == null) return false;   // never played: as before
+            start(c > 0 ? PROVIDER : CONNECTION, c);
+            return true;
+        }
+
+        static void start(int k, int c) {
+            active = true; kind = k; code = c; tries = 0; gen++;
+            url = lastUrl; t0 = SystemClock.elapsedRealtime();
+            MAIN.removeCallbacks(STALL_NOTE); MAIN.removeCallbacks(STALL); stallNote = false;
+            AutoRecover.cancel();
+            keepPicture(player, true);
+            Log.i(TAG, "reconnect: the picture stopped (" + (k == PROVIDER ? "provider answered HTTP " + c : k == CONNECTION ? "connection lost" : "stuck buffering")
+                    + ") - fresh link now, then every " + EVERY_S + " s for " + MAX_S + " s");
+            attempt();
+        }
+
+        static void attempt() {
+            if (!active) return;
+            tries++;
+            lastTry = SystemClock.elapsedRealtime();
+            show();
+            token = gen + "." + tries;
+            Log.i(TAG, "reconnect: try " + tries + "/" + TRIES + " - asking for a fresh link");
+            Favs.js("window.DfxFavs&&DfxFavs.freshLink?DfxFavs.freshLink(" + Favs.jsString(url) + "," + Favs.jsString(token)
+                    + "):(window.DfxFav&&DfxFav.freshUrl(" + Favs.jsString(token) + ",''))");
+            MAIN.removeCallbacks(NOANSWER);
+            MAIN.postDelayed(NOANSWER, 2500);   // no answer from the page: reopen the same link
+            MAIN.removeCallbacks(TICK);
+            MAIN.postDelayed(TICK, 1000);
+        }
+
+        /** favs.js answered (any thread). */
+        static void fresh(final String tok, final String u) {
+            MAIN.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (!active || token == null || !token.equals(tok)) return;
+                    token = null;
+                    MAIN.removeCallbacks(NOANSWER);
+                    boolean got = u != null && u.startsWith("http");
+                    Log.i(TAG, "reconnect: " + (got ? (u.equals(url) ? "the page gave the same link" : "fresh link from the provider") : "no fresh link - reopening the same link"));
+                    play(got ? u : url);
+                }
+            });
+        }
+
+        static void play(String u) {
+            busy = true;
+            try {
+                FrameRate.generation++;
+                lastUrl = u;
+                Object n = field(lastRx0, "n");
+                if (n instanceof fp1) ((fp1) n).i(u);
+                lastRx0.F();
+            } catch (Throwable t) {
+                Log.w(TAG, "reconnect: reopening failed", t);
+            } finally {
+                busy = false;
+            }
+        }
+
+        @Override
+        public void run() {
+            if (what == 1) {        // buffering for 2 s: say we are waiting
+                if (active || lastState == 3 || stallUrl == null || !stallUrl.equals(lastUrl)) return;
+                stallNote = true;
+                Favs.note("Imaginea s-a oprit: transmisia întârzie.\nAștept semnalul…\n\nThe picture paused: the broadcast is delayed.\nWaiting for the signal…", 0);
+                Log.i(TAG, "reconnect: buffering for 2 s, waiting");
+                return;
+            }
+            if (what == 2) {        // still buffering after 6 s: treat it as stuck
+                if (active || lastState == 3 || stallUrl == null || !stallUrl.equals(lastUrl)) return;
+                start(STUCK, 0);
+                return;
+            }
+            if (what == 3) {        // favs.js did not answer in time
+                if (!active || token == null) return;
+                token = null;
+                Log.i(TAG, "reconnect: no answer from the page - reopening the same link");
+                play(url);
+                return;
+            }
+            if (!active) return;    // TICK: once a second
+            long now = SystemClock.elapsedRealtime();
+            if (now - t0 >= MAX_S * 1000L) { giveUp(); return; }
+            if (now - lastTry >= EVERY_S * 1000L) { attempt(); return; }
+            show();
+            MAIN.postDelayed(this, 1000);
+        }
+
+        static void show() {
+            long next = Math.max(1, EVERY_S - (SystemClock.elapsedRealtime() - lastTry) / 1000);
+            String ro, en;
+            if (kind == PROVIDER) { ro = "Furnizorul a întrerupt transmisia pentru câteva clipe."; en = "The TV provider briefly interrupted the broadcast."; }
+            else if (kind == CONNECTION) { ro = "Legătura cu furnizorul s-a întrerupt."; en = "The connection to the TV provider dropped."; }
+            else { ro = "Transmisia s-a blocat."; en = "The broadcast got stuck."; }
+            boolean last = tries >= TRIES;
+            Favs.note("Imaginea s-a oprit. " + ro + "\nReconectez… încercarea " + tries + " din " + TRIES + (last ? "" : " · următoarea în " + next + " s")
+                    + "\n\nThe picture paused. " + en + "\nReconnecting… attempt " + tries + " of " + TRIES + (last ? "" : " · next in " + next + " s"), 0);
+        }
+
+        static void recovered() {
+            long s = (SystemClock.elapsedRealtime() - t0 + 500) / 1000;
+            Log.i(TAG, "reconnect: playing again after " + s + " s, " + tries + " tries");
+            stop();
+            Favs.note("Transmisia a revenit.\n\nThe broadcast is back.", 2500);
+        }
+
+        static void giveUp() {
+            Log.i(TAG, "reconnect: gave up after " + MAX_S + " s, " + tries + " tries - the error goes to the portal");
+            int c = code;
+            stop();
+            sawReady = false;
+            keepPicture(player, false);
+            Favs.note("Nu am putut relua transmisia timp de un minut.\nÎncearcă alt canal sau revino mai târziu.\n\nThe broadcast could not be resumed for a minute.\nTry another channel or come back later.", 10000);
+            Favs.js("window.onVideoError&&onVideoError(" + Favs.jsString(c > 0 ? String.valueOf(c) : "error") + ")");
+        }
+
+        static void stop() {
+            active = false; token = null;
+            MAIN.removeCallbacks(TICK); MAIN.removeCallbacks(NOANSWER); MAIN.removeCallbacks(STALL_NOTE); MAIN.removeCallbacks(STALL);
+        }
+
+        static void cancel(String why) {
+            if (!active && !stallNote) return;
+            Log.i(TAG, "reconnect: cancelled (" + why + ")");
+            stop();
+            stallNote = false;
+            Favs.hideNote();
+        }
+
+        /** The portal starts a channel (rx0$c.b): a new channel or the same one again. */
+        static void channelChanged(rx0 r, String u) {
+            MAIN.removeCallbacks(STALL_NOTE); MAIN.removeCallbacks(STALL);
+            if (active || stallNote) cancel("another channel");
+            sawReady = false;
+            Object n = field(r, "n");
+            if (n instanceof w10) keepPicture((w10) n, false);   // a new channel starts from black, as before
+        }
+
+        static void stopped() {
+            if (busy) return;
+            MAIN.removeCallbacks(STALL_NOTE); MAIN.removeCallbacks(STALL);
+            if (active || stallNote) cancel("playback stopped");
+            sawReady = false;
+        }
+
+        static void keepPicture(w10 w, boolean on) {
+            try {
+                Object pv = field(w, "a");
+                if (pv instanceof PlayerView) ((PlayerView) pv).setKeepContentOnPlayerReset(on);
+            } catch (Throwable t) {
+                Log.w(TAG, "keep picture failed", t);
+            }
+        }
+
+        static int httpCode(e00 e) {
+            for (Throwable t = e.getCause(); t != null; t = t.getCause()) {
+                if (t.getClass().getName().equals("v90$e")) {
+                    Object c = field(t, "i");
+                    return c instanceof Integer ? (Integer) c : 1;
+                }
+                if (t.getCause() == t) break;
+            }
+            return 0;
         }
     }
 

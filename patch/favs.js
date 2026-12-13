@@ -1,4 +1,4 @@
-/* Dinbox Reborn fix11 - local favourites.
+/* Dinbox Reborn fix11+ - local favourites (fix12: fresh stream links for the player).
  * Runs inside the provider's portal page. Favourites are kept on the TV (window.DfxFav, see dinboxfix/Favs.java)
  * and never sent to the provider: adding/removing is answered here, and the favourite flags in every channel and
  * film list are replaced with the TV's own. Each favourite keeps its last 3 names and logos/posters so it can be
@@ -619,6 +619,46 @@
         });
     }
 
+    // ------------------------------------------------------------------ fresh stream links (fix12)
+    // Remembers which of the portal's requests answered with each link, so that when a stream stops the player can
+    // ask for a fresh link right away (the same request again) instead of waiting for the portal.
+    var LINKS = {}, nLinks = 0;
+    function linkKey(x) { return String(x).split('#')[0].split('?')[0]; }
+    function learnLinks(u, P, d) {
+        if (!d || typeof d !== 'object') return;
+        var seen = 0;
+        (function walk(o, path, depth) {
+            if (o == null || depth > 5 || seen > 200) return;
+            if (typeof o === 'string') {
+                if (/^https?:\/\//i.test(o) && !/\.(png|jpe?g|gif|webp|svg|ico)(\?|$)/i.test(o)) {
+                    if (!LINKS[linkKey(o)]) nLinks++;
+                    LINKS[linkKey(o)] = { u: u, p: P, path: path.slice() };
+                    seen++;
+                }
+                return;
+            }
+            if (typeof o !== 'object') return;
+            if (Array.isArray(o)) { if (o.length <= 50) o.forEach(function (x, i) { walk(x, path.concat([i]), depth + 1); }); return; }
+            for (var k in o) if (o.hasOwnProperty(k)) walk(o[k], path.concat([k]), depth + 1);
+        })(d, [], 0);
+        if (nLinks > 300) { LINKS = {}; nLinks = 0; }
+    }
+    function freshLink(old, token) {
+        var src = LINKS[linkKey(old)];
+        function answer(x) { try { J.freshUrl(token, x || ''); } catch (e) { } }
+        if (!src || !R) { log('fresh link: no request known for this stream - the same link is reopened'); answer(''); return; }
+        var done = false;
+        passThrough(src.u, src.p, function (d) {
+            if (done) return; done = true;
+            var v = d;
+            src.path.forEach(function (k) { v = v == null ? v : v[k]; });
+            if (typeof v !== 'string' || !/^https?:/i.test(v)) { log('fresh link: no link in the answer of ' + pathOf(src.u)); answer(''); return; }
+            LINKS[linkKey(v)] = src;
+            log('fresh link from ' + pathOf(src.u) + (v === old ? ' (the same link)' : ' (new link)'));
+            answer(v);
+        });
+    }
+
     // ------------------------------------------------------------------ the portal's request function
     var R = null, bypass = 0;
     function passThrough(u, p, cb) { bypass++; try { R.call(App.data, u, p, cb); } finally { bypass--; } }
@@ -757,7 +797,7 @@
     var noteEl = null, noteT1 = null, noteT2 = null, noteDismissOnKey = false;
     function dismissTip() { if (noteDismissOnKey) { noteDismissOnKey = false; try { hideNote(); } catch (e) { } } }
     try { document.addEventListener('keydown', dismissTip, true); } catch (e) { }
-    function centerNote(msg, ms) {
+    function centerNote(msg, ms, big) {
         var b = document.body;
         if (!b) return false;
         if (!noteEl) {
@@ -769,6 +809,12 @@
                 'pointer-events:none;opacity:0;transition:opacity 220ms ease;white-space:pre-line;';
             b.appendChild(noteEl);
         }
+        // player messages (from the app): larger and darker, readable over any picture
+        noteEl.style.maxWidth = big ? '74%' : '60%';
+        noteEl.style.padding = big ? '24px 40px' : '14px 28px';
+        noteEl.style.background = big ? 'rgba(8,10,16,0.9)' : 'rgba(20,22,30,0.82)';
+        noteEl.style.font = big ? '500 30px/1.4 Roboto,Arial,sans-serif' : '500 26px/1.3 Roboto,Arial,sans-serif';
+        if (noteEl.parentNode !== b || b.lastChild !== noteEl) b.appendChild(noteEl);   // stay on top of later layers
         noteEl.textContent = msg;
         noteDismissOnKey = false;
         clearTimeout(noteT1); clearTimeout(noteT2);
@@ -1090,6 +1136,7 @@
                 if (typeof cb === 'function' && !bypass) {
                     var P = args[1];
                     args[2] = function (d) {
+                        try { learnLinks(u, P, d); } catch (e) { }
                         try { onAnswer(u, P, d); } catch (e) { log('answer hook error ' + e); }
                         var res = cb.apply(this, arguments);
                         if (/channel\/list\/?$/.test(pathOf(u))) { try { syncFavouritesInMemory(); orderFavourites(); } catch (e) { } }
@@ -1139,7 +1186,9 @@
             } catch (e) { }
         },
         // centered message from the Java side (player): ms = how long, 0 = until hidden
-        note: function (msg, ms) { try { centerNote(String(msg), +ms); } catch (e) { } },
+        note: function (msg, ms) { try { centerNote(String(msg), +ms, true); } catch (e) { } },
+        // fix12: the player asks for a fresh link for a stream that stopped; answer through DfxFav.freshUrl(token, link)
+        freshLink: function (old, token) { try { freshLink(String(old), String(token)); } catch (e) { log('fresh link failed ' + e); try { J.freshUrl(String(token), ''); } catch (x) { } } },
         hideNote: function () { try { hideNote(); } catch (e) { } },
         // option windows (Java): the chosen line
         onChoice: function (key, i) {

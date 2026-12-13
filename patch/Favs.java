@@ -193,6 +193,10 @@ public final class Favs {
         try { return Updater.tick(); } catch (Throwable t) { return ""; }
     }
 
+    /** fix12: favs.js answers DfxFavs.freshLink(url, token) with a fresh stream link ('' = none known). */
+    @JavascriptInterface
+    public void freshUrl(String token, String url) { ExoPlay.Reconnect.fresh(token, url); }
+
     /** A short message at the bottom of the screen (works whatever the portal's design). */
     @JavascriptInterface
     public void toast(final String msg) {

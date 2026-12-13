@@ -489,3 +489,44 @@ are taken by the system). Rule (9 Dec 2026): a short OK always plays; holding OK
 * Favorites is checked first, for hold OK and Menu, because on some boxes (Xiaomi Mi Box S) the user ID that
   marks the start screen stays visible in the channel lists.
 * Menu and ⏪ ⏩ keep working on Fire TV remotes.
+
+## 16. fix12: frozen picture, message, fresh link every 3 s (`patch/0013-frozen-stream-reconnect.diff`)
+
+**The problem.** On 13 Dec two TVs on the same account went black at the same second: the provider's
+stream server answered **HTTP 402** for every playing link. `AutoRecover` (fix2) leaves HTTP-status
+errors to the portal, which reported the error, waited about 5.5 s, fetched a new link and started it;
+on one TV the first new link got another 402 and the portal waited 10 s more. Black for 9 s and 20 s.
+
+**What fix12 does** (`ExoPlay$Reconnect`, hooks unchanged: `w10$b.S` → `onState`, `w10$b.A` → `onError`,
+`rx0$c.b` → `onPlay`, `w10.stop/release` → `onStopped`):
+
+1. **Only for a channel that has played** (`sawReady`, set at ExoPlayer state 3 and cleared when the
+   portal starts a channel). A channel that never started keeps the old handling (`AutoRecover`,
+   then the portal).
+2. **Triggers.** `onError` with no format problem (`formatProblem() == null`, so not a VLC case):
+   an HTTP status (`v90$e`, code in field `i`) = *provider*, anything else = *connection*. Or state
+   3 → 2 (buffering) that lasts 6 s = *stuck*; after 2 s of such buffering a "waiting for the
+   signal" message (cleared at state 3).
+3. **Frozen picture.** `PlayerView.setKeepContentOnPlayerReset(true)` once the channel is ready (state
+   3), so reopening a link does not close the shutter (black); it is set back to `false` when the
+   portal starts another channel (a new channel starts from black, as before) and after giving up.
+4. **Retries.** Try 1 at once, then every 3 s; at most 60 s (20 tries). Each try asks the page for a
+   fresh link: `DfxFavs.freshLink(url, token)` in favs.js repeats the portal request whose answer
+   contained that link (`learnLinks()` records, for every answer of `App.data.request`, each `http(s)`
+   string that is not an image, with the request URL, its parameters and the key path; arrays with
+   more than 50 items are skipped) and answers `DfxFav.freshUrl(token, link)`. No known request, no
+   link in the answer, or no answer in 2.5 s: the same link is reopened. The link is opened as in the
+   empty-stream retry: `fp1.i(url)` then `rx0.F()`, with `busy` set so our own `w10.stop` does not
+   cancel the cycle. Errors of a try are swallowed (no portal report); the next try waits for its
+   3-second slot.
+5. **Message** (`Favs.note`, centered, larger and darker for player messages, updated every second):
+   Romanian first, then English, in plain words, with the cause and *attempt n of 20 · next in s*.
+   Success (state 3): *Transmisia a revenit. / The broadcast is back.* for 2.5 s. After 60 s:
+   *Nu am putut relua transmisia timp de un minut… / The broadcast could not be resumed for a
+   minute…* for 10 s, the frame is released and `onVideoError(code)` is called in the page so the
+   portal takes over as before.
+6. **Cancel:** the portal starts a channel (`onPlay`), playback is stopped by the portal (`onStopped`
+   when not `busy`), or a format problem sends the channel to VLC.
+7. Log lines start with `reconnect:` (tag `DinboxFix`), and favs.js logs `fresh link from <path>` or
+   `fresh link: no request known for this stream`.
+

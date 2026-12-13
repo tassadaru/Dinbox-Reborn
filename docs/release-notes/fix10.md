@@ -1,4 +1,4 @@
-**Dinbox Reborn 2.6.1-fix10: Formatul imaginii funcționează, Fit implicit, fără acces la media** · versionCode 2060110 · 5 dec. 2026 · stare: versiunea anterioară (stabilă); testată pe Fire OS 8
+**Dinbox Reborn 2.6.1-fix10: Formatul imaginii funcționează, Fit implicit, fără acces la media** · versionCode 2060110 · 5 dec. 2026 · stare: testată pe Fire OS 8
 
 ## Cod Downloader / Downloader code: **2480019**
 
@@ -51,7 +51,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 
 > A newer version is available: **[latest release](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. This page is kept so every version stays downloadable.
 
-**Dinbox Reborn 2.6.1-fix10: Aspect ratio that works, Fit by default, no media access** · 5 Dec 2026 · status: previous version (stable); tested on Fire OS 8
+**Dinbox Reborn 2.6.1-fix10: Aspect ratio that works, Fit by default, no media access** · 5 Dec 2026 · status: tested on Fire OS 8
 
 On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **2480019** and press **Go**, then **Install**.
 

@@ -1,0 +1,5681 @@
+diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
+--- p12/assets/dinboxfix/favs.js	2026-12-10 04:14:04.385392725 +0000
++++ p13/assets/dinboxfix/favs.js	2026-12-13 21:38:57.494266145 +0000
+@@ -1,4 +1,4 @@
+-/* Dinbox Reborn fix11 - local favourites.
++/* Dinbox Reborn fix11+ - local favourites (fix12: fresh stream links for the player).
+  * Runs inside the provider's portal page. Favourites are kept on the TV (window.DfxFav, see dinboxfix/Favs.java)
+  * and never sent to the provider: adding/removing is answered here, and the favourite flags in every channel and
+  * film list are replaced with the TV's own. Each favourite keeps its last 3 names and logos/posters so it can be
+@@ -619,6 +619,46 @@
+         });
+     }
+ 
++    // ------------------------------------------------------------------ fresh stream links (fix12)
++    // Remembers which of the portal's requests answered with each link, so that when a stream stops the player can
++    // ask for a fresh link right away (the same request again) instead of waiting for the portal.
++    var LINKS = {}, nLinks = 0;
++    function linkKey(x) { return String(x).split('#')[0].split('?')[0]; }
++    function learnLinks(u, P, d) {
++        if (!d || typeof d !== 'object') return;
++        var seen = 0;
++        (function walk(o, path, depth) {
++            if (o == null || depth > 5 || seen > 200) return;
++            if (typeof o === 'string') {
++                if (/^https?:\/\//i.test(o) && !/\.(png|jpe?g|gif|webp|svg|ico)(\?|$)/i.test(o)) {
++                    if (!LINKS[linkKey(o)]) nLinks++;
++                    LINKS[linkKey(o)] = { u: u, p: P, path: path.slice() };
++                    seen++;
++                }
++                return;
++            }
++            if (typeof o !== 'object') return;
++            if (Array.isArray(o)) { if (o.length <= 50) o.forEach(function (x, i) { walk(x, path.concat([i]), depth + 1); }); return; }
++            for (var k in o) if (o.hasOwnProperty(k)) walk(o[k], path.concat([k]), depth + 1);
++        })(d, [], 0);
++        if (nLinks > 300) { LINKS = {}; nLinks = 0; }
++    }
++    function freshLink(old, token) {
++        var src = LINKS[linkKey(old)];
++        function answer(x) { try { J.freshUrl(token, x || ''); } catch (e) { } }
++        if (!src || !R) { log('fresh link: no request known for this stream - the same link is reopened'); answer(''); return; }
++        var done = false;
++        passThrough(src.u, src.p, function (d) {
++            if (done) return; done = true;
++            var v = d;
++            src.path.forEach(function (k) { v = v == null ? v : v[k]; });
++            if (typeof v !== 'string' || !/^https?:/i.test(v)) { log('fresh link: no link in the answer of ' + pathOf(src.u)); answer(''); return; }
++            LINKS[linkKey(v)] = src;
++            log('fresh link from ' + pathOf(src.u) + (v === old ? ' (the same link)' : ' (new link)'));
++            answer(v);
++        });
++    }
++
+     // ------------------------------------------------------------------ the portal's request function
+     var R = null, bypass = 0;
+     function passThrough(u, p, cb) { bypass++; try { R.call(App.data, u, p, cb); } finally { bypass--; } }
+@@ -757,7 +797,7 @@
+     var noteEl = null, noteT1 = null, noteT2 = null, noteDismissOnKey = false;
+     function dismissTip() { if (noteDismissOnKey) { noteDismissOnKey = false; try { hideNote(); } catch (e) { } } }
+     try { document.addEventListener('keydown', dismissTip, true); } catch (e) { }
+-    function centerNote(msg, ms) {
++    function centerNote(msg, ms, big) {
+         var b = document.body;
+         if (!b) return false;
+         if (!noteEl) {
+@@ -769,6 +809,12 @@
+                 'pointer-events:none;opacity:0;transition:opacity 220ms ease;white-space:pre-line;';
+             b.appendChild(noteEl);
+         }
++        // player messages (from the app): larger and darker, readable over any picture
++        noteEl.style.maxWidth = big ? '74%' : '60%';
++        noteEl.style.padding = big ? '24px 40px' : '14px 28px';
++        noteEl.style.background = big ? 'rgba(8,10,16,0.9)' : 'rgba(20,22,30,0.82)';
++        noteEl.style.font = big ? '500 30px/1.4 Roboto,Arial,sans-serif' : '500 26px/1.3 Roboto,Arial,sans-serif';
++        if (noteEl.parentNode !== b || b.lastChild !== noteEl) b.appendChild(noteEl);   // stay on top of later layers
+         noteEl.textContent = msg;
+         noteDismissOnKey = false;
+         clearTimeout(noteT1); clearTimeout(noteT2);
+@@ -1090,6 +1136,7 @@
+                 if (typeof cb === 'function' && !bypass) {
+                     var P = args[1];
+                     args[2] = function (d) {
++                        try { learnLinks(u, P, d); } catch (e) { }
+                         try { onAnswer(u, P, d); } catch (e) { log('answer hook error ' + e); }
+                         var res = cb.apply(this, arguments);
+                         if (/channel\/list\/?$/.test(pathOf(u))) { try { syncFavouritesInMemory(); orderFavourites(); } catch (e) { } }
+@@ -1139,7 +1186,9 @@
+             } catch (e) { }
+         },
+         // centered message from the Java side (player): ms = how long, 0 = until hidden
+-        note: function (msg, ms) { try { centerNote(String(msg), +ms); } catch (e) { } },
++        note: function (msg, ms) { try { centerNote(String(msg), +ms, true); } catch (e) { } },
++        // fix12: the player asks for a fresh link for a stream that stopped; answer through DfxFav.freshUrl(token, link)
++        freshLink: function (old, token) { try { freshLink(String(old), String(token)); } catch (e) { log('fresh link failed ' + e); try { J.freshUrl(String(token), ''); } catch (x) { } } },
+         hideNote: function () { try { hideNote(); } catch (e) { } },
+         // option windows (Java): the chosen line
+         onChoice: function (key, i) {
+diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Empty.smali
+--- p12/smali/dinboxfix/ExoPlay$Empty.smali	2026-12-08 19:34:32.513548563 +0000
++++ p13/smali/dinboxfix/ExoPlay$Empty.smali	2026-12-13 21:38:57.487511559 +0000
+@@ -42,7 +42,7 @@
+     .locals 1
+ 
+     .prologue
+-    .line 174
++    .line 178
+     new-instance v0, Ldinboxfix/ExoPlay$Empty;
+ 
+     invoke-direct {v0}, Ldinboxfix/ExoPlay$Empty;-><init>()V
+@@ -56,7 +56,7 @@
+     .locals 0
+ 
+     .prologue
+-    .line 166
++    .line 170
+     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+ 
+     return-void
+@@ -68,7 +68,7 @@
+     .prologue
+     const/4 v3, 0x0
+ 
+-    .line 239
++    .line 243
+     invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
+ 
+     move-result-object v0
+@@ -77,7 +77,7 @@
+ 
+     invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
+ 
+-    .line 240
++    .line 244
+     if-eqz p0, :cond_0
+ 
+     const-string v0, "DinboxFix"
+@@ -108,7 +108,7 @@
+ 
+     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 241
++    .line 245
+     :cond_0
+     sget-boolean v0, Ldinboxfix/ExoPlay$Empty;->timedOut:Z
+ 
+@@ -116,7 +116,7 @@
+ 
+     invoke-static {}, Ldinboxfix/Favs;->hideNote()V
+ 
+-    .line 242
++    .line 246
+     :cond_1
+     const/4 v0, 0x0
+ 
+@@ -128,7 +128,7 @@
+ 
+     sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->waiting:Z
+ 
+-    .line 243
++    .line 247
+     return-void
+ .end method
+ 
+@@ -144,7 +144,7 @@
+ 
+     const/4 v0, 0x1
+ 
+-    .line 177
++    .line 181
+     invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
+ 
+     move-result-object v2
+@@ -160,12 +160,12 @@
+     :cond_0
+     move v0, v1
+ 
+-    .line 193
++    .line 197
+     :cond_1
+     :goto_0
+     return v0
+ 
+-    .line 178
++    .line 182
+     :cond_2
+     invoke-static {}, Ldinboxfix/ExoPlay;->access$100()Ljava/lang/String;
+ 
+@@ -191,13 +191,13 @@
+ 
+     sput-boolean v1, Ldinboxfix/ExoPlay$Empty;->waiting:Z
+ 
+-    .line 179
++    .line 183
+     :cond_3
+     sget-boolean v1, Ldinboxfix/ExoPlay$Empty;->waiting:Z
+ 
+     if-nez v1, :cond_1
+ 
+-    .line 180
++    .line 184
+     invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
+ 
+     move-result-object v1
+@@ -206,28 +206,28 @@
+ 
+     invoke-virtual {v1, v2}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
+ 
+-    .line 181
++    .line 185
+     sget v1, Ldinboxfix/ExoPlay$Empty;->tries:I
+ 
+     if-lt v1, v4, :cond_4
+ 
+-    .line 182
++    .line 186
+     sget-boolean v1, Ldinboxfix/ExoPlay$Empty;->timedOut:Z
+ 
+     if-nez v1, :cond_1
+ 
+-    .line 183
++    .line 187
+     sput-boolean v0, Ldinboxfix/ExoPlay$Empty;->timedOut:Z
+ 
+-    .line 184
++    .line 188
+     const-string v1, "DinboxFix"
+ 
+     const-string v2, "empty stream: gave up after 6 tries"
+ 
+     invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 185
+-    const-string v1, "Canalul nu este disponibil acum.\n\u00cencearc\u0103 mai t\u00e2rziu sau alege alt canal."
++    .line 189
++    const-string v1, "Canalul nu este disponibil acum.\n\u00cencearc\u0103 mai t\u00e2rziu sau alege alt canal.\n\nThis channel is not available right now.\nTry again later or pick another channel."
+ 
+     const/16 v2, 0x1f40
+ 
+@@ -235,14 +235,14 @@
+ 
+     goto :goto_0
+ 
+-    .line 189
++    .line 193
+     :cond_4
+     sput v5, Ldinboxfix/ExoPlay$Empty;->left:I
+ 
+-    .line 190
++    .line 194
+     sput-boolean v0, Ldinboxfix/ExoPlay$Empty;->waiting:Z
+ 
+-    .line 191
++    .line 195
+     const-string v1, "DinboxFix"
+ 
+     new-instance v2, Ljava/lang/StringBuilder;
+@@ -295,7 +295,7 @@
+ 
+     invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 192
++    .line 196
+     invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
+ 
+     move-result-object v1
+@@ -311,7 +311,7 @@
+     .locals 1
+ 
+     .prologue
+-    .line 223
++    .line 227
+     sget-boolean v0, Ldinboxfix/ExoPlay$Empty;->busy:Z
+ 
+     if-nez v0, :cond_0
+@@ -320,12 +320,12 @@
+ 
+     if-nez v0, :cond_1
+ 
+-    .line 225
++    .line 229
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 224
++    .line 228
+     :cond_1
+     sget-object v0, Ldinboxfix/ExoPlay$Empty;->url:Ljava/lang/String;
+ 
+@@ -346,16 +346,16 @@
+     .locals 3
+ 
+     .prologue
+-    .line 233
++    .line 237
+     sget-object v0, Ldinboxfix/ExoPlay$Empty;->url:Ljava/lang/String;
+ 
+     if-nez v0, :cond_0
+ 
+-    .line 236
++    .line 240
+     :goto_0
+     return-void
+ 
+-    .line 234
++    .line 238
+     :cond_0
+     sget v0, Ldinboxfix/ExoPlay$Empty;->tries:I
+ 
+@@ -391,7 +391,7 @@
+ 
+     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 235
++    .line 239
+     :cond_1
+     const/4 v0, 0x0
+ 
+@@ -404,7 +404,7 @@
+     .locals 1
+ 
+     .prologue
+-    .line 228
++    .line 232
+     sget-boolean v0, Ldinboxfix/ExoPlay$Empty;->busy:Z
+ 
+     if-nez v0, :cond_0
+@@ -413,12 +413,12 @@
+ 
+     if-nez v0, :cond_1
+ 
+-    .line 230
++    .line 234
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 229
++    .line 233
+     :cond_1
+     const-string v0, "playback stopped"
+ 
+@@ -437,7 +437,7 @@
+ 
+     const/4 v3, 0x0
+ 
+-    .line 198
++    .line 202
+     sget-object v0, Ldinboxfix/ExoPlay$Empty;->url:Ljava/lang/String;
+ 
+     if-eqz v0, :cond_0
+@@ -448,18 +448,18 @@
+ 
+     if-nez v0, :cond_1
+ 
+-    .line 220
++    .line 224
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 199
++    .line 203
+     :cond_1
+     sget v0, Ldinboxfix/ExoPlay$Empty;->left:I
+ 
+     if-lez v0, :cond_2
+ 
+-    .line 200
++    .line 204
+     new-instance v0, Ljava/lang/StringBuilder;
+ 
+     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+@@ -500,6 +500,42 @@
+ 
+     move-result-object v0
+ 
++    const-string v1, ")\n\nThis channel is not broadcasting right now.\nTrying again in "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget v1, Ldinboxfix/ExoPlay$Empty;->left:I
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, " s ("
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget v1, Ldinboxfix/ExoPlay$Empty;->tries:I
++
++    add-int/lit8 v1, v1, 0x1
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, "/"
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
+     const-string v1, ")"
+ 
+     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+@@ -512,14 +548,14 @@
+ 
+     invoke-static {v0, v3}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
+ 
+-    .line 201
++    .line 205
+     sget v0, Ldinboxfix/ExoPlay$Empty;->left:I
+ 
+     add-int/lit8 v0, v0, -0x1
+ 
+     sput v0, Ldinboxfix/ExoPlay$Empty;->left:I
+ 
+-    .line 202
++    .line 206
+     invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
+ 
+     move-result-object v0
+@@ -530,7 +566,7 @@
+ 
+     goto :goto_0
+ 
+-    .line 205
++    .line 209
+     :cond_2
+     sget v0, Ldinboxfix/ExoPlay$Empty;->tries:I
+ 
+@@ -538,10 +574,10 @@
+ 
+     sput v0, Ldinboxfix/ExoPlay$Empty;->tries:I
+ 
+-    .line 206
++    .line 210
+     sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->waiting:Z
+ 
+-    .line 207
++    .line 211
+     new-instance v0, Ljava/lang/StringBuilder;
+ 
+     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+@@ -568,6 +604,28 @@
+ 
+     move-result-object v0
+ 
++    const-string v1, ")\n\nTrying again\u2026 ("
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget v1, Ldinboxfix/ExoPlay$Empty;->tries:I
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, "/"
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
+     const-string v1, ")"
+ 
+     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+@@ -580,7 +638,7 @@
+ 
+     invoke-static {v0, v3}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
+ 
+-    .line 208
++    .line 212
+     const-string v0, "DinboxFix"
+ 
+     new-instance v1, Ljava/lang/StringBuilder;
+@@ -615,12 +673,12 @@
+ 
+     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 209
++    .line 213
+     const/4 v0, 0x1
+ 
+     sput-boolean v0, Ldinboxfix/ExoPlay$Empty;->busy:Z
+ 
+-    .line 211
++    .line 215
+     :try_start_0
+     sget v0, Ldinboxfix/FrameRate;->generation:I
+ 
+@@ -628,7 +686,7 @@
+ 
+     sput v0, Ldinboxfix/FrameRate;->generation:I
+ 
+-    .line 212
++    .line 216
+     invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
+ 
+     move-result-object v0
+@@ -639,7 +697,7 @@
+ 
+     move-result-object v0
+ 
+-    .line 213
++    .line 217
+     instance-of v1, v0, Lfp1;
+ 
+     if-eqz v1, :cond_3
+@@ -650,7 +708,7 @@
+ 
+     invoke-interface {v0, v1}, Lfp1;->i(Ljava/lang/String;)V
+ 
+-    .line 214
++    .line 218
+     :cond_3
+     invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
+ 
+@@ -661,16 +719,16 @@
+     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+ 
+-    .line 218
++    .line 222
+     sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->busy:Z
+ 
+     goto/16 :goto_0
+ 
+-    .line 215
++    .line 219
+     :catch_0
+     move-exception v0
+ 
+-    .line 216
++    .line 220
+     :try_start_1
+     const-string v1, "DinboxFix"
+ 
+@@ -680,7 +738,7 @@
+     :try_end_1
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
+-    .line 218
++    .line 222
+     sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->busy:Z
+ 
+     goto/16 :goto_0
+@@ -690,6 +748,6 @@
+ 
+     sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->busy:Z
+ 
+-    .line 219
++    .line 223
+     throw v0
+ .end method
+diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoPlay$Reconnect$1.smali
+--- p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/ExoPlay$Reconnect$1.smali	2026-12-13 21:38:57.489010070 +0000
+@@ -0,0 +1,179 @@
++.class Ldinboxfix/ExoPlay$Reconnect$1;
++.super Ljava/lang/Object;
++.source "ExoPlay.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Ldinboxfix/ExoPlay$Reconnect;->fresh(Ljava/lang/String;Ljava/lang/String;)V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic val$tok:Ljava/lang/String;
++
++.field final synthetic val$u:Ljava/lang/String;
++
++
++# direct methods
++.method constructor <init>(Ljava/lang/String;Ljava/lang/String;)V
++    .locals 0
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "()V"
++        }
++    .end annotation
++
++    .prologue
++    .line 339
++    iput-object p1, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$tok:Ljava/lang/String;
++
++    iput-object p2, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public run()V
++    .locals 5
++
++    .prologue
++    .line 342
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-eqz v0, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
++
++    if-eqz v0, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
++
++    iget-object v1, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$tok:Ljava/lang/String;
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_1
++
++    .line 348
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 343
++    :cond_1
++    const/4 v0, 0x0
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
++
++    .line 344
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->NOANSWER:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    .line 345
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++
++    if-eqz v0, :cond_2
++
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++
++    const-string v1, "http"
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_2
++
++    const/4 v0, 0x1
++
++    .line 346
++    :goto_1
++    const-string v2, "DinboxFix"
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "reconnect: "
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v3
++
++    if-eqz v0, :cond_4
++
++    iget-object v1, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++
++    sget-object v4, Ldinboxfix/ExoPlay$Reconnect;->url:Ljava/lang/String;
++
++    invoke-virtual {v1, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_3
++
++    const-string v1, "the page gave the same link"
++
++    :goto_2
++    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v2, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 347
++    if-eqz v0, :cond_5
++
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++
++    :goto_3
++    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->play(Ljava/lang/String;)V
++
++    goto :goto_0
++
++    .line 345
++    :cond_2
++    const/4 v0, 0x0
++
++    goto :goto_1
++
++    .line 346
++    :cond_3
++    const-string v1, "fresh link from the provider"
++
++    goto :goto_2
++
++    :cond_4
++    const-string v1, "no fresh link - reopening the same link"
++
++    goto :goto_2
++
++    .line 347
++    :cond_5
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->url:Ljava/lang/String;
++
++    goto :goto_3
++.end method
+diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPlay$Reconnect.smali
+--- p12/smali/dinboxfix/ExoPlay$Reconnect.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/ExoPlay$Reconnect.smali	2026-12-13 21:38:57.490294030 +0000
+@@ -0,0 +1,1852 @@
++.class final Ldinboxfix/ExoPlay$Reconnect;
++.super Ljava/lang/Object;
++.source "ExoPlay.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Ldinboxfix/ExoPlay;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x18
++    name = "Reconnect"
++.end annotation
++
++
++# static fields
++.field static final CONNECTION:I = 0x2
++
++.field static final EVERY_S:I = 0x3
++
++.field static final MAX_S:I = 0x3c
++
++.field static final NOANSWER:Ldinboxfix/ExoPlay$Reconnect;
++
++.field static final PROVIDER:I = 0x1
++
++.field static final STALL:Ldinboxfix/ExoPlay$Reconnect;
++
++.field static final STALL_MS:I = 0x1770
++
++.field static final STALL_NOTE:Ldinboxfix/ExoPlay$Reconnect;
++
++.field static final STUCK:I = 0x3
++
++.field static final TICK:Ldinboxfix/ExoPlay$Reconnect;
++
++.field static final TRIES:I = 0x14
++
++.field static final WAIT_NOTE_MS:I = 0x7d0
++
++.field static active:Z
++
++.field static busy:Z
++
++.field static code:I
++
++.field static gen:I
++
++.field static kind:I
++
++.field static lastState:I
++
++.field static lastTry:J
++
++.field static player:Lw10;
++
++.field static sawReady:Z
++
++.field static stallNote:Z
++
++.field static stallUrl:Ljava/lang/String;
++
++.field static t0:J
++
++.field static token:Ljava/lang/String;
++
++.field static tries:I
++
++.field static url:Ljava/lang/String;
++
++
++# instance fields
++.field private final what:I
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .locals 2
++
++    .prologue
++    .line 269
++    new-instance v0, Ldinboxfix/ExoPlay$Reconnect;
++
++    const/4 v1, 0x0
++
++    invoke-direct {v0, v1}, Ldinboxfix/ExoPlay$Reconnect;-><init>(I)V
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->TICK:Ldinboxfix/ExoPlay$Reconnect;
++
++    new-instance v0, Ldinboxfix/ExoPlay$Reconnect;
++
++    const/4 v1, 0x1
++
++    invoke-direct {v0, v1}, Ldinboxfix/ExoPlay$Reconnect;-><init>(I)V
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->STALL_NOTE:Ldinboxfix/ExoPlay$Reconnect;
++
++    new-instance v0, Ldinboxfix/ExoPlay$Reconnect;
++
++    const/4 v1, 0x2
++
++    invoke-direct {v0, v1}, Ldinboxfix/ExoPlay$Reconnect;-><init>(I)V
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->STALL:Ldinboxfix/ExoPlay$Reconnect;
++
++    new-instance v0, Ldinboxfix/ExoPlay$Reconnect;
++
++    const/4 v1, 0x3
++
++    invoke-direct {v0, v1}, Ldinboxfix/ExoPlay$Reconnect;-><init>(I)V
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->NOANSWER:Ldinboxfix/ExoPlay$Reconnect;
++
++    return-void
++.end method
++
++.method private constructor <init>(I)V
++    .locals 0
++
++    .prologue
++    .line 272
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput p1, p0, Ldinboxfix/ExoPlay$Reconnect;->what:I
++
++    return-void
++.end method
++
++.method static attempt()V
++    .locals 4
++
++    .prologue
++    .line 323
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    .line 335
++    :goto_0
++    return-void
++
++    .line 324
++    :cond_0
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    add-int/lit8 v0, v0, 0x1
++
++    sput v0, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    .line 325
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v0
++
++    sput-wide v0, Ldinboxfix/ExoPlay$Reconnect;->lastTry:J
++
++    .line 326
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->show()V
++
++    .line 327
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    sget v1, Ldinboxfix/ExoPlay$Reconnect;->gen:I
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, "."
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget v1, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
++
++    .line 328
++    const-string v0, "DinboxFix"
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "reconnect: try "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    sget v2, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, "/"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const/16 v2, 0x14
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, " - asking for a fresh link"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 329
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "window.DfxFavs&&DfxFavs.freshLink?DfxFavs.freshLink("
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->url:Ljava/lang/String;
++
++    invoke-static {v1}, Ldinboxfix/Favs;->jsString(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, ","
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
++
++    invoke-static {v1}, Ldinboxfix/Favs;->jsString(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, "):(window.DfxFav&&DfxFav.freshUrl("
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
++
++    .line 330
++    invoke-static {v1}, Ldinboxfix/Favs;->jsString(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, ",\'\'))"
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 329
++    invoke-static {v0}, Ldinboxfix/Favs;->js(Ljava/lang/String;)V
++
++    .line 331
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->NOANSWER:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    .line 332
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->NOANSWER:Ldinboxfix/ExoPlay$Reconnect;
++
++    const-wide/16 v2, 0x9c4
++
++    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    .line 333
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->TICK:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    .line 334
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->TICK:Ldinboxfix/ExoPlay$Reconnect;
++
++    const-wide/16 v2, 0x3e8
++
++    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    goto/16 :goto_0
++.end method
++
++.method static cancel(Ljava/lang/String;)V
++    .locals 3
++
++    .prologue
++    .line 430
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
++
++    if-nez v0, :cond_0
++
++    .line 435
++    :goto_0
++    return-void
++
++    .line 431
++    :cond_0
++    const-string v0, "DinboxFix"
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "reconnect: cancelled ("
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, ")"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 432
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->stop()V
++
++    .line 433
++    const/4 v0, 0x0
++
++    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
++
++    .line 434
++    invoke-static {}, Ldinboxfix/Favs;->hideNote()V
++
++    goto :goto_0
++.end method
++
++.method static channelChanged(Lrx0;Ljava/lang/String;)V
++    .locals 3
++
++    .prologue
++    const/4 v2, 0x0
++
++    .line 439
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL_NOTE:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    .line 440
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
++
++    if-eqz v0, :cond_1
++
++    :cond_0
++    const-string v0, "another channel"
++
++    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->cancel(Ljava/lang/String;)V
++
++    .line 441
++    :cond_1
++    sput-boolean v2, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
++
++    .line 442
++    const-string v0, "n"
++
++    invoke-static {p0, v0}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 443
++    instance-of v1, v0, Lw10;
++
++    if-eqz v1, :cond_2
++
++    check-cast v0, Lw10;
++
++    invoke-static {v0, v2}, Ldinboxfix/ExoPlay$Reconnect;->keepPicture(Lw10;Z)V
++
++    .line 444
++    :cond_2
++    return-void
++.end method
++
++.method static failed(Lw10;Le00;)Z
++    .locals 12
++
++    .prologue
++    const/4 v1, 0x1
++
++    .line 298
++    sput-object p0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
++
++    .line 299
++    invoke-static {p1}, Ldinboxfix/ExoPlay$Reconnect;->httpCode(Le00;)I
++
++    move-result v2
++
++    .line 300
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-eqz v0, :cond_2
++
++    .line 301
++    if-lez v2, :cond_0
++
++    sput v2, Ldinboxfix/ExoPlay$Reconnect;->code:I
++
++    .line 302
++    :cond_0
++    const-string v3, "DinboxFix"
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v4, "reconnect: try "
++
++    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget v4, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v4, " failed ("
++
++    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v4
++
++    if-lez v2, :cond_1
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v5, "HTTP "
++
++    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    :goto_0
++    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, "), next in "
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-wide/16 v4, 0x0
++
++    const-wide/16 v6, 0x3
++
++    .line 303
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v8
++
++    sget-wide v10, Ldinboxfix/ExoPlay$Reconnect;->lastTry:J
++
++    sub-long/2addr v8, v10
++
++    const-wide/16 v10, 0x3e8
++
++    div-long/2addr v8, v10
++
++    sub-long/2addr v6, v8
++
++    invoke-static {v4, v5, v6, v7}, Ljava/lang/Math;->max(JJ)J
++
++    move-result-wide v4
++
++    invoke-virtual {v0, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, " s"
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 302
++    invoke-static {v3, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 308
++    :goto_1
++    return v1
++
++    .line 302
++    :cond_1
++    const-string v0, "connection"
++
++    goto :goto_0
++
++    .line 306
++    :cond_2
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
++
++    if-eqz v0, :cond_3
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_3
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$100()Ljava/lang/String;
++
++    move-result-object v0
++
++    if-nez v0, :cond_4
++
++    :cond_3
++    const/4 v1, 0x0
++
++    goto :goto_1
++
++    .line 307
++    :cond_4
++    if-lez v2, :cond_5
++
++    move v0, v1
++
++    :goto_2
++    invoke-static {v0, v2}, Ldinboxfix/ExoPlay$Reconnect;->start(II)V
++
++    goto :goto_1
++
++    :cond_5
++    const/4 v0, 0x2
++
++    goto :goto_2
++.end method
++
++.method static fresh(Ljava/lang/String;Ljava/lang/String;)V
++    .locals 2
++
++    .prologue
++    .line 339
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    new-instance v1, Ldinboxfix/ExoPlay$Reconnect$1;
++
++    invoke-direct {v1, p0, p1}, Ldinboxfix/ExoPlay$Reconnect$1;-><init>(Ljava/lang/String;Ljava/lang/String;)V
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
++
++    .line 350
++    return-void
++.end method
++
++.method static giveUp()V
++    .locals 4
++
++    .prologue
++    const/4 v3, 0x0
++
++    .line 415
++    const-string v0, "DinboxFix"
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "reconnect: gave up after 60 s, "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    sget v2, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, " tries - the error goes to the portal"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 416
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->code:I
++
++    .line 417
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->stop()V
++
++    .line 418
++    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
++
++    .line 419
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
++
++    invoke-static {v1, v3}, Ldinboxfix/ExoPlay$Reconnect;->keepPicture(Lw10;Z)V
++
++    .line 420
++    const-string v1, "Nu am putut relua transmisia timp de un minut.\n\u00cencearc\u0103 alt canal sau revino mai t\u00e2rziu.\n\nThe broadcast could not be resumed for a minute.\nTry another channel or come back later."
++
++    const/16 v2, 0x2710
++
++    invoke-static {v1, v2}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
++
++    .line 421
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "window.onVideoError&&onVideoError("
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    if-lez v0, :cond_0
++
++    invoke-static {v0}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
++
++    move-result-object v0
++
++    :goto_0
++    invoke-static {v0}, Ldinboxfix/Favs;->jsString(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, ")"
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v0}, Ldinboxfix/Favs;->js(Ljava/lang/String;)V
++
++    .line 422
++    return-void
++
++    .line 421
++    :cond_0
++    const-string v0, "error"
++
++    goto :goto_0
++.end method
++
++.method static httpCode(Le00;)I
++    .locals 3
++
++    .prologue
++    .line 463
++    invoke-virtual {p0}, Le00;->getCause()Ljava/lang/Throwable;
++
++    move-result-object v0
++
++    :goto_0
++    if-eqz v0, :cond_2
++
++    .line 464
++    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/Class;->getName()Ljava/lang/String;
++
++    move-result-object v1
++
++    const-string v2, "v90$e"
++
++    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_1
++
++    .line 465
++    const-string v1, "i"
++
++    invoke-static {v0, v1}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 466
++    instance-of v1, v0, Ljava/lang/Integer;
++
++    if-eqz v1, :cond_0
++
++    check-cast v0, Ljava/lang/Integer;
++
++    invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
++
++    move-result v0
++
++    .line 470
++    :goto_1
++    return v0
++
++    .line 466
++    :cond_0
++    const/4 v0, 0x1
++
++    goto :goto_1
++
++    .line 468
++    :cond_1
++    invoke-virtual {v0}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
++
++    move-result-object v1
++
++    if-ne v1, v0, :cond_3
++
++    .line 470
++    :cond_2
++    const/4 v0, 0x0
++
++    goto :goto_1
++
++    .line 463
++    :cond_3
++    invoke-virtual {v0}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
++
++    move-result-object v0
++
++    goto :goto_0
++.end method
++
++.method static keepPicture(Lw10;Z)V
++    .locals 3
++
++    .prologue
++    .line 455
++    :try_start_0
++    const-string v0, "a"
++
++    invoke-static {p0, v0}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 456
++    instance-of v1, v0, Lcom/google/android/exoplayer2/ui/PlayerView;
++
++    if-eqz v1, :cond_0
++
++    check-cast v0, Lcom/google/android/exoplayer2/ui/PlayerView;
++
++    invoke-virtual {v0, p1}, Lcom/google/android/exoplayer2/ui/PlayerView;->setKeepContentOnPlayerReset(Z)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    .line 460
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 457
++    :catch_0
++    move-exception v0
++
++    .line 458
++    const-string v1, "DinboxFix"
++
++    const-string v2, "keep picture failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto :goto_0
++.end method
++
++.method static play(Ljava/lang/String;)V
++    .locals 4
++
++    .prologue
++    const/4 v3, 0x0
++
++    .line 353
++    const/4 v0, 0x1
++
++    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
++
++    .line 355
++    :try_start_0
++    sget v0, Ldinboxfix/FrameRate;->generation:I
++
++    add-int/lit8 v0, v0, 0x1
++
++    sput v0, Ldinboxfix/FrameRate;->generation:I
++
++    .line 356
++    invoke-static {p0}, Ldinboxfix/ExoPlay;->access$102(Ljava/lang/String;)Ljava/lang/String;
++
++    .line 357
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
++
++    move-result-object v0
++
++    const-string v1, "n"
++
++    invoke-static {v0, v1}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 358
++    instance-of v1, v0, Lfp1;
++
++    if-eqz v1, :cond_0
++
++    check-cast v0, Lfp1;
++
++    invoke-interface {v0, p0}, Lfp1;->i(Ljava/lang/String;)V
++
++    .line 359
++    :cond_0
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Lrx0;->F()V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++    .catchall {:try_start_0 .. :try_end_0} :catchall_0
++
++    .line 363
++    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
++
++    .line 365
++    :goto_0
++    return-void
++
++    .line 360
++    :catch_0
++    move-exception v0
++
++    .line 361
++    :try_start_1
++    const-string v1, "DinboxFix"
++
++    const-string v2, "reconnect: reopening failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++    :try_end_1
++    .catchall {:try_start_1 .. :try_end_1} :catchall_0
++
++    .line 363
++    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
++
++    goto :goto_0
++
++    :catchall_0
++    move-exception v0
++
++    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
++
++    .line 364
++    throw v0
++.end method
++
++.method static recovered()V
++    .locals 5
++
++    .prologue
++    .line 408
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v0
++
++    sget-wide v2, Ldinboxfix/ExoPlay$Reconnect;->t0:J
++
++    sub-long/2addr v0, v2
++
++    const-wide/16 v2, 0x1f4
++
++    add-long/2addr v0, v2
++
++    const-wide/16 v2, 0x3e8
++
++    div-long/2addr v0, v2
++
++    .line 409
++    const-string v2, "DinboxFix"
++
++    new-instance v3, Ljava/lang/StringBuilder;
++
++    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v4, "reconnect: playing again after "
++
++    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v3
++
++    invoke-virtual {v3, v0, v1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, " s, "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget v1, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, " tries"
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v2, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 410
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->stop()V
++
++    .line 411
++    const-string v0, "Transmisia a revenit.\n\nThe broadcast is back."
++
++    const/16 v1, 0x9c4
++
++    invoke-static {v0, v1}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
++
++    .line 412
++    return-void
++.end method
++
++.method static show()V
++    .locals 11
++
++    .prologue
++    const/4 v2, 0x1
++
++    const/4 v3, 0x0
++
++    const/16 v10, 0x14
++
++    .line 397
++    const-wide/16 v0, 0x1
++
++    const-wide/16 v4, 0x3
++
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v6
++
++    sget-wide v8, Ldinboxfix/ExoPlay$Reconnect;->lastTry:J
++
++    sub-long/2addr v6, v8
++
++    const-wide/16 v8, 0x3e8
++
++    div-long/2addr v6, v8
++
++    sub-long/2addr v4, v6
++
++    invoke-static {v0, v1, v4, v5}, Ljava/lang/Math;->max(JJ)J
++
++    move-result-wide v4
++
++    .line 399
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->kind:I
++
++    if-ne v0, v2, :cond_0
++
++    const-string v1, "Furnizorul a \u00eentrerupt transmisia pentru c\u00e2teva clipe."
++
++    const-string v0, "The TV provider briefly interrupted the broadcast."
++
++    .line 402
++    :goto_0
++    sget v6, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    if-lt v6, v10, :cond_2
++
++    .line 403
++    :goto_1
++    new-instance v6, Ljava/lang/StringBuilder;
++
++    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v7, "Imaginea s-a oprit. "
++
++    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v6
++
++    invoke-virtual {v6, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v6, "\nReconectez\u2026 \u00eencercarea "
++
++    invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    sget v6, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v6, " din "
++
++    invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v6
++
++    if-eqz v2, :cond_3
++
++    const-string v1, ""
++
++    :goto_2
++    invoke-virtual {v6, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v6, "\n\nThe picture paused. "
++
++    invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, "\nReconnecting\u2026 attempt "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    sget v1, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, " of "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    .line 404
++    if-eqz v2, :cond_4
++
++    const-string v0, ""
++
++    :goto_3
++    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 403
++    invoke-static {v0, v3}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
++
++    .line 405
++    return-void
++
++    .line 400
++    :cond_0
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->kind:I
++
++    const/4 v1, 0x2
++
++    if-ne v0, v1, :cond_1
++
++    const-string v1, "Leg\u0103tura cu furnizorul s-a \u00eentrerupt."
++
++    const-string v0, "The connection to the TV provider dropped."
++
++    goto :goto_0
++
++    .line 401
++    :cond_1
++    const-string v1, "Transmisia s-a blocat."
++
++    const-string v0, "The broadcast got stuck."
++
++    goto :goto_0
++
++    :cond_2
++    move v2, v3
++
++    .line 402
++    goto :goto_1
++
++    .line 403
++    :cond_3
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v7, " \u00b7 urm\u0103toarea \u00een "
++
++    invoke-virtual {v1, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v7, " s"
++
++    invoke-virtual {v1, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    goto :goto_2
++
++    .line 404
++    :cond_4
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, " \u00b7 next in "
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, " s"
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    goto :goto_3
++.end method
++
++.method static start(II)V
++    .locals 4
++
++    .prologue
++    const/4 v2, 0x0
++
++    const/4 v3, 0x1
++
++    .line 312
++    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    sput p0, Ldinboxfix/ExoPlay$Reconnect;->kind:I
++
++    sput p1, Ldinboxfix/ExoPlay$Reconnect;->code:I
++
++    sput v2, Ldinboxfix/ExoPlay$Reconnect;->tries:I
++
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->gen:I
++
++    add-int/lit8 v0, v0, 0x1
++
++    sput v0, Ldinboxfix/ExoPlay$Reconnect;->gen:I
++
++    .line 313
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$100()Ljava/lang/String;
++
++    move-result-object v0
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->url:Ljava/lang/String;
++
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v0
++
++    sput-wide v0, Ldinboxfix/ExoPlay$Reconnect;->t0:J
++
++    .line 314
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL_NOTE:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    sput-boolean v2, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
++
++    .line 315
++    invoke-static {}, Ldinboxfix/AutoRecover;->cancel()V
++
++    .line 316
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
++
++    invoke-static {v0, v3}, Ldinboxfix/ExoPlay$Reconnect;->keepPicture(Lw10;Z)V
++
++    .line 317
++    const-string v1, "DinboxFix"
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "reconnect: the picture stopped ("
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    if-ne p0, v3, :cond_0
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "provider answered HTTP "
++
++    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    :goto_0
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, ") - fresh link now, then every "
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const/4 v2, 0x3
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, " s for "
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const/16 v2, 0x3c
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, " s"
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 319
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->attempt()V
++
++    .line 320
++    return-void
++
++    .line 317
++    :cond_0
++    const/4 v0, 0x2
++
++    if-ne p0, v0, :cond_1
++
++    const-string v0, "connection lost"
++
++    goto :goto_0
++
++    :cond_1
++    const-string v0, "stuck buffering"
++
++    goto :goto_0
++.end method
++
++.method static state(Lw10;I)V
++    .locals 4
++
++    .prologue
++    const/4 v3, 0x3
++
++    const/4 v2, 0x1
++
++    .line 276
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
++
++    .line 277
++    sput p1, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
++
++    .line 278
++    sput-object p0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
++
++    .line 279
++    if-ne p1, v3, :cond_2
++
++    .line 280
++    sput-boolean v2, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
++
++    .line 281
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL_NOTE:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    .line 282
++    invoke-static {p0, v2}, Ldinboxfix/ExoPlay$Reconnect;->keepPicture(Lw10;Z)V
++
++    .line 283
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-eqz v0, :cond_1
++
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->recovered()V
++
++    .line 292
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 284
++    :cond_1
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
++
++    if-eqz v0, :cond_0
++
++    const/4 v0, 0x0
++
++    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
++
++    invoke-static {}, Ldinboxfix/Favs;->hideNote()V
++
++    goto :goto_0
++
++    .line 287
++    :cond_2
++    const/4 v1, 0x2
++
++    if-ne p1, v1, :cond_0
++
++    if-ne v0, v3, :cond_0
++
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    .line 288
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$100()Ljava/lang/String;
++
++    move-result-object v0
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->stallUrl:Ljava/lang/String;
++
++    .line 289
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL_NOTE:Ldinboxfix/ExoPlay$Reconnect;
++
++    const-wide/16 v2, 0x7d0
++
++    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    .line 290
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL:Ldinboxfix/ExoPlay$Reconnect;
++
++    const-wide/16 v2, 0x1770
++
++    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    goto :goto_0
++.end method
++
++.method static stop()V
++    .locals 2
++
++    .prologue
++    .line 425
++    const/4 v0, 0x0
++
++    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    const/4 v0, 0x0
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
++
++    .line 426
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->TICK:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->NOANSWER:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL_NOTE:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    .line 427
++    return-void
++.end method
++
++.method static stopped()V
++    .locals 2
++
++    .prologue
++    .line 447
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
++
++    if-eqz v0, :cond_0
++
++    .line 451
++    :goto_0
++    return-void
++
++    .line 448
++    :cond_0
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL_NOTE:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->STALL:Ldinboxfix/ExoPlay$Reconnect;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    .line 449
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_1
++
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
++
++    if-eqz v0, :cond_2
++
++    :cond_1
++    const-string v0, "playback stopped"
++
++    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->cancel(Ljava/lang/String;)V
++
++    .line 450
++    :cond_2
++    const/4 v0, 0x0
++
++    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
++
++    goto :goto_0
++.end method
++
++
++# virtual methods
++.method public run()V
++    .locals 6
++
++    .prologue
++    const/4 v4, 0x1
++
++    const/4 v3, 0x0
++
++    const/4 v2, 0x3
++
++    .line 369
++    iget v0, p0, Ldinboxfix/ExoPlay$Reconnect;->what:I
++
++    if-ne v0, v4, :cond_2
++
++    .line 370
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
++
++    if-eq v0, v2, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->stallUrl:Ljava/lang/String;
++
++    if-eqz v0, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->stallUrl:Ljava/lang/String;
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$100()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_1
++
++    .line 394
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 371
++    :cond_1
++    sput-boolean v4, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
++
++    .line 372
++    const-string v0, "Imaginea s-a oprit: transmisia \u00eent\u00e2rzie.\nA\u0219tept semnalul\u2026\n\nThe picture paused: the broadcast is delayed.\nWaiting for the signal\u2026"
++
++    invoke-static {v0, v3}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
++
++    .line 373
++    const-string v0, "DinboxFix"
++
++    const-string v1, "reconnect: buffering for 2 s, waiting"
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto :goto_0
++
++    .line 376
++    :cond_2
++    iget v0, p0, Ldinboxfix/ExoPlay$Reconnect;->what:I
++
++    const/4 v1, 0x2
++
++    if-ne v0, v1, :cond_3
++
++    .line 377
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
++
++    if-eq v0, v2, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->stallUrl:Ljava/lang/String;
++
++    if-eqz v0, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->stallUrl:Ljava/lang/String;
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$100()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    .line 378
++    invoke-static {v2, v3}, Ldinboxfix/ExoPlay$Reconnect;->start(II)V
++
++    goto :goto_0
++
++    .line 381
++    :cond_3
++    iget v0, p0, Ldinboxfix/ExoPlay$Reconnect;->what:I
++
++    if-ne v0, v2, :cond_4
++
++    .line 382
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-eqz v0, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
++
++    if-eqz v0, :cond_0
++
++    .line 383
++    const/4 v0, 0x0
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
++
++    .line 384
++    const-string v0, "DinboxFix"
++
++    const-string v1, "reconnect: no answer from the page - reopening the same link"
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 385
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->url:Ljava/lang/String;
++
++    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->play(Ljava/lang/String;)V
++
++    goto :goto_0
++
++    .line 388
++    :cond_4
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-eqz v0, :cond_0
++
++    .line 389
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v0
++
++    .line 390
++    sget-wide v2, Ldinboxfix/ExoPlay$Reconnect;->t0:J
++
++    sub-long v2, v0, v2
++
++    const-wide/32 v4, 0xea60
++
++    cmp-long v2, v2, v4
++
++    if-ltz v2, :cond_5
++
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->giveUp()V
++
++    goto :goto_0
++
++    .line 391
++    :cond_5
++    sget-wide v2, Ldinboxfix/ExoPlay$Reconnect;->lastTry:J
++
++    sub-long/2addr v0, v2
++
++    const-wide/16 v2, 0xbb8
++
++    cmp-long v0, v0, v2
++
++    if-ltz v0, :cond_6
++
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->attempt()V
++
++    goto :goto_0
++
++    .line 392
++    :cond_6
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->show()V
++
++    .line 393
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    const-wide/16 v2, 0x3e8
++
++    invoke-virtual {v0, p0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    goto :goto_0
++.end method
+diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
+--- p12/smali/dinboxfix/ExoPlay.smali	2026-12-08 19:34:32.513576901 +0000
++++ p13/smali/dinboxfix/ExoPlay.smali	2026-12-13 21:38:57.491571550 +0000
+@@ -6,6 +6,7 @@
+ # annotations
+ .annotation system Ldalvik/annotation/MemberClasses;
+     value = {
++        Ldinboxfix/ExoPlay$Reconnect;,
+         Ldinboxfix/ExoPlay$Empty;,
+         Ldinboxfix/ExoPlay$Audio;,
+         Ldinboxfix/ExoPlay$Fps;,
+@@ -84,6 +85,16 @@
+     return-object v0
+ .end method
+ 
++.method static synthetic access$102(Ljava/lang/String;)Ljava/lang/String;
++    .locals 0
++
++    .prologue
++    .line 49
++    sput-object p0, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
++
++    return-object p0
++.end method
++
+ .method static synthetic access$200()Landroid/os/Handler;
+     .locals 1
+ 
+@@ -108,12 +119,12 @@
+     .locals 22
+ 
+     .prologue
+-    .line 361
++    .line 589
+     invoke-static/range {p0 .. p0}, Ldinboxfix/ExoPlay$Caps;->read(Landroid/content/Context;)Ldinboxfix/ExoPlay$Caps;
+ 
+     move-result-object v15
+ 
+-    .line 362
++    .line 590
+     const-string v1, "u"
+ 
+     move-object/from16 v0, p1
+@@ -124,12 +135,12 @@
+ 
+     check-cast v1, Lcom/google/android/exoplayer2/Format;
+ 
+-    .line 363
++    .line 591
+     if-nez v1, :cond_1
+ 
+     const/4 v2, 0x0
+ 
+-    .line 364
++    .line 592
+     :goto_0
+     const-string v3, "DinboxFix"
+ 
+@@ -153,19 +164,19 @@
+ 
+     invoke-static {v3, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 366
++    .line 594
+     const/4 v9, -0x1
+ 
+     const/4 v7, -0x1
+ 
+     const/4 v5, -0x1
+ 
+-    .line 367
++    .line 595
+     const/4 v3, 0x0
+ 
+     const/4 v4, 0x0
+ 
+-    .line 368
++    .line 596
+     const/4 v10, 0x0
+ 
+     :goto_1
+@@ -175,7 +186,7 @@
+ 
+     if-ge v10, v6, :cond_f
+ 
+-    .line 369
++    .line 597
+     move-object/from16 v0, p3
+ 
+     invoke-virtual {v0, v10}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
+@@ -186,13 +197,13 @@
+ 
+     if-eq v6, v8, :cond_2
+ 
+-    .line 368
++    .line 596
+     :cond_0
+     add-int/lit8 v10, v10, 0x1
+ 
+     goto :goto_1
+ 
+-    .line 363
++    .line 591
+     :cond_1
+     iget-object v2, v1, Lcom/google/android/exoplayer2/Format;->i:Ljava/lang/String;
+ 
+@@ -202,7 +213,7 @@
+ 
+     goto :goto_0
+ 
+-    .line 370
++    .line 598
+     :cond_2
+     move-object/from16 v0, p3
+ 
+@@ -210,7 +221,7 @@
+ 
+     move-result-object v16
+ 
+-    .line 371
++    .line 599
+     const/4 v8, 0x0
+ 
+     :goto_2
+@@ -220,14 +231,14 @@
+ 
+     if-ge v8, v6, :cond_0
+ 
+-    .line 372
++    .line 600
+     move-object/from16 v0, v16
+ 
+     invoke-virtual {v0, v8}, Lcom/google/android/exoplayer2/source/TrackGroupArray;->b(I)Lcom/google/android/exoplayer2/source/TrackGroup;
+ 
+     move-result-object v17
+ 
+-    .line 373
++    .line 601
+     const/4 v6, 0x0
+ 
+     move-object v11, v4
+@@ -239,21 +250,21 @@
+ 
+     if-ge v6, v4, :cond_e
+ 
+-    .line 374
++    .line 602
+     move-object/from16 v0, v17
+ 
+     invoke-virtual {v0, v6}, Lcom/google/android/exoplayer2/source/TrackGroup;->b(I)Lcom/google/android/exoplayer2/Format;
+ 
+     move-result-object v14
+ 
+-    .line 375
++    .line 603
+     move-object/from16 v0, p3
+ 
+     invoke-virtual {v0, v10, v8, v6}, Lcom/google/android/exoplayer2/trackselection/c$a;->f(III)I
+ 
+     move-result v18
+ 
+-    .line 376
++    .line 604
+     if-eqz v1, :cond_7
+ 
+     if-eq v14, v1, :cond_3
+@@ -277,13 +288,13 @@
+ 
+     move v12, v4
+ 
+-    .line 377
++    .line 605
+     :goto_4
+     invoke-virtual {v15, v14, v12}, Ldinboxfix/ExoPlay$Caps;->score(Lcom/google/android/exoplayer2/Format;Z)[I
+ 
+     move-result-object v4
+ 
+-    .line 378
++    .line 606
+     const/4 v13, 0x4
+ 
+     move/from16 v0, v18
+@@ -301,7 +312,7 @@
+     :cond_4
+     const/4 v13, 0x1
+ 
+-    .line 379
++    .line 607
+     :goto_5
+     const-string v19, "DinboxFix"
+ 
+@@ -415,7 +426,7 @@
+ 
+     move-result-object v20
+ 
+-    .line 380
++    .line 608
+     if-eqz v12, :cond_9
+ 
+     const-string v14, "  <- playing"
+@@ -427,7 +438,7 @@
+ 
+     move-result-object v20
+ 
+-    .line 381
++    .line 609
+     const/4 v14, 0x4
+ 
+     move/from16 v0, v18
+@@ -498,28 +509,28 @@
+ 
+     move-result-object v14
+ 
+-    .line 379
++    .line 607
+     move-object/from16 v0, v19
+ 
+     invoke-static {v0, v14}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 382
++    .line 610
+     if-eqz v12, :cond_5
+ 
+     move-object v11, v4
+ 
+-    .line 383
++    .line 611
+     :cond_5
+     if-nez v13, :cond_c
+ 
+-    .line 373
++    .line 601
+     :cond_6
+     :goto_9
+     add-int/lit8 v6, v6, 0x1
+ 
+     goto/16 :goto_3
+ 
+-    .line 376
++    .line 604
+     :cond_7
+     const/4 v4, 0x0
+ 
+@@ -527,19 +538,19 @@
+ 
+     goto/16 :goto_4
+ 
+-    .line 378
++    .line 606
+     :cond_8
+     const/4 v13, 0x0
+ 
+     goto/16 :goto_5
+ 
+-    .line 380
++    .line 608
+     :cond_9
+     const-string v14, ""
+ 
+     goto :goto_6
+ 
+-    .line 381
++    .line 609
+     :cond_a
+     const-string v14, ""
+ 
+@@ -550,7 +561,7 @@
+ 
+     goto :goto_8
+ 
+-    .line 384
++    .line 612
+     :cond_c
+     if-eqz v3, :cond_d
+ 
+@@ -571,7 +582,7 @@
+ 
+     goto :goto_9
+ 
+-    .line 371
++    .line 599
+     :cond_e
+     add-int/lit8 v8, v8, 0x1
+ 
+@@ -579,15 +590,15 @@
+ 
+     goto/16 :goto_2
+ 
+-    .line 388
++    .line 616
+     :cond_f
+     if-nez v3, :cond_10
+ 
+-    .line 403
++    .line 631
+     :goto_a
+     return-void
+ 
+-    .line 389
++    .line 617
+     :cond_10
+     if-eqz v4, :cond_11
+ 
+@@ -607,13 +618,13 @@
+ 
+     goto :goto_a
+ 
+-    .line 390
++    .line 618
+     :cond_11
+     invoke-virtual/range {p2 .. p2}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;->v()Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$Parameters;
+ 
+     move-result-object v2
+ 
+-    .line 391
++    .line 619
+     const/4 v1, 0x0
+ 
+     :goto_b
+@@ -623,7 +634,7 @@
+ 
+     if-ge v1, v4, :cond_13
+ 
+-    .line 392
++    .line 620
+     move-object/from16 v0, p3
+ 
+     invoke-virtual {v0, v1}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
+@@ -654,19 +665,19 @@
+ 
+     goto :goto_a
+ 
+-    .line 391
++    .line 619
+     :cond_12
+     add-int/lit8 v1, v1, 0x1
+ 
+     goto :goto_b
+ 
+-    .line 394
++    .line 622
+     :cond_13
+     invoke-virtual {v2}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$Parameters;->r()Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;
+ 
+     move-result-object v4
+ 
+-    .line 395
++    .line 623
+     const/4 v1, 0x0
+ 
+     :goto_c
+@@ -676,7 +687,7 @@
+ 
+     if-ge v1, v2, :cond_17
+ 
+-    .line 396
++    .line 624
+     move-object/from16 v0, p3
+ 
+     invoke-virtual {v0, v1}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
+@@ -697,18 +708,18 @@
+ 
+     if-nez v2, :cond_15
+ 
+-    .line 395
++    .line 623
+     :cond_14
+     :goto_d
+     add-int/lit8 v1, v1, 0x1
+ 
+     goto :goto_c
+ 
+-    .line 397
++    .line 625
+     :cond_15
+     invoke-virtual {v4, v1}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;->e(I)Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;
+ 
+-    .line 398
++    .line 626
+     if-eq v1, v9, :cond_16
+ 
+     const/4 v2, 0x1
+@@ -723,7 +734,7 @@
+ 
+     goto :goto_e
+ 
+-    .line 400
++    .line 628
+     :cond_17
+     move-object/from16 v0, p3
+ 
+@@ -745,12 +756,12 @@
+ 
+     invoke-virtual {v4, v9, v1, v2}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;->n(ILcom/google/android/exoplayer2/source/TrackGroupArray;Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$SelectionOverride;)Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;
+ 
+-    .line 401
++    .line 629
+     move-object/from16 v0, p2
+ 
+     invoke-virtual {v0, v4}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;->N(Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;)V
+ 
+-    .line 402
++    .line 630
+     const-string v1, "DinboxFix"
+ 
+     new-instance v2, Ljava/lang/StringBuilder;
+@@ -820,14 +831,14 @@
+     .locals 2
+ 
+     .prologue
+-    .line 412
++    .line 640
+     iget-object v0, p0, Lcom/google/android/exoplayer2/Format;->i:Ljava/lang/String;
+ 
+     invoke-static {v0}, Ldinboxfix/ExoPlay;->lang(Ljava/lang/String;)Ljava/lang/String;
+ 
+     move-result-object v0
+ 
+-    .line 413
++    .line 641
+     invoke-virtual {v0}, Ljava/lang/String;->length()I
+ 
+     move-result v1
+@@ -864,17 +875,17 @@
+     .prologue
+     const/4 v0, 0x0
+ 
+-    .line 140
++    .line 143
+     iget v1, p0, Le00;->g:I
+ 
+     if-eqz v1, :cond_1
+ 
+-    .line 148
++    .line 151
+     :cond_0
+     :goto_0
+     return v0
+ 
+-    .line 141
++    .line 144
+     :cond_1
+     invoke-virtual {p0}, Le00;->getCause()Ljava/lang/Throwable;
+ 
+@@ -883,12 +894,12 @@
+     :goto_1
+     if-eqz v1, :cond_0
+ 
+-    .line 142
++    .line 145
+     instance-of v2, v1, Law0;
+ 
+     if-eqz v2, :cond_2
+ 
+-    .line 143
++    .line 146
+     invoke-virtual {v1}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+ 
+     move-result-object v1
+@@ -897,7 +908,7 @@
+ 
+     move-result-object v1
+ 
+-    .line 144
++    .line 147
+     const-string v2, "could not identify any tags"
+ 
+     invoke-virtual {v1, v2}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+@@ -910,7 +921,7 @@
+ 
+     goto :goto_0
+ 
+-    .line 146
++    .line 149
+     :cond_2
+     invoke-virtual {v1}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
+ 
+@@ -918,7 +929,7 @@
+ 
+     if-eq v2, v1, :cond_0
+ 
+-    .line 141
++    .line 144
+     invoke-virtual {v1}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
+ 
+     move-result-object v1
+@@ -932,15 +943,15 @@
+     .prologue
+     const/4 v0, 0x0
+ 
+-    .line 553
++    .line 781
+     if-nez p0, :cond_1
+ 
+-    .line 564
++    .line 792
+     :cond_0
+     :goto_0
+     return-object v0
+ 
+-    .line 554
++    .line 782
+     :cond_1
+     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 
+@@ -949,18 +960,18 @@
+     :goto_1
+     if-eqz v1, :cond_0
+ 
+-    .line 556
++    .line 784
+     :try_start_0
+     invoke-virtual {v1, p1}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+ 
+     move-result-object v2
+ 
+-    .line 557
++    .line 785
+     const/4 v3, 0x1
+ 
+     invoke-virtual {v2, v3}, Ljava/lang/reflect/Field;->setAccessible(Z)V
+ 
+-    .line 558
++    .line 786
+     invoke-virtual {v2, p0}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+     :try_end_0
+     .catch Ljava/lang/NoSuchFieldException; {:try_start_0 .. :try_end_0} :catch_0
+@@ -970,18 +981,18 @@
+ 
+     goto :goto_0
+ 
+-    .line 559
++    .line 787
+     :catch_0
+     move-exception v2
+ 
+-    .line 554
++    .line 782
+     invoke-virtual {v1}, Ljava/lang/Class;->getSuperclass()Ljava/lang/Class;
+ 
+     move-result-object v1
+ 
+     goto :goto_1
+ 
+-    .line 560
++    .line 788
+     :catch_1
+     move-exception v1
+ 
+@@ -994,7 +1005,7 @@
+     .prologue
+     const/4 v0, 0x0
+ 
+-    .line 249
++    .line 477
+     iget v1, p0, Le00;->g:I
+ 
+     const/4 v2, 0x1
+@@ -1023,18 +1034,18 @@
+ 
+     move-result-object v0
+ 
+-    .line 255
++    .line 483
+     :cond_0
+     :goto_0
+     return-object v0
+ 
+-    .line 250
++    .line 478
+     :cond_1
+     iget v1, p0, Le00;->g:I
+ 
+     if-nez v1, :cond_0
+ 
+-    .line 251
++    .line 479
+     invoke-virtual {p0}, Le00;->getCause()Ljava/lang/Throwable;
+ 
+     move-result-object v1
+@@ -1042,7 +1053,7 @@
+     :goto_1
+     if-eqz v1, :cond_0
+ 
+-    .line 252
++    .line 480
+     instance-of v2, v1, Law0;
+ 
+     if-eqz v2, :cond_2
+@@ -1071,7 +1082,7 @@
+ 
+     goto :goto_0
+ 
+-    .line 253
++    .line 481
+     :cond_2
+     invoke-virtual {v1}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
+ 
+@@ -1079,7 +1090,7 @@
+ 
+     if-eq v2, v1, :cond_0
+ 
+-    .line 251
++    .line 479
+     invoke-virtual {v1}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
+ 
+     move-result-object v1
+@@ -1093,7 +1104,7 @@
+     .prologue
+     const/4 v1, 0x0
+ 
+-    .line 407
++    .line 635
+     move v0, v1
+ 
+     :goto_0
+@@ -1115,11 +1126,11 @@
+ 
+     const/4 v1, 0x1
+ 
+-    .line 408
++    .line 636
+     :cond_0
+     return v1
+ 
+-    .line 407
++    .line 635
+     :cond_1
+     add-int/lit8 v0, v0, 0x1
+ 
+@@ -1130,17 +1141,17 @@
+     .locals 2
+ 
+     .prologue
+-    .line 417
++    .line 645
+     if-nez p0, :cond_1
+ 
+     const-string v0, ""
+ 
+-    .line 419
++    .line 647
+     :cond_0
+     :goto_0
+     return-object v0
+ 
+-    .line 418
++    .line 646
+     :cond_1
+     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
+ 
+@@ -1150,7 +1161,7 @@
+ 
+     move-result-object v0
+ 
+-    .line 419
++    .line 647
+     const-string v1, "und"
+ 
+     invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+@@ -1172,7 +1183,7 @@
+ 
+     const/4 v1, 0x0
+ 
+-    .line 284
++    .line 512
+     move v0, v1
+ 
+     :goto_0
+@@ -1182,25 +1193,25 @@
+ 
+     if-ge v0, v2, :cond_6
+ 
+-    .line 285
++    .line 513
+     invoke-virtual {p0, v0}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
+ 
+     move-result v5
+ 
+-    .line 286
++    .line 514
+     if-lt v5, v12, :cond_0
+ 
+     const/4 v2, 0x3
+ 
+     if-le v5, v2, :cond_1
+ 
+-    .line 284
++    .line 512
+     :cond_0
+     add-int/lit8 v0, v0, 0x1
+ 
+     goto :goto_0
+ 
+-    .line 287
++    .line 515
+     :cond_1
+     invoke-virtual {p0, v0}, Lcom/google/android/exoplayer2/trackselection/c$a;->e(I)Lcom/google/android/exoplayer2/source/TrackGroupArray;
+ 
+@@ -1208,31 +1219,31 @@
+ 
+     move v2, v1
+ 
+-    .line 288
++    .line 516
+     :goto_1
+     iget v3, v6, Lcom/google/android/exoplayer2/source/TrackGroupArray;->g:I
+ 
+     if-ge v2, v3, :cond_0
+ 
+-    .line 289
++    .line 517
+     invoke-virtual {v6, v2}, Lcom/google/android/exoplayer2/source/TrackGroupArray;->b(I)Lcom/google/android/exoplayer2/source/TrackGroup;
+ 
+     move-result-object v7
+ 
+     move v3, v1
+ 
+-    .line 290
++    .line 518
+     :goto_2
+     iget v4, v7, Lcom/google/android/exoplayer2/source/TrackGroup;->g:I
+ 
+     if-ge v3, v4, :cond_5
+ 
+-    .line 291
++    .line 519
+     invoke-virtual {v7, v3}, Lcom/google/android/exoplayer2/source/TrackGroup;->b(I)Lcom/google/android/exoplayer2/Format;
+ 
+     move-result-object v8
+ 
+-    .line 292
++    .line 520
+     const-string v9, "DinboxFix"
+ 
+     new-instance v4, Ljava/lang/StringBuilder;
+@@ -1296,7 +1307,7 @@
+ 
+     move-result-object v10
+ 
+-    .line 293
++    .line 521
+     if-ne v5, v12, :cond_4
+ 
+     new-instance v4, Ljava/lang/StringBuilder;
+@@ -1360,7 +1371,7 @@
+ 
+     move-result-object v4
+ 
+-    .line 294
++    .line 522
+     invoke-virtual {p0, v0, v2, v3}, Lcom/google/android/exoplayer2/trackselection/c$a;->f(III)I
+ 
+     move-result v8
+@@ -1373,15 +1384,15 @@
+ 
+     move-result-object v4
+ 
+-    .line 292
++    .line 520
+     invoke-static {v9, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 290
++    .line 518
+     add-int/lit8 v3, v3, 0x1
+ 
+     goto/16 :goto_2
+ 
+-    .line 292
++    .line 520
+     :cond_2
+     const/4 v4, 0x2
+ 
+@@ -1396,96 +1407,110 @@
+ 
+     goto/16 :goto_3
+ 
+-    .line 293
++    .line 521
+     :cond_4
+     const-string v4, ""
+ 
+     goto :goto_4
+ 
+-    .line 288
++    .line 516
+     :cond_5
+     add-int/lit8 v2, v2, 0x1
+ 
+     goto/16 :goto_1
+ 
+-    .line 298
++    .line 526
+     :cond_6
+     return-void
+ .end method
+ 
+ .method public static onError(Lw10;Le00;)Z
+-    .locals 4
++    .locals 3
+ 
+     .prologue
+-    const/4 v0, 0x0
+-
+-    .line 116
++    .line 118
+     :try_start_0
+-    const-string v1, "DinboxFix"
++    const-string v0, "DinboxFix"
+ 
+-    new-instance v2, Ljava/lang/StringBuilder;
++    new-instance v1, Ljava/lang/StringBuilder;
+ 
+-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+ 
+-    const-string v3, "ExoPlayer error type "
++    const-string v2, "ExoPlayer error type "
+ 
+-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    move-result-object v2
++    move-result-object v1
+ 
+-    iget v3, p1, Le00;->g:I
++    iget v2, p1, Le00;->g:I
+ 
+-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+ 
+-    move-result-object v2
++    move-result-object v1
+ 
+-    const-string v3, ": "
++    const-string v2, ": "
+ 
+-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    move-result-object v2
++    move-result-object v1
+ 
+     invoke-virtual {p1}, Le00;->getMessage()Ljava/lang/String;
+ 
+-    move-result-object v3
++    move-result-object v2
+ 
+-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    move-result-object v2
++    move-result-object v1
+ 
+-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+ 
+-    move-result-object v2
++    move-result-object v1
+ 
+-    invoke-static {v1, v2, p1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++    invoke-static {v0, v1, p1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+ 
+-    .line 117
++    .line 119
+     invoke-static {p1}, Ldinboxfix/ExoPlay;->emptyPlaylist(Le00;)Z
+ 
+-    move-result v1
++    move-result v0
+ 
+-    if-eqz v1, :cond_1
++    if-eqz v0, :cond_0
+ 
+     invoke-static {}, Ldinboxfix/ExoPlay$Empty;->failed()Z
+ 
+     move-result v0
+ 
+-    .line 123
+-    :cond_0
++    .line 126
+     :goto_0
+     return v0
+ 
+-    .line 118
+-    :cond_1
++    .line 120
++    :cond_0
+     invoke-static {p1}, Ldinboxfix/ExoPlay;->formatProblem(Le00;)Ljava/lang/String;
+ 
+-    move-result-object v1
++    move-result-object v0
+ 
+-    .line 119
+-    if-eqz v1, :cond_0
++    .line 121
++    if-nez v0, :cond_1
+ 
+-    .line 120
+-    invoke-static {v1}, Ldinboxfix/ExoPlay;->toVlc(Ljava/lang/String;)Z
++    invoke-static {p0, p1}, Ldinboxfix/ExoPlay$Reconnect;->failed(Lw10;Le00;)Z
++
++    move-result v0
++
++    goto :goto_0
++
++    .line 122
++    :cond_1
++    sget-boolean v1, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-eqz v1, :cond_2
++
++    const-string v1, "format problem"
++
++    invoke-static {v1}, Ldinboxfix/ExoPlay$Reconnect;->cancel(Ljava/lang/String;)V
++
++    .line 123
++    :cond_2
++    invoke-static {v0}, Ldinboxfix/ExoPlay;->toVlc(Ljava/lang/String;)Z
+     :try_end_0
+     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+ 
+@@ -1493,16 +1518,19 @@
+ 
+     goto :goto_0
+ 
+-    .line 121
++    .line 124
+     :catch_0
+-    move-exception v1
++    move-exception v0
+ 
+-    .line 122
+-    const-string v2, "DinboxFix"
++    .line 125
++    const-string v1, "DinboxFix"
+ 
+-    const-string v3, "fallback check failed"
++    const-string v2, "fallback check failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+ 
+-    invoke-static {v2, v3, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++    .line 126
++    const/4 v0, 0x0
+ 
+     goto :goto_0
+ .end method
+@@ -1511,7 +1539,7 @@
+     .locals 1
+ 
+     .prologue
+-    .line 130
++    .line 133
+     :try_start_0
+     const-string v0, "media not supported"
+ 
+@@ -1521,15 +1549,15 @@
+ 
+     move-result v0
+ 
+-    .line 132
++    .line 135
+     :goto_0
+     return v0
+ 
+-    .line 131
++    .line 134
+     :catch_0
+     move-exception v0
+ 
+-    .line 132
++    .line 135
+     const/4 v0, 0x0
+ 
+     goto :goto_0
+@@ -1544,31 +1572,39 @@
+     sput-object p0, Ldinboxfix/ExoPlay;->lastRx0:Lrx0;
+ 
+     .line 67
+-    sput-object p1, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
++
++    if-nez v0, :cond_0
++
++    invoke-static {p0, p1}, Ldinboxfix/ExoPlay$Reconnect;->channelChanged(Lrx0;Ljava/lang/String;)V
+ 
+     .line 68
++    :cond_0
++    sput-object p1, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
++
++    .line 69
+     const/4 v0, 0x0
+ 
+     sput-object v0, Ldinboxfix/ExoPlay;->lastMapped:Ljava/lang/Object;
+ 
+-    .line 69
++    .line 70
+     sget v0, Ldinboxfix/FrameRate;->generation:I
+ 
+     add-int/lit8 v0, v0, 0x1
+ 
+     sput v0, Ldinboxfix/FrameRate;->generation:I
+ 
+-    .line 70
++    .line 71
+     sget-boolean v0, Ldinboxfix/ExoPlay;->onVlcFallback:Z
+ 
+-    if-eqz v0, :cond_0
++    if-eqz v0, :cond_1
+ 
+-    .line 71
++    .line 72
+     const/4 v0, 0x0
+ 
+     sput-boolean v0, Ldinboxfix/ExoPlay;->onVlcFallback:Z
+ 
+-    .line 72
++    .line 73
+     const-string v0, "n"
+ 
+     invoke-static {p0, v0}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
+@@ -1577,32 +1613,32 @@
+ 
+     instance-of v0, v0, Lzu1;
+ 
+-    if-eqz v0, :cond_0
++    if-eqz v0, :cond_1
+ 
+-    .line 73
++    .line 74
+     const-string v0, "DinboxFix"
+ 
+     const-string v1, "next channel: back to ExoPlayer"
+ 
+     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 74
++    .line 75
+     const-string v0, "exoplayer"
+ 
+     invoke-virtual {p0, v0}, Lrx0;->B(Ljava/lang/String;)V
+     :try_end_0
+     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+ 
+-    .line 80
+-    :cond_0
++    .line 81
++    :cond_1
+     :goto_0
+     return-void
+ 
+-    .line 77
++    .line 78
+     :catch_0
+     move-exception v0
+ 
+-    .line 78
++    .line 79
+     const-string v1, "DinboxFix"
+ 
+     const-string v2, "onPlay failed"
+@@ -1616,7 +1652,7 @@
+     .locals 9
+ 
+     .prologue
+-    .line 84
++    .line 85
+     const-string v2, "DinboxFix"
+ 
+     new-instance v3, Ljava/lang/StringBuilder;
+@@ -1645,21 +1681,24 @@
+ 
+     invoke-static {v2, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 85
++    .line 86
++    invoke-static {p0, p1}, Ldinboxfix/ExoPlay$Reconnect;->state(Lw10;I)V
++
++    .line 87
+     const/4 v2, 0x3
+ 
+     if-eq p1, v2, :cond_1
+ 
+-    .line 111
++    .line 113
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 86
++    .line 88
+     :cond_1
+     invoke-static {}, Ldinboxfix/ExoPlay$Empty;->playing()V
+ 
+-    .line 88
++    .line 90
+     :try_start_0
+     const-string v2, "a"
+ 
+@@ -1673,61 +1712,61 @@
+ 
+     move-object v8, v0
+ 
+-    .line 89
++    .line 91
+     if-eqz v8, :cond_0
+ 
+-    .line 90
++    .line 92
+     invoke-virtual {v8}, Lcom/google/android/exoplayer2/ui/PlayerView;->getPlayer()Lky0;
+ 
+     move-result-object v4
+ 
+-    .line 91
++    .line 93
+     instance-of v2, v4, Lwa1;
+ 
+     if-eqz v2, :cond_0
+ 
+-    .line 92
++    .line 94
+     check-cast v4, Lwa1;
+ 
+-    .line 93
++    .line 95
+     invoke-virtual {v4}, Lwa1;->r()Lgk1;
+ 
+     move-result-object v5
+ 
+-    .line 94
++    .line 96
+     instance-of v2, v5, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;
+ 
+     if-eqz v2, :cond_0
+ 
+-    .line 95
++    .line 97
+     check-cast v5, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;
+ 
+-    .line 96
++    .line 98
+     invoke-virtual {v5}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;->g()Lcom/google/android/exoplayer2/trackselection/c$a;
+ 
+     move-result-object v6
+ 
+-    .line 97
++    .line 99
+     if-eqz v6, :cond_2
+ 
+     sget-object v2, Ldinboxfix/ExoPlay;->lastMapped:Ljava/lang/Object;
+ 
+     if-eq v6, v2, :cond_2
+ 
+-    .line 98
++    .line 100
+     sput-object v6, Ldinboxfix/ExoPlay;->lastMapped:Ljava/lang/Object;
+ 
+-    .line 99
++    .line 101
+     invoke-static {v6}, Ldinboxfix/ExoPlay;->logTracks(Lcom/google/android/exoplayer2/trackselection/c$a;)V
+ 
+-    .line 100
++    .line 102
+     invoke-static {v6}, Ldinboxfix/ExoPlay;->unplayable(Lcom/google/android/exoplayer2/trackselection/c$a;)Z
+ 
+     move-result v2
+ 
+     if-nez v2, :cond_0
+ 
+-    .line 101
++    .line 103
+     new-instance v2, Ldinboxfix/ExoPlay$Audio;
+ 
+     invoke-virtual {v8}, Lcom/google/android/exoplayer2/ui/PlayerView;->getContext()Landroid/content/Context;
+@@ -1740,7 +1779,7 @@
+ 
+     invoke-virtual {v2}, Ldinboxfix/ExoPlay$Audio;->run()V
+ 
+-    .line 103
++    .line 105
+     :cond_2
+     sget v2, Ldinboxfix/ExoPlay;->frameRateGen:I
+ 
+@@ -1748,17 +1787,17 @@
+ 
+     if-eq v2, v3, :cond_0
+ 
+-    .line 104
++    .line 106
+     sget v2, Ldinboxfix/FrameRate;->generation:I
+ 
+     sput v2, Ldinboxfix/ExoPlay;->frameRateGen:I
+ 
+-    .line 105
++    .line 107
+     invoke-virtual {v8}, Lcom/google/android/exoplayer2/ui/PlayerView;->getVideoSurfaceView()Landroid/view/View;
+ 
+     move-result-object v2
+ 
+-    .line 106
++    .line 108
+     instance-of v3, v2, Landroid/view/SurfaceView;
+ 
+     if-eqz v3, :cond_0
+@@ -1779,11 +1818,11 @@
+ 
+     goto :goto_0
+ 
+-    .line 108
++    .line 110
+     :catch_0
+     move-exception v2
+ 
+-    .line 109
++    .line 111
+     const-string v3, "DinboxFix"
+ 
+     const-string v4, "ExoPlayer track/frame-rate handling failed"
+@@ -1797,10 +1836,13 @@
+     .locals 0
+ 
+     .prologue
+-    .line 158
++    .line 161
+     invoke-static {}, Ldinboxfix/ExoPlay$Empty;->stopped()V
+ 
+-    .line 159
++    .line 162
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->stopped()V
++
++    .line 163
+     return-void
+ .end method
+ 
+@@ -1808,10 +1850,10 @@
+     .locals 0
+ 
+     .prologue
+-    .line 153
++    .line 156
+     invoke-static {p0}, Ldinboxfix/ExoPlay$Empty;->newUrl(Ljava/lang/String;)V
+ 
+-    .line 154
++    .line 157
+     return-void
+ .end method
+ 
+@@ -1821,7 +1863,7 @@
+     .prologue
+     const/4 v0, 0x1
+ 
+-    .line 259
++    .line 487
+     sget-boolean v1, Ldinboxfix/ExoPlay;->onVlcFallback:Z
+ 
+     if-nez v1, :cond_0
+@@ -1837,21 +1879,21 @@
+     :cond_0
+     const/4 v0, 0x0
+ 
+-    .line 279
++    .line 507
+     :goto_0
+     return v0
+ 
+-    .line 260
++    .line 488
+     :cond_1
+     sput-boolean v0, Ldinboxfix/ExoPlay;->onVlcFallback:Z
+ 
+-    .line 261
++    .line 489
+     sget-object v1, Ldinboxfix/ExoPlay;->lastRx0:Lrx0;
+ 
+-    .line 262
++    .line 490
+     sget-object v2, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
+ 
+-    .line 263
++    .line 491
+     const-string v3, "DinboxFix"
+ 
+     new-instance v4, Ljava/lang/StringBuilder;
+@@ -1880,7 +1922,7 @@
+ 
+     invoke-static {v3, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 264
++    .line 492
+     sget-object v3, Ldinboxfix/ExoPlay;->MAIN:Landroid/os/Handler;
+ 
+     new-instance v4, Ldinboxfix/ExoPlay$1;
+@@ -1904,14 +1946,14 @@
+ 
+     const/4 v1, 0x0
+ 
+-    .line 302
++    .line 530
+     new-array v4, v12, [I
+ 
+     new-array v5, v12, [I
+ 
+     move v0, v1
+ 
+-    .line 303
++    .line 531
+     :goto_0
+     invoke-virtual {p0}, Lcom/google/android/exoplayer2/trackselection/c$a;->c()I
+ 
+@@ -1919,23 +1961,23 @@
+ 
+     if-ge v0, v2, :cond_4
+ 
+-    .line 304
++    .line 532
+     invoke-virtual {p0, v0}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
+ 
+     move-result v6
+ 
+-    .line 305
++    .line 533
+     if-eq v6, v10, :cond_1
+ 
+     if-eq v6, v11, :cond_1
+ 
+-    .line 303
++    .line 531
+     :cond_0
+     add-int/lit8 v0, v0, 0x1
+ 
+     goto :goto_0
+ 
+-    .line 306
++    .line 534
+     :cond_1
+     invoke-virtual {p0, v0}, Lcom/google/android/exoplayer2/trackselection/c$a;->e(I)Lcom/google/android/exoplayer2/source/TrackGroupArray;
+ 
+@@ -1943,27 +1985,27 @@
+ 
+     move v2, v1
+ 
+-    .line 307
++    .line 535
+     :goto_1
+     iget v3, v7, Lcom/google/android/exoplayer2/source/TrackGroupArray;->g:I
+ 
+     if-ge v2, v3, :cond_0
+ 
+-    .line 308
++    .line 536
+     aget v3, v4, v6
+ 
+     add-int/lit8 v3, v3, 0x1
+ 
+     aput v3, v4, v6
+ 
+-    .line 309
++    .line 537
+     invoke-virtual {v7, v2}, Lcom/google/android/exoplayer2/source/TrackGroupArray;->b(I)Lcom/google/android/exoplayer2/source/TrackGroup;
+ 
+     move-result-object v8
+ 
+     move v3, v1
+ 
+-    .line 310
++    .line 538
+     :goto_2
+     iget v9, v8, Lcom/google/android/exoplayer2/source/TrackGroup;->g:I
+ 
+@@ -1981,19 +2023,19 @@
+ 
+     aput v3, v5, v6
+ 
+-    .line 307
++    .line 535
+     :cond_2
+     add-int/lit8 v2, v2, 0x1
+ 
+     goto :goto_1
+ 
+-    .line 310
++    .line 538
+     :cond_3
+     add-int/lit8 v3, v3, 0x1
+ 
+     goto :goto_2
+ 
+-    .line 313
++    .line 541
+     :cond_4
+     aget v0, v4, v11
+ 
+@@ -2009,12 +2051,12 @@
+ 
+     move-result v1
+ 
+-    .line 315
++    .line 543
+     :cond_5
+     :goto_3
+     return v1
+ 
+-    .line 314
++    .line 542
+     :cond_6
+     aget v0, v4, v10
+ 
+diff -ruN p12/smali/dinboxfix/Favs.smali p13/smali/dinboxfix/Favs.smali
+--- p12/smali/dinboxfix/Favs.smali	2026-12-10 04:14:04.383627806 +0000
++++ p13/smali/dinboxfix/Favs.smali	2026-12-13 21:38:57.492929930 +0000
+@@ -322,17 +322,17 @@
+     .locals 2
+ 
+     .prologue
+-    .line 527
++    .line 531
+     iget-object v0, p0, Ldinboxfix/Favs;->view:Landroid/webkit/WebView;
+ 
+-    .line 528
++    .line 532
+     if-nez v0, :cond_0
+ 
+-    .line 530
++    .line 534
+     :goto_0
+     return-void
+ 
+-    .line 529
++    .line 533
+     :cond_0
+     new-instance v1, Ldinboxfix/Favs$6;
+ 
+@@ -352,22 +352,22 @@
+     .end annotation
+ 
+     .prologue
+-    .line 490
++    .line 494
+     new-instance v0, Ljava/io/FileInputStream;
+ 
+     invoke-direct {v0, p0}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
+ 
+-    .line 491
++    .line 495
+     new-instance v1, Ljava/io/FileOutputStream;
+ 
+     invoke-direct {v1, p1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+ 
+-    .line 492
++    .line 496
+     const/16 v2, 0x4000
+ 
+     new-array v2, v2, [B
+ 
+-    .line 494
++    .line 498
+     :goto_0
+     invoke-virtual {v0, v2}, Ljava/io/InputStream;->read([B)I
+ 
+@@ -381,14 +381,14 @@
+ 
+     goto :goto_0
+ 
+-    .line 495
++    .line 499
+     :cond_0
+     invoke-virtual {v0}, Ljava/io/InputStream;->close()V
+ 
+-    .line 496
++    .line 500
+     invoke-virtual {v1}, Ljava/io/OutputStream;->close()V
+ 
+-    .line 497
++    .line 501
+     return-void
+ .end method
+ 
+@@ -402,24 +402,24 @@
+ 
+     const/4 v3, 0x0
+ 
+-    .line 358
++    .line 362
+     sget-object v0, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
+ 
+     invoke-static {v6, v8, v0}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
+ 
+     move-result-object v5
+ 
+-    .line 359
++    .line 363
+     new-instance v0, Landroid/graphics/Canvas;
+ 
+     invoke-direct {v0, v5}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
+ 
+-    .line 360
++    .line 364
+     const/4 v1, -0x1
+ 
+     invoke-virtual {v0, v1}, Landroid/graphics/Canvas;->drawColor(I)V
+ 
+-    .line 361
++    .line 365
+     new-instance v1, Landroid/graphics/Rect;
+ 
+     invoke-virtual {p0}, Landroid/graphics/Bitmap;->getWidth()I
+@@ -444,27 +444,27 @@
+ 
+     invoke-virtual {v0, p0, v1, v2, v4}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+ 
+-    .line 362
++    .line 366
+     const-wide/16 v0, 0x0
+ 
+     move v4, v3
+ 
+-    .line 363
++    .line 367
+     :goto_0
+     if-ge v4, v8, :cond_2
+ 
+     move v2, v3
+ 
+-    .line 364
++    .line 368
+     :goto_1
+     if-ge v2, v8, :cond_1
+ 
+-    .line 365
++    .line 369
+     const/4 v6, 0x1
+ 
+     shl-long/2addr v0, v6
+ 
+-    .line 366
++    .line 370
+     invoke-virtual {v5, v2, v4}, Landroid/graphics/Bitmap;->getPixel(II)I
+ 
+     move-result v6
+@@ -489,13 +489,13 @@
+ 
+     or-long/2addr v0, v6
+ 
+-    .line 364
++    .line 368
+     :cond_0
+     add-int/lit8 v2, v2, 0x1
+ 
+     goto :goto_1
+ 
+-    .line 363
++    .line 367
+     :cond_1
+     add-int/lit8 v2, v4, 0x1
+ 
+@@ -503,16 +503,16 @@
+ 
+     goto :goto_0
+ 
+-    .line 369
++    .line 373
+     :cond_2
+     invoke-virtual {v5}, Landroid/graphics/Bitmap;->recycle()V
+ 
+-    .line 370
++    .line 374
+     invoke-static {v0, v1}, Ljava/lang/Long;->toHexString(J)Ljava/lang/String;
+ 
+     move-result-object v0
+ 
+-    .line 371
++    .line 375
+     :goto_2
+     invoke-virtual {v0}, Ljava/lang/String;->length()I
+ 
+@@ -542,7 +542,7 @@
+ 
+     goto :goto_2
+ 
+-    .line 372
++    .line 376
+     :cond_3
+     return-object v0
+ .end method
+@@ -560,11 +560,11 @@
+ 
+     const/4 v1, 0x0
+ 
+-    .line 335
+-    .line 336
++    .line 339
++    .line 340
+     const/4 v3, 0x0
+ 
+-    .line 338
++    .line 342
+     :try_start_0
+     new-instance v0, Ljava/net/URL;
+ 
+@@ -578,23 +578,23 @@
+     :try_end_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_1
+ 
+-    .line 339
++    .line 343
+     const/16 v4, 0x1f40
+ 
+     :try_start_1
+     invoke-virtual {v0, v4}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
+ 
+-    .line 340
++    .line 344
+     const/16 v4, 0x2710
+ 
+     invoke-virtual {v0, v4}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
+ 
+-    .line 341
++    .line 345
+     const/4 v4, 0x1
+ 
+     invoke-virtual {v0, v4}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
+ 
+-    .line 342
++    .line 346
+     invoke-virtual {v0}, Ljava/net/HttpURLConnection;->getResponseCode()I
+     :try_end_1
+     .catchall {:try_start_1 .. :try_end_1} :catchall_2
+@@ -605,7 +605,7 @@
+ 
+     if-eq v4, v5, :cond_2
+ 
+-    .line 351
++    .line 355
+     if-eqz v1, :cond_0
+ 
+     :try_start_2
+@@ -613,7 +613,7 @@
+     :try_end_2
+     .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_0
+ 
+-    .line 352
++    .line 356
+     :cond_0
+     :goto_0
+     if-eqz v0, :cond_1
+@@ -623,11 +623,11 @@
+     :cond_1
+     move-object v0, v1
+ 
+-    .line 349
++    .line 353
+     :goto_1
+     return-object v0
+ 
+-    .line 343
++    .line 347
+     :cond_2
+     :try_start_3
+     invoke-virtual {v0}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
+@@ -636,18 +636,18 @@
+ 
+     move-result-object v3
+ 
+-    .line 344
++    .line 348
+     :try_start_4
+     new-instance v4, Ljava/io/ByteArrayOutputStream;
+ 
+     invoke-direct {v4}, Ljava/io/ByteArrayOutputStream;-><init>()V
+ 
+-    .line 345
++    .line 349
+     const/16 v5, 0x2000
+ 
+     new-array v5, v5, [B
+ 
+-    .line 347
++    .line 351
+     :goto_2
+     invoke-virtual {v3, v5}, Ljava/io/InputStream;->read([B)I
+     :try_end_4
+@@ -663,7 +663,7 @@
+ 
+     if-le v2, v7, :cond_5
+ 
+-    .line 351
++    .line 355
+     if-eqz v3, :cond_3
+ 
+     :try_start_5
+@@ -671,7 +671,7 @@
+     :try_end_5
+     .catch Ljava/lang/Throwable; {:try_start_5 .. :try_end_5} :catch_1
+ 
+-    .line 352
++    .line 356
+     :cond_3
+     :goto_3
+     if-eqz v0, :cond_4
+@@ -681,7 +681,7 @@
+     :cond_4
+     move-object v0, v1
+ 
+-    .line 347
++    .line 351
+     goto :goto_1
+ 
+     :cond_5
+@@ -694,7 +694,7 @@
+ 
+     goto :goto_2
+ 
+-    .line 351
++    .line 355
+     :catchall_0
+     move-exception v1
+ 
+@@ -710,25 +710,25 @@
+     :try_end_7
+     .catch Ljava/lang/Throwable; {:try_start_7 .. :try_end_7} :catch_3
+ 
+-    .line 352
++    .line 356
+     :cond_6
+     :goto_5
+     if-eqz v4, :cond_7
+ 
+     invoke-virtual {v4}, Ljava/net/HttpURLConnection;->disconnect()V
+ 
+-    .line 353
++    .line 357
+     :cond_7
+     throw v2
+ 
+-    .line 348
++    .line 352
+     :cond_8
+     :try_start_8
+     invoke-virtual {v4}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+ 
+     move-result-object v1
+ 
+-    .line 349
++    .line 353
+     const/4 v2, 0x0
+ 
+     array-length v4, v1
+@@ -739,7 +739,7 @@
+ 
+     move-result-object v1
+ 
+-    .line 351
++    .line 355
+     if-eqz v3, :cond_9
+ 
+     :try_start_9
+@@ -747,7 +747,7 @@
+     :try_end_9
+     .catch Ljava/lang/Throwable; {:try_start_9 .. :try_end_9} :catch_2
+ 
+-    .line 352
++    .line 356
+     :cond_9
+     :goto_6
+     if-eqz v0, :cond_a
+@@ -757,10 +757,10 @@
+     :cond_a
+     move-object v0, v1
+ 
+-    .line 349
++    .line 353
+     goto :goto_1
+ 
+-    .line 351
++    .line 355
+     :catch_0
+     move-exception v2
+ 
+@@ -1065,7 +1065,7 @@
+     .locals 2
+ 
+     .prologue
+-    .line 376
++    .line 380
+     shr-int/lit8 v0, p0, 0x10
+ 
+     and-int/lit16 v0, v0, 0xff
+@@ -1153,7 +1153,7 @@
+     .prologue
+     const/4 v1, 0x0
+ 
+-    .line 518
++    .line 522
+     if-eqz p0, :cond_0
+ 
+     invoke-virtual {p0}, Ljava/lang/String;->length()I
+@@ -1170,7 +1170,7 @@
+ 
+     if-le v0, v2, :cond_1
+ 
+-    .line 523
++    .line 527
+     :cond_0
+     :goto_0
+     return v1
+@@ -1178,7 +1178,7 @@
+     :cond_1
+     move v0, v1
+ 
+-    .line 519
++    .line 523
+     :goto_1
+     invoke-virtual {p0}, Ljava/lang/String;->length()I
+ 
+@@ -1186,12 +1186,12 @@
+ 
+     if-ge v0, v2, :cond_6
+ 
+-    .line 520
++    .line 524
+     invoke-virtual {p0, v0}, Ljava/lang/String;->charAt(I)C
+ 
+     move-result v2
+ 
+-    .line 521
++    .line 525
+     const/16 v3, 0x61
+ 
+     if-lt v2, v3, :cond_2
+@@ -1223,13 +1223,13 @@
+ 
+     if-ne v2, v3, :cond_0
+ 
+-    .line 519
++    .line 523
+     :cond_5
+     add-int/lit8 v0, v0, 0x1
+ 
+     goto :goto_1
+ 
+-    .line 523
++    .line 527
+     :cond_6
+     const/4 v1, 0x1
+ 
+@@ -1240,7 +1240,7 @@
+     .locals 3
+ 
+     .prologue
+-    .line 395
++    .line 399
+     iget-object v0, p0, Ldinboxfix/Favs;->ctx:Landroid/content/Context;
+ 
+     const-string v1, "dinboxfix_favourites"
+@@ -1263,17 +1263,17 @@
+     .end annotation
+ 
+     .prologue
+-    .line 500
++    .line 504
+     new-instance v0, Ljava/io/ByteArrayOutputStream;
+ 
+     invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
+ 
+-    .line 501
++    .line 505
+     const/16 v1, 0x2000
+ 
+     new-array v1, v1, [B
+ 
+-    .line 503
++    .line 507
+     :goto_0
+     invoke-virtual {p0, v1}, Ljava/io/InputStream;->read([B)I
+ 
+@@ -1287,11 +1287,11 @@
+ 
+     goto :goto_0
+ 
+-    .line 504
++    .line 508
+     :cond_0
+     invoke-virtual {p0}, Ljava/io/InputStream;->close()V
+ 
+-    .line 505
++    .line 509
+     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+ 
+     move-result-object v0
+@@ -1303,7 +1303,7 @@
+     .locals 4
+ 
+     .prologue
+-    .line 510
++    .line 514
+     :try_start_0
+     new-instance v0, Ljava/lang/String;
+ 
+@@ -1325,15 +1325,15 @@
+     :try_end_0
+     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+ 
+-    .line 513
++    .line 517
+     :goto_0
+     return-object v0
+ 
+-    .line 511
++    .line 515
+     :catch_0
+     move-exception v0
+ 
+-    .line 512
++    .line 516
+     const-string v1, "DinboxFix"
+ 
+     new-instance v2, Ljava/lang/StringBuilder;
+@@ -1356,7 +1356,7 @@
+ 
+     invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 513
++    .line 517
+     const/4 v0, 0x0
+ 
+     goto :goto_0
+@@ -1368,7 +1368,7 @@
+     .prologue
+     const/4 v0, 0x0
+ 
+-    .line 443
++    .line 447
+     :try_start_0
+     new-instance v1, Ljava/io/File;
+ 
+@@ -1382,19 +1382,19 @@
+ 
+     invoke-direct {v1, v2, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+ 
+-    .line 444
++    .line 448
+     invoke-virtual {v1}, Ljava/io/File;->exists()Z
+ 
+     move-result v2
+ 
+     if-nez v2, :cond_1
+ 
+-    .line 451
++    .line 455
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 445
++    .line 449
+     :cond_1
+     new-instance v2, Ljava/lang/String;
+ 
+@@ -1410,7 +1410,7 @@
+ 
+     invoke-direct {v2, v1, v3}, Ljava/lang/String;-><init>([BLjava/lang/String;)V
+ 
+-    .line 446
++    .line 450
+     const-string v1, "\n"
+ 
+     invoke-virtual {v2, v1}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+@@ -1424,14 +1424,14 @@
+ 
+     aget-object v3, v1, v0
+ 
+-    .line 447
++    .line 451
+     const/16 v4, 0x9
+ 
+     invoke-virtual {v3, v4}, Ljava/lang/String;->lastIndexOf(I)I
+ 
+     move-result v4
+ 
+-    .line 448
++    .line 452
+     if-lez v4, :cond_2
+ 
+     iget-object v5, p0, Ldinboxfix/Favs;->iconHash:Ljava/util/LinkedHashMap;
+@@ -1452,13 +1452,13 @@
+     :try_end_0
+     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+ 
+-    .line 446
++    .line 450
+     :cond_2
+     add-int/lit8 v0, v0, 0x1
+ 
+     goto :goto_1
+ 
+-    .line 450
++    .line 454
+     :catch_0
+     move-exception v0
+ 
+@@ -1471,7 +1471,7 @@
+     .prologue
+     const/4 v0, 0x0
+ 
+-    .line 399
++    .line 403
+     new-instance v3, Ljava/io/File;
+ 
+     iget-object v1, p0, Ldinboxfix/Favs;->ctx:Landroid/content/Context;
+@@ -1484,23 +1484,23 @@
+ 
+     invoke-direct {v3, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+ 
+-    .line 400
++    .line 404
+     invoke-virtual {v3}, Ljava/io/File;->exists()Z
+ 
+     move-result v1
+ 
+     if-nez v1, :cond_1
+ 
+-    .line 417
++    .line 421
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 401
++    .line 405
+     :cond_1
+     const/4 v2, 0x0
+ 
+-    .line 403
++    .line 407
+     :try_start_0
+     new-instance v1, Ljava/io/DataInputStream;
+ 
+@@ -1513,7 +1513,7 @@
+     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_2
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+ 
+-    .line 404
++    .line 408
+     :try_start_1
+     invoke-virtual {v1}, Ljava/io/DataInputStream;->readInt()I
+     :try_end_1
+@@ -1526,7 +1526,7 @@
+ 
+     if-eq v2, v3, :cond_2
+ 
+-    .line 415
++    .line 419
+     if-eqz v1, :cond_0
+ 
+     :try_start_2
+@@ -1541,18 +1541,18 @@
+ 
+     goto :goto_0
+ 
+-    .line 405
++    .line 409
+     :cond_2
+     :try_start_3
+     invoke-virtual {v1}, Ljava/io/DataInputStream;->readInt()I
+ 
+     move-result v2
+ 
+-    .line 406
++    .line 410
+     :goto_1
+     if-ge v0, v2, :cond_3
+ 
+-    .line 407
++    .line 411
+     invoke-virtual {v1}, Ljava/io/DataInputStream;->readUTF()Ljava/lang/String;
+ 
+     move-result-object v3
+@@ -1561,17 +1561,17 @@
+ 
+     move-result-object v4
+ 
+-    .line 408
++    .line 412
+     invoke-virtual {v1}, Ljava/io/DataInputStream;->readInt()I
+ 
+     move-result v5
+ 
+     new-array v5, v5, [B
+ 
+-    .line 409
++    .line 413
+     invoke-virtual {v1, v5}, Ljava/io/DataInputStream;->readFully([B)V
+ 
+-    .line 410
++    .line 414
+     iget-object v6, p0, Ldinboxfix/Favs;->thumbs:Ljava/util/LinkedHashMap;
+ 
+     const/4 v7, 0x2
+@@ -1591,12 +1591,12 @@
+     .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_5
+     .catchall {:try_start_3 .. :try_end_3} :catchall_1
+ 
+-    .line 406
++    .line 410
+     add-int/lit8 v0, v0, 0x1
+ 
+     goto :goto_1
+ 
+-    .line 415
++    .line 419
+     :cond_3
+     if-eqz v1, :cond_0
+ 
+@@ -1612,13 +1612,13 @@
+ 
+     goto :goto_0
+ 
+-    .line 412
++    .line 416
+     :catch_2
+     move-exception v0
+ 
+     move-object v1, v2
+ 
+-    .line 413
++    .line 417
+     :goto_2
+     :try_start_5
+     const-string v2, "DinboxFix"
+@@ -1645,7 +1645,7 @@
+     :try_end_5
+     .catchall {:try_start_5 .. :try_end_5} :catchall_1
+ 
+-    .line 415
++    .line 419
+     if-eqz v1, :cond_0
+ 
+     :try_start_6
+@@ -1673,12 +1673,12 @@
+     :try_end_7
+     .catch Ljava/lang/Throwable; {:try_start_7 .. :try_end_7} :catch_4
+ 
+-    .line 416
++    .line 420
+     :cond_4
+     :goto_4
+     throw v0
+ 
+-    .line 415
++    .line 419
+     :catch_4
+     move-exception v1
+ 
+@@ -1689,7 +1689,7 @@
+ 
+     goto :goto_3
+ 
+-    .line 412
++    .line 416
+     :catch_5
+     move-exception v0
+ 
+@@ -1702,7 +1702,7 @@
+     .prologue
+     const/4 v1, 0x1
+ 
+-    .line 469
++    .line 473
+     :try_start_0
+     new-instance v2, Ljava/io/File;
+ 
+@@ -1716,19 +1716,19 @@
+ 
+     invoke-direct {v2, v0, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+ 
+-    .line 470
++    .line 474
+     invoke-virtual {v2}, Ljava/io/File;->isDirectory()Z
+ 
+     move-result v0
+ 
+     if-nez v0, :cond_1
+ 
+-    .line 487
++    .line 491
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 471
++    .line 475
+     :cond_1
+     new-instance v3, Ljava/io/File;
+ 
+@@ -1742,17 +1742,17 @@
+ 
+     invoke-direct {v4, v2, v0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+ 
+-    .line 472
++    .line 476
+     const/4 v0, 0x0
+ 
+-    .line 473
++    .line 477
+     invoke-virtual {v3}, Ljava/io/File;->exists()Z
+ 
+     move-result v5
+ 
+     if-eqz v5, :cond_3
+ 
+-    .line 474
++    .line 478
+     new-instance v5, Ljava/lang/String;
+ 
+     new-instance v6, Ljava/io/FileInputStream;
+@@ -1771,7 +1771,7 @@
+ 
+     move-result-object v5
+ 
+-    .line 475
++    .line 479
+     const-string v6, "{"
+ 
+     invoke-virtual {v5, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+@@ -1798,11 +1798,11 @@
+ 
+     move v0, v1
+ 
+-    .line 476
++    .line 480
+     :cond_2
+     invoke-virtual {v3}, Ljava/io/File;->delete()Z
+ 
+-    .line 478
++    .line 482
+     :cond_3
+     invoke-virtual {v4}, Ljava/io/File;->exists()Z
+ 
+@@ -1810,7 +1810,7 @@
+ 
+     if-eqz v3, :cond_5
+ 
+-    .line 479
++    .line 483
+     invoke-virtual {v4}, Ljava/io/File;->length()J
+ 
+     move-result-wide v6
+@@ -1837,15 +1837,15 @@
+ 
+     move v0, v1
+ 
+-    .line 480
++    .line 484
+     :cond_4
+     invoke-virtual {v4}, Ljava/io/File;->delete()Z
+ 
+-    .line 482
++    .line 486
+     :cond_5
+     invoke-virtual {v2}, Ljava/io/File;->delete()Z
+ 
+-    .line 483
++    .line 487
+     if-eqz v0, :cond_0
+ 
+     const-string v0, "DinboxFix"
+@@ -1858,11 +1858,11 @@
+ 
+     goto :goto_0
+ 
+-    .line 484
++    .line 488
+     :catch_0
+     move-exception v0
+ 
+-    .line 485
++    .line 489
+     const-string v1, "DinboxFix"
+ 
+     new-instance v2, Ljava/lang/StringBuilder;
+@@ -1898,18 +1898,18 @@
+ 
+     const/4 v4, 0x1
+ 
+-    .line 380
++    .line 384
+     if-gtz p1, :cond_0
+ 
+     move p1, v0
+ 
+-    .line 381
++    .line 385
+     :cond_0
+     if-gtz p2, :cond_1
+ 
+     move p2, v0
+ 
+-    .line 382
++    .line 386
+     :cond_1
+     int-to-float v0, p1
+ 
+@@ -1935,14 +1935,14 @@
+ 
+     move-result v0
+ 
+-    .line 383
++    .line 387
+     cmpl-float v2, v0, v1
+ 
+     if-lez v2, :cond_2
+ 
+     move v0, v1
+ 
+-    .line 384
++    .line 388
+     :cond_2
+     invoke-virtual {p0}, Landroid/graphics/Bitmap;->getWidth()I
+ 
+@@ -1976,29 +1976,29 @@
+ 
+     move-result v0
+ 
+-    .line 385
++    .line 389
+     invoke-static {p0, v1, v0, v4}, Landroid/graphics/Bitmap;->createScaledBitmap(Landroid/graphics/Bitmap;IIZ)Landroid/graphics/Bitmap;
+ 
+     move-result-object v0
+ 
+-    .line 386
++    .line 390
+     new-instance v1, Ljava/io/ByteArrayOutputStream;
+ 
+     invoke-direct {v1}, Ljava/io/ByteArrayOutputStream;-><init>()V
+ 
+-    .line 387
++    .line 391
+     sget-object v2, Landroid/graphics/Bitmap$CompressFormat;->WEBP:Landroid/graphics/Bitmap$CompressFormat;
+ 
+     const/16 v3, 0x50
+ 
+     invoke-virtual {v0, v2, v3, v1}, Landroid/graphics/Bitmap;->compress(Landroid/graphics/Bitmap$CompressFormat;ILjava/io/OutputStream;)Z
+ 
+-    .line 388
++    .line 392
+     if-eq v0, p0, :cond_3
+ 
+     invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
+ 
+-    .line 389
++    .line 393
+     :cond_3
+     invoke-virtual {v1}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+ 
+@@ -2011,15 +2011,15 @@
+     .locals 5
+ 
+     .prologue
+-    .line 454
++    .line 458
+     new-instance v2, Ljava/lang/StringBuilder;
+ 
+     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+ 
+-    .line 455
++    .line 459
+     monitor-enter p0
+ 
+-    .line 456
++    .line 460
+     :goto_0
+     :try_start_0
+     iget-object v0, p0, Ldinboxfix/Favs;->iconHash:Ljava/util/LinkedHashMap;
+@@ -2048,7 +2048,7 @@
+ 
+     goto :goto_0
+ 
+-    .line 458
++    .line 462
+     :catchall_0
+     move-exception v0
+ 
+@@ -2058,7 +2058,7 @@
+ 
+     throw v0
+ 
+-    .line 457
++    .line 461
+     :cond_0
+     :try_start_1
+     iget-object v0, p0, Ldinboxfix/Favs;->iconHash:Ljava/util/LinkedHashMap;
+@@ -2116,13 +2116,13 @@
+ 
+     goto :goto_1
+ 
+-    .line 458
++    .line 462
+     :cond_1
+     monitor-exit p0
+     :try_end_1
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
+-    .line 460
++    .line 464
+     :try_start_2
+     new-instance v0, Ljava/io/FileOutputStream;
+ 
+@@ -2140,7 +2140,7 @@
+ 
+     invoke-direct {v0, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+ 
+-    .line 461
++    .line 465
+     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+ 
+     move-result-object v1
+@@ -2153,16 +2153,16 @@
+ 
+     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write([B)V
+ 
+-    .line 462
++    .line 466
+     invoke-virtual {v0}, Ljava/io/OutputStream;->close()V
+     :try_end_2
+     .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_0
+ 
+-    .line 464
++    .line 468
+     :goto_2
+     return-void
+ 
+-    .line 463
++    .line 467
+     :catch_0
+     move-exception v0
+ 
+@@ -2173,7 +2173,7 @@
+     .locals 7
+ 
+     .prologue
+-    .line 421
++    .line 425
+     monitor-enter p0
+ 
+     :try_start_0
+@@ -2191,7 +2191,7 @@
+     :try_end_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+ 
+-    .line 422
++    .line 426
+     new-instance v2, Ljava/io/File;
+ 
+     iget-object v1, p0, Ldinboxfix/Favs;->ctx:Landroid/content/Context;
+@@ -2216,7 +2216,7 @@
+ 
+     invoke-direct {v3, v1, v4}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+ 
+-    .line 424
++    .line 428
+     :try_start_1
+     new-instance v4, Ljava/io/DataOutputStream;
+ 
+@@ -2226,19 +2226,19 @@
+ 
+     invoke-direct {v4, v1}, Ljava/io/DataOutputStream;-><init>(Ljava/io/OutputStream;)V
+ 
+-    .line 425
++    .line 429
+     const v1, 0x44465431
+ 
+     invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeInt(I)V
+ 
+-    .line 426
++    .line 430
+     invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
+ 
+     move-result v1
+ 
+     invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeInt(I)V
+ 
+-    .line 427
++    .line 431
+     invoke-virtual {v0}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
+ 
+     move-result-object v5
+@@ -2256,7 +2256,7 @@
+ 
+     check-cast v0, Ljava/util/Map$Entry;
+ 
+-    .line 428
++    .line 432
+     invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
+ 
+     move-result-object v1
+@@ -2265,7 +2265,7 @@
+ 
+     invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeUTF(Ljava/lang/String;)V
+ 
+-    .line 429
++    .line 433
+     invoke-interface {v0}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+ 
+     move-result-object v1
+@@ -2280,7 +2280,7 @@
+ 
+     invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeUTF(Ljava/lang/String;)V
+ 
+-    .line 430
++    .line 434
+     invoke-interface {v0}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+ 
+     move-result-object v0
+@@ -2293,23 +2293,23 @@
+ 
+     check-cast v0, [B
+ 
+-    .line 431
++    .line 435
+     array-length v1, v0
+ 
+     invoke-virtual {v4, v1}, Ljava/io/DataOutputStream;->writeInt(I)V
+ 
+-    .line 432
++    .line 436
+     invoke-virtual {v4, v0}, Ljava/io/DataOutputStream;->write([B)V
+     :try_end_1
+     .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
+ 
+     goto :goto_0
+ 
+-    .line 436
++    .line 440
+     :catch_0
+     move-exception v0
+ 
+-    .line 437
++    .line 441
+     const-string v1, "DinboxFix"
+ 
+     new-instance v2, Ljava/lang/StringBuilder;
+@@ -2332,11 +2332,11 @@
+ 
+     invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    .line 439
++    .line 443
+     :goto_1
+     return-void
+ 
+-    .line 421
++    .line 425
+     :catchall_0
+     move-exception v0
+ 
+@@ -2347,12 +2347,12 @@
+ 
+     throw v0
+ 
+-    .line 434
++    .line 438
+     :cond_0
+     :try_start_3
+     invoke-virtual {v4}, Ljava/io/DataOutputStream;->close()V
+ 
+-    .line 435
++    .line 439
+     invoke-virtual {v3, v2}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
+     :try_end_3
+     .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_0
+@@ -2393,20 +2393,32 @@
+     goto :goto_0
+ .end method
+ 
++.method public freshUrl(Ljava/lang/String;Ljava/lang/String;)V
++    .locals 0
++    .annotation runtime Landroid/webkit/JavascriptInterface;
++    .end annotation
++
++    .prologue
++    .line 198
++    invoke-static {p1, p2}, Ldinboxfix/ExoPlay$Reconnect;->fresh(Ljava/lang/String;Ljava/lang/String;)V
++
++    return-void
++.end method
++
+ .method public declared-synchronized hashOf(Ljava/lang/String;)Ljava/lang/String;
+     .locals 1
+     .annotation runtime Landroid/webkit/JavascriptInterface;
+     .end annotation
+ 
+     .prologue
+-    .line 238
++    .line 242
+     monitor-enter p0
+ 
+     if-nez p1, :cond_1
+ 
+     const/4 v0, 0x0
+ 
+-    .line 239
++    .line 243
+     :goto_0
+     if-nez v0, :cond_0
+ 
+@@ -2420,7 +2432,7 @@
+ 
+     return-object v0
+ 
+-    .line 238
++    .line 242
+     :cond_1
+     :try_start_1
+     iget-object v0, p0, Ldinboxfix/Favs;->iconHash:Ljava/util/LinkedHashMap;
+@@ -2449,14 +2461,14 @@
+     .end annotation
+ 
+     .prologue
+-    .line 251
++    .line 255
+     if-nez p1, :cond_0
+ 
+-    .line 271
++    .line 275
+     :goto_0
+     return-void
+ 
+-    .line 252
++    .line 256
+     :cond_0
+     iget-object v0, p0, Ldinboxfix/Favs;->io:Ljava/util/concurrent/ExecutorService;
+ 
+@@ -2475,10 +2487,10 @@
+     .end annotation
+ 
+     .prologue
+-    .line 277
++    .line 281
+     monitor-enter p0
+ 
+-    .line 278
++    .line 282
+     :try_start_0
+     iget-object v0, p0, Ldinboxfix/Favs;->thumbs:Ljava/util/LinkedHashMap;
+ 
+@@ -2488,18 +2500,18 @@
+ 
+     check-cast v0, [Ljava/lang/Object;
+ 
+-    .line 279
++    .line 283
+     if-nez v0, :cond_0
+ 
+     const-string v1, ""
+ 
+     monitor-exit p0
+ 
+-    .line 304
++    .line 308
+     :goto_0
+     return-object v1
+ 
+-    .line 280
++    .line 284
+     :cond_0
+     if-nez p2, :cond_1
+ 
+@@ -2537,7 +2549,7 @@
+ 
+     goto :goto_0
+ 
+-    .line 283
++    .line 287
+     :catchall_0
+     move-exception v0
+ 
+@@ -2547,7 +2559,7 @@
+ 
+     throw v0
+ 
+-    .line 281
++    .line 285
+     :cond_1
+     :try_start_1
+     iget-object v1, p0, Ldinboxfix/Favs;->greyCache:Ljava/util/HashMap;
+@@ -2558,20 +2570,20 @@
+ 
+     check-cast v1, Ljava/lang/String;
+ 
+-    .line 282
++    .line 286
+     if-eqz v1, :cond_2
+ 
+     monitor-exit p0
+ 
+     goto :goto_0
+ 
+-    .line 283
++    .line 287
+     :cond_2
+     monitor-exit p0
+     :try_end_1
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
+-    .line 285
++    .line 289
+     const/4 v1, 0x1
+ 
+     :try_start_2
+@@ -2579,7 +2591,7 @@
+ 
+     check-cast v0, [B
+ 
+-    .line 286
++    .line 290
+     const/4 v1, 0x0
+ 
+     array-length v2, v0
+@@ -2588,14 +2600,14 @@
+ 
+     move-result-object v0
+ 
+-    .line 287
++    .line 291
+     if-nez v0, :cond_3
+ 
+     const-string v1, ""
+ 
+     goto :goto_0
+ 
+-    .line 288
++    .line 292
+     :cond_3
+     invoke-virtual {v0}, Landroid/graphics/Bitmap;->getWidth()I
+ 
+@@ -2611,41 +2623,41 @@
+ 
+     move-result-object v1
+ 
+-    .line 289
++    .line 293
+     new-instance v2, Landroid/graphics/Canvas;
+ 
+     invoke-direct {v2, v1}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
+ 
+-    .line 290
++    .line 294
+     new-instance v3, Landroid/graphics/Paint;
+ 
+     const/4 v4, 0x2
+ 
+     invoke-direct {v3, v4}, Landroid/graphics/Paint;-><init>(I)V
+ 
+-    .line 291
++    .line 295
+     new-instance v4, Landroid/graphics/ColorMatrix;
+ 
+     invoke-direct {v4}, Landroid/graphics/ColorMatrix;-><init>()V
+ 
+-    .line 292
++    .line 296
+     const/4 v5, 0x0
+ 
+     invoke-virtual {v4, v5}, Landroid/graphics/ColorMatrix;->setSaturation(F)V
+ 
+-    .line 293
++    .line 297
+     new-instance v5, Landroid/graphics/ColorMatrixColorFilter;
+ 
+     invoke-direct {v5, v4}, Landroid/graphics/ColorMatrixColorFilter;-><init>(Landroid/graphics/ColorMatrix;)V
+ 
+     invoke-virtual {v3, v5}, Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;
+ 
+-    .line 294
++    .line 298
+     const/16 v4, 0x6e
+ 
+     invoke-virtual {v3, v4}, Landroid/graphics/Paint;->setAlpha(I)V
+ 
+-    .line 295
++    .line 299
+     new-instance v4, Landroid/graphics/Rect;
+ 
+     const/4 v5, 0x0
+@@ -2680,25 +2692,25 @@
+ 
+     invoke-virtual {v2, v0, v4, v5, v3}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+ 
+-    .line 296
++    .line 300
+     new-instance v2, Ljava/io/ByteArrayOutputStream;
+ 
+     invoke-direct {v2}, Ljava/io/ByteArrayOutputStream;-><init>()V
+ 
+-    .line 297
++    .line 301
+     sget-object v3, Landroid/graphics/Bitmap$CompressFormat;->PNG:Landroid/graphics/Bitmap$CompressFormat;
+ 
+     const/16 v4, 0x64
+ 
+     invoke-virtual {v1, v3, v4, v2}, Landroid/graphics/Bitmap;->compress(Landroid/graphics/Bitmap$CompressFormat;ILjava/io/OutputStream;)Z
+ 
+-    .line 298
++    .line 302
+     invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
+ 
+-    .line 299
++    .line 303
+     invoke-virtual {v1}, Landroid/graphics/Bitmap;->recycle()V
+ 
+-    .line 300
++    .line 304
+     new-instance v0, Ljava/lang/StringBuilder;
+ 
+     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+@@ -2727,7 +2739,7 @@
+ 
+     move-result-object v1
+ 
+-    .line 301
++    .line 305
+     monitor-enter p0
+     :try_end_2
+     .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_0
+@@ -2753,11 +2765,11 @@
+     :try_end_4
+     .catch Ljava/lang/Throwable; {:try_start_4 .. :try_end_4} :catch_0
+ 
+-    .line 303
++    .line 307
+     :catch_0
+     move-exception v0
+ 
+-    .line 304
++    .line 308
+     const-string v1, ""
+ 
+     goto/16 :goto_0
+@@ -2771,21 +2783,21 @@
+     .prologue
+     const/4 v1, 0x0
+ 
+-    .line 311
++    .line 315
+     if-nez p1, :cond_1
+ 
+-    .line 320
++    .line 324
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 312
++    .line 316
+     :cond_1
+     new-instance v2, Ljava/util/HashSet;
+ 
+     invoke-direct {v2}, Ljava/util/HashSet;-><init>()V
+ 
+-    .line 313
++    .line 317
+     const-string v0, "\n"
+ 
+     invoke-virtual {p1, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+@@ -2822,11 +2834,11 @@
+ 
+     goto :goto_1
+ 
+-    .line 315
++    .line 319
+     :cond_3
+     monitor-enter p0
+ 
+-    .line 316
++    .line 320
+     :try_start_0
+     iget-object v0, p0, Ldinboxfix/Favs;->thumbs:Ljava/util/LinkedHashMap;
+ 
+@@ -2838,7 +2850,7 @@
+ 
+     move-result-object v3
+ 
+-    .line 317
++    .line 321
+     :goto_2
+     invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
+ 
+@@ -2871,13 +2883,13 @@
+ 
+     goto :goto_2
+ 
+-    .line 318
++    .line 322
+     :cond_4
+     monitor-exit p0
+     :try_end_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+ 
+-    .line 319
++    .line 323
+     if-eqz v1, :cond_0
+ 
+     iget-object v0, p0, Ldinboxfix/Favs;->io:Ljava/util/concurrent/ExecutorService;
+@@ -2890,7 +2902,7 @@
+ 
+     goto :goto_0
+ 
+-    .line 318
++    .line 322
+     :catchall_0
+     move-exception v0
+ 
+@@ -3002,7 +3014,7 @@
+     .end annotation
+ 
+     .prologue
+-    .line 325
++    .line 329
+     invoke-direct {p0}, Ldinboxfix/Favs;->prefs()Landroid/content/SharedPreferences;
+ 
+     move-result-object v0
+@@ -3015,7 +3027,7 @@
+ 
+     move-result-object v0
+ 
+-    .line 326
++    .line 330
+     new-instance v1, Ljava/io/File;
+ 
+     iget-object v2, p0, Ldinboxfix/Favs;->ctx:Landroid/content/Context;
+@@ -3032,7 +3044,7 @@
+ 
+     move-result-wide v2
+ 
+-    .line 328
++    .line 332
+     monitor-enter p0
+ 
+     :try_start_0
+@@ -3046,7 +3058,7 @@
+     :try_end_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+ 
+-    .line 329
++    .line 333
+     new-instance v4, Ljava/lang/StringBuilder;
+ 
+     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+@@ -3097,7 +3109,7 @@
+ 
+     return-object v0
+ 
+-    .line 328
++    .line 332
+     :catchall_0
+     move-exception v0
+ 
+@@ -3115,7 +3127,7 @@
+     .end annotation
+ 
+     .prologue
+-    .line 207
++    .line 211
+     invoke-static {p1}, Ldinboxfix/Favs;->okKey(Ljava/lang/String;)Z
+ 
+     move-result v0
+@@ -3130,16 +3142,16 @@
+ 
+     if-nez v0, :cond_1
+ 
+-    .line 233
++    .line 237
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 208
++    .line 212
+     :cond_1
+     monitor-enter p0
+ 
+-    .line 209
++    .line 213
+     :try_start_0
+     iget-object v0, p0, Ldinboxfix/Favs;->thumbs:Ljava/util/LinkedHashMap;
+ 
+@@ -3162,7 +3174,7 @@
+ 
+     goto :goto_0
+ 
+-    .line 211
++    .line 215
+     :catchall_0
+     move-exception v0
+ 
+@@ -3172,19 +3184,19 @@
+ 
+     throw v0
+ 
+-    .line 210
++    .line 214
+     :cond_3
+     :try_start_1
+     iget-object v0, p0, Ldinboxfix/Favs;->pending:Ljava/util/HashSet;
+ 
+     invoke-virtual {v0, p1}, Ljava/util/HashSet;->add(Ljava/lang/Object;)Z
+ 
+-    .line 211
++    .line 215
+     monitor-exit p0
+     :try_end_1
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
+-    .line 212
++    .line 216
+     iget-object v6, p0, Ldinboxfix/Favs;->io:Ljava/util/concurrent/ExecutorService;
+ 
+     new-instance v0, Ldinboxfix/Favs$3;
+@@ -3212,7 +3224,7 @@
+     .end annotation
+ 
+     .prologue
+-    .line 244
++    .line 248
+     monitor-enter p0
+ 
+     :try_start_0
+@@ -3224,7 +3236,7 @@
+ 
+     check-cast v0, [Ljava/lang/Object;
+ 
+-    .line 245
++    .line 249
+     if-nez v0, :cond_0
+ 
+     const-string v0, ""
+@@ -3248,7 +3260,7 @@
+ 
+     goto :goto_0
+ 
+-    .line 244
++    .line 248
+     :catchall_0
+     move-exception v0
+ 
+@@ -3263,20 +3275,20 @@
+     .end annotation
+ 
+     .prologue
+-    .line 199
++    .line 203
+     iget-object v0, p0, Ldinboxfix/Favs;->view:Landroid/webkit/WebView;
+ 
+-    .line 200
++    .line 204
+     if-eqz v0, :cond_0
+ 
+     if-nez p1, :cond_1
+ 
+-    .line 202
++    .line 206
+     :cond_0
+     :goto_0
+     return-void
+ 
+-    .line 201
++    .line 205
+     :cond_1
+     new-instance v1, Ldinboxfix/Favs$2;
+ 
