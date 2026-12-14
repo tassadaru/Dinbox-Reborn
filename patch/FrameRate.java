@@ -27,13 +27,19 @@ import org.videolan.libvlc.interfaces.IMedia;
  *  2. measures it: decoded video frames over >= 2.5 s, snapped to 23.976 / 25 / 29.97 / 50 / 59.94.
  * 25/50 fps (PAL/SECAM) -> 50 Hz, 29.97/59.94 (NTSC) -> 59.94 Hz, 23.976/24 -> 24 Hz.
  *  - Android 11+: Surface.setFrameRate (the TV's own "match frame rate" setting decides), plus
- *  - Android 6+: window preferredDisplayModeId (same resolution, refresh = exact multiple) - this is
- *    what Fire OS honours.
+ *  - Fire OS only (Android 6+): window preferredDisplayModeId (same resolution, refresh = exact
+ *    multiple) - this is what Fire OS honours.
+ * fix12: other Android TV boxes (Nvidia Shield, Xiaomi Mi Box, Google TV Streamer...) no longer get a forced
+ * display mode: their own frame-rate setting decides (a box set to a fixed 50 Hz stays at 50 Hz, like the
+ * native player). 23.976 and 24, 29.97 and 30, 59.94 and 60 are kept apart: a display mode must match the
+ * exact rate (0.04 %), and ExoPlayer measures the exact rate from the frame timestamps (ExoPlay.Pts).
  */
 public final class FrameRate implements Runnable {
     private static final String TAG = "DinboxFix";
     private static final long[] DELAYS = {300, 700, 1000, 1500, 2000, 2500, 4000};   // cumulative ~12 s
     private static final float[] STANDARD = {23.976f, 25f, 29.97f, 50f, 59.94f};
+    /** Exact broadcast and film rates; 23.976 vs 24 differ by 0.1 %. */
+    private static final float[] EXACT = {23.976f, 24f, 25f, 29.97f, 30f, 50f, 59.94f, 60f};
     static int generation;    // shared with ExoPlay: a newer playback cancels pending work
 
     private final SurfaceView view;
@@ -137,6 +143,18 @@ public final class FrameRate implements Runnable {
         return bestErr <= 0.06f ? best : 0f;
     }
 
+    /** A rate measured exactly (from timestamps) to a standard rate within 0.03 %, or 0. */
+    static float snapExact(float raw) {
+        for (float c : EXACT) if (Math.abs(raw - c) / c <= 0.0003f) return c;
+        return 0f;
+    }
+
+    /** Fire TV (Fire OS honours preferredDisplayModeId and is set up for matching here). */
+    static boolean fireOs() {
+        String m = Build.MANUFACTURER;
+        return m != null && m.toLowerCase().startsWith("amazon");
+    }
+
     private static void clearTrackCache(IMedia media) {
         try {
             Object o = media;
@@ -163,6 +181,10 @@ public final class FrameRate implements Runnable {
             // Fire OS ignores setFrameRate; it honours the window's preferred display mode (Amazon's
             // documented HDMI mode-switch API), so request the matching mode as well.
         }
+        if (!fireOs()) {   // Android TV / Google TV: the box's own frame-rate setting decides
+            Log.i(TAG, "display mode left to the device's own frame-rate setting (not a Fire TV)");
+            return;
+        }
         if (sdk < 23) return;
         Activity activity = activity(view.getContext());
         if (activity == null) return;
@@ -179,7 +201,7 @@ public final class FrameRate implements Runnable {
             int mult = Math.round(ratio);
             if (mult < 1 || mult > 4) continue;
             float err = Math.abs(ratio - mult) / mult;
-            if (err > 0.0012f) continue;
+            if (err > 0.0004f) continue;    // exact: 24 Hz is not used for 23.976, 60 Hz not for 59.94
             float score = (r >= 47f ? 0f : 10f) + mult + err * 100f;
             if (score < bestScore) { bestScore = score; best = m; }
         }

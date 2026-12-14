@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.media.MediaFormat;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -34,6 +35,7 @@ import dfxroot.rx0;
 import dfxroot.uq;
 import dfxroot.w10;
 import dfxroot.wa1;
+import dfxroot.zo1;
 import dfxroot.zu1;
 import java.lang.reflect.Field;
 import java.util.Arrays;
@@ -858,6 +860,75 @@ public final class ExoPlay {
 
     // ---------------------------------------------------------------- frame rate (ExoPlayer path)
 
+    /**
+     * fix12: the exact frame rate from the video frames' presentation timestamps. Plugged into ExoPlayer's own
+     * frame-metadata listener (wa1.g = wa1$d, field g: the app-level VideoFrameMetadataListener), so the video
+     * renderer reports every frame it releases. The longest steady run of at least 60 frames gives
+     * (frames - 1) / (last - first timestamp): 41 708 us per frame = 23.976, 41 667 us = 24.
+     */
+    static final class Pts implements zo1 {
+        private static final int MAX = 240;
+        private final Object comp;
+        private final Field slot;
+        private final Object prev;
+        private final long[] t = new long[MAX];
+        private int n;
+
+        private Pts(Object comp, Field slot, Object prev) { this.comp = comp; this.slot = slot; this.prev = prev; }
+
+        static Pts install(wa1 player) {
+            try {
+                Object comp = field(player, "g");
+                if (comp == null) return null;
+                Field f = null;
+                for (Class<?> c = comp.getClass(); c != null && f == null; c = c.getSuperclass()) {
+                    try { f = c.getDeclaredField("g"); } catch (NoSuchFieldException ignored) { }
+                }
+                if (f == null || !zo1.class.isAssignableFrom(f.getType())) return null;
+                f.setAccessible(true);
+                Object prev = f.get(comp);
+                Pts p = new Pts(comp, f, prev);
+                f.set(comp, p);
+                return p;
+            } catch (Throwable t) {
+                Log.w(TAG, "frame timestamps unavailable", t);
+                return null;
+            }
+        }
+
+        void remove() {
+            try { if (slot.get(comp) == this) slot.set(comp, prev); } catch (Throwable ignored) { }
+        }
+
+        @Override
+        public void d(long pts, long releaseNs, Format format, MediaFormat mf) {
+            synchronized (this) { if (n < MAX) t[n++] = pts; }
+            if (prev instanceof zo1) ((zo1) prev).d(pts, releaseNs, format, mf);
+        }
+
+        /** Frames per second from the longest steady run, or 0 if there isn't one of 60+ frames yet. */
+        synchronized float rate() {
+            if (n < 61) return 0f;
+            long[] d = new long[n - 1];
+            for (int i = 1; i < n; i++) d[i - 1] = t[i] - t[i - 1];
+            long[] s = Arrays.copyOf(d, d.length);
+            Arrays.sort(s);
+            long med = s[s.length / 2];
+            if (med <= 0) return 0f;
+            int bestStart = 0, bestLen = 0, start = 0;
+            for (int i = 0; i <= d.length; i++) {
+                boolean ok = i < d.length && d[i] > med / 2 && d[i] < med * 3 / 2;   // no gap, jump or repeat
+                if (!ok) {
+                    if (i - start > bestLen) { bestLen = i - start; bestStart = start; }
+                    start = i + 1;
+                }
+            }
+            if (bestLen < 60) return 0f;
+            long span = t[bestStart + bestLen] - t[bestStart];
+            return span > 0 ? bestLen * 1000000f / span : 0f;
+        }
+    }
+
     private static final class Fps implements Runnable {
         private final SurfaceView view;
         private final wa1 player;
@@ -874,10 +945,32 @@ public final class ExoPlay {
 
         void post(long ms) { MAIN.postDelayed(this, ms); }
 
+        private Pts pts;
+        private int ptsWait;
+
         @Override
         public void run() {
             try {
-                if (gen != FrameRate.generation) return;
+                if (gen != FrameRate.generation) { if (pts != null) pts.remove(); return; }
+                // fix12: the exact rate from the frame timestamps first (keeps 23.976/24, 29.97/30 apart);
+                // the stream info or a frame count only if that gives nothing within ~8 s
+                if (ptsWait >= 0) {
+                    if (pts == null) pts = Pts.install(player);
+                    float exact = pts != null ? pts.rate() : 0f;
+                    if (exact > 0f) {
+                        pts.remove();
+                        ptsWait = -1;
+                        float fps = FrameRate.snapExact(exact);
+                        Log.i(TAG, "frame rate " + exact + " fps from the frame timestamps (ExoPlayer)" + (fps > 0f ? " -> " + fps : " - not a standard rate"));
+                        if (fps > 0f) { FrameRate.apply(view, fps); return; }
+                    } else if (pts != null && ++ptsWait < 16) {
+                        post(500);
+                        return;
+                    } else {
+                        if (pts != null) { pts.remove(); Log.i(TAG, "frame timestamps gave no steady rate"); }
+                        ptsWait = -1;
+                    }
+                }
                 Format vf = (Format) field(player, "t");
                 if (vf != null && vf.y >= 10f && vf.y <= 125f) {
                     Log.i(TAG, "frame rate " + vf.y + " fps (stream info, ExoPlayer)");

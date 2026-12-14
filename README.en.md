@@ -110,6 +110,10 @@ Newest first. Each version contains everything from the versions below it.
   suggests another channel and the provider's portal takes over, as before.
 * Changing the channel or leaving the player stops the retries.
 * The messages for a channel that sends an empty stream (from fix11) are now in English too.
+* **No more stutter on Nvidia Shield, Xiaomi Mi Box S, Google TV Streamer and other Android TV boxes:**
+  Dinbox no longer changes the refresh rate there by itself; the box's own setting decides (a box set to a
+  fixed 50 Hz stays at 50 Hz, like the native player). On Fire TV the matching stays, and it now tells
+  23.976 from 24 and 29.97 from 30 frames per second exactly (measured from the frames' timestamps).
 
 <a name="favourites"></a>
 ### fix11: favourites on the TV, hold OK, your own order

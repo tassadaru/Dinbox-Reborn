@@ -536,3 +536,21 @@ on one TV the first new link got another 402 and the portal waited 10 s more. Bl
 7. Log lines start with `reconnect:` (tag `DinboxFix`), and favs.js logs `fresh link from <path>` or
    `fresh link: no request known for this stream`.
 
+**Frame rate (fix12).** Stutter reported with ExoPlayer (2.14.1, bundled by Dinbox) on an Nvidia Shield Pro,
+a Xiaomi Mi Box S 3rd gen and a Google TV Streamer 4K running a fixed 50 Hz; the native player was smooth.
+`FrameRate.apply()` now:
+- calls `Surface.setFrameRate(fps, FIXED_SOURCE, CHANGE_FRAME_RATE_ALWAYS)` on Android 11+ as before (the
+  device's own "match content frame rate" setting decides what happens);
+- sets `preferredDisplayModeId` **only on Fire OS** (`Build.MANUFACTURER` starts with "amazon"); elsewhere it
+  logs `display mode left to the device's own frame-rate setting (not a Fire TV)`;
+- accepts a display mode only if its refresh is an exact multiple within 0.04 % (was 0.12 %, which let 24 Hz
+  stand in for 23.976 and 60 Hz for 59.94).
+
+ExoPlayer path (`ExoPlay.Fps`): first `ExoPlay.Pts` replaces the app-level slot `g` of ExoPlayer's frame
+metadata listener (`wa1.g`, class `wa1$d`, interface `zo1.d(presentationTimeUs, releaseTimeNs, Format,
+MediaFormat)`, sent to the video renderer as message 6), records up to 240 frame timestamps and computes
+the rate over the longest steady run of 60+ frames (no gap, jump or repeat: each step within 0.5–1.5× the
+median); `FrameRate.snapExact` maps it within 0.03 % to 23.976/24/25/29.97/30/50/59.94/60. Waits up to 8 s;
+then falls back to the stream info (`Format.frameRate`) and the frame-count measurement as before. The
+listener is removed afterwards and the previous one kept. Log: `frame rate X fps from the frame timestamps`.
+

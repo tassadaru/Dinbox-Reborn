@@ -115,6 +115,10 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   alt canal, iar portalul furnizorului preia, ca înainte.
 * Schimbarea canalului sau ieșirea din player oprește reîncercările.
 * Mesajele pentru un canal care trimite un flux gol (din fix11) sunt acum și în engleză.
+* **Fără sacadări pe Nvidia Shield, Xiaomi Mi Box S, Google TV Streamer și alte boxe Android TV:** Dinbox nu
+  mai schimbă singur rata de reîmprospătare acolo; decide setarea boxei (o boxă setată fix pe 50 Hz rămâne
+  la 50 Hz, ca playerul nativ). Pe Fire TV potrivirea rămâne și acum deosebește exact 23,976 de 24 și 29,97
+  de 30 cadre/s (le măsoară din marcajele de timp ale cadrelor).
 
 <a name="favorite"></a>
 ### fix11: favorite pe televizor, OK ținut apăsat, ordinea ta

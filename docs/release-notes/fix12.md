@@ -12,6 +12,7 @@
 * **Reconectare mai rapidă:** Dinbox cere imediat furnizorului un link nou pentru canal (înainte, portalul aștepta cam 5–15 secunde), apoi la fiecare 3 secunde, timp de cel mult un minut. Când merge: *Transmisia a revenit*. După un minut fără succes, mesajul îți propune alt canal, iar portalul furnizorului preia, ca înainte.
 * Schimbarea canalului sau ieșirea din player oprește reîncercările.
 * Mesajele pentru un canal care trimite un flux gol (din fix11) sunt acum și în engleză.
+* **Fără sacadări pe Nvidia Shield, Xiaomi Mi Box S, Google TV Streamer și alte boxe Android TV:** Dinbox nu mai schimbă singur rata de reîmprospătare acolo; decide setarea boxei (o boxă setată fix pe 50 Hz rămâne la 50 Hz, ca playerul nativ). Pe Fire TV potrivirea rămâne și acum deosebește exact 23,976 de 24 și 29,97 de 30 cadre/s (măsurate din marcajele de timp ale cadrelor).
 * Te rog semnalează orice problemă; fix11 rămâne disponibilă.
 
 ### Include și (tot ce au versiunile anterioare)
@@ -36,7 +37,7 @@
 * Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
 * Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#setari).
 
-SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `da949719bc56debc9323d62ce7247fa5ad074066dd8d1bddd0d08ddf5bc0a7e9`
+SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `1443c2f39b97b165acb07f310f142a72906903e7fbb5d3242bc2e792ada5e4b9`
 
 Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#istoric)
 
@@ -54,6 +55,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 * **Faster reconnect:** Dinbox asks the provider for a fresh link for the channel at once (before, the portal waited about 5 to 15 seconds), then every 3 seconds for up to a minute. When it works: *The broadcast is back*. After a minute without success, the message suggests another channel and the provider's portal takes over, as before.
 * Changing the channel or leaving the player stops the retries.
 * The messages for a channel that sends an empty stream (from fix11) are now in English too.
+* **No more stutter on Nvidia Shield, Xiaomi Mi Box S, Google TV Streamer and other Android TV boxes:** Dinbox no longer changes the refresh rate there by itself; the box's own setting decides (a box set to a fixed 50 Hz stays at 50 Hz, like the native player). On Fire TV the matching stays and now tells 23.976 from 24 and 29.97 from 30 frames per second exactly (measured from the frames' timestamps).
 * Please report anything odd; fix11 stays available.
 
 ### Also included (everything from the earlier versions)
@@ -78,8 +80,8 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 * Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.
 * Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound).
 
-SHA-256 of `Dinbox-2.6.1-fix12.apk`: `da949719bc56debc9323d62ce7247fa5ad074066dd8d1bddd0d08ddf5bc0a7e9`
+SHA-256 of `Dinbox-2.6.1-fix12.apk`: `1443c2f39b97b165acb07f310f142a72906903e7fbb5d3242bc2e792ada5e4b9`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
 
-<!-- dinbox-reborn-update versionCode=2060124 sha256=da949719bc56debc9323d62ce7247fa5ad074066dd8d1bddd0d08ddf5bc0a7e9 -->
+<!-- dinbox-reborn-update versionCode=2060124 sha256=1443c2f39b97b165acb07f310f142a72906903e7fbb5d3242bc2e792ada5e4b9 -->
