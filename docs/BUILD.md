@@ -32,7 +32,9 @@ git-ignored. Then the script:
    `0009-hls-audio-tracks-vlc-fallback-fix.diff`, `0010-aspect-ratio-no-storage.diff`,
    `0011-local-favourites.diff`, `0012-self-update.diff` and `0013-frozen-stream-reconnect.diff`, then
    adds `patch/media3/classes2.dex` (Media3 + `dinboxfix.M3Player`, rebuilt by `scripts/build-media3.sh`)
-   as `smali_classes2`. The Java sources of the added classes are `patch/FrameRate.java`,
+   as `smali_classes2`, and replaces Dinbox's libVLC with libVLC 3.7.8 (`org.videolan.android:libvlc-all`,
+   downloaded from Maven Central to `tools/` and SHA-256-checked; Java part `patch/libvlc/libvlc-3.7.8.dex`,
+   rebuilt by `scripts/build-libvlc.sh`). The Java sources of the added classes are `patch/FrameRate.java`,
    `patch/AudioTracks.java`, `patch/ExoPlay.java`, `patch/HlsTracks.java`, `patch/Aspect.java`,
    `patch/Favs.java`, `patch/FavsProvider.java`, `patch/Updater.java`, `patch/Dialogs.java` and
    `patch/Menus.java`; the page script is `patch/favs.js`

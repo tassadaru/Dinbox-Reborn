@@ -18,7 +18,8 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 ## Română
 
 ### Nou în fix12
-* **Player nou: ExoPlayer de ultimă generație (Media3 1.11.1)** în loc de ExoPlayer 2.14.1 din 2021, pe Android 8 și mai nou (Fire OS 7/8, boxe Android TV): cinci ani de îmbunătățiri pentru live HLS, decodare, sunet și refacerea după erori. Toate reparațiile anterioare rămân (toate pistele audio, cel mai bun sunet pentru boxe, formatul imaginii, rata cadrelor, numărătoarea la flux gol, trecerea la VLC). Dispozitivele mai vechi păstrează vechiul ExoPlayer; VLC rămâne versiunea din aplicație.
+* **Player nou: ExoPlayer de ultimă generație (Media3 1.11.1)** în loc de ExoPlayer 2.14.1 din 2021, pe Android 8 și mai nou (Fire OS 7/8, boxe Android TV): cinci ani de îmbunătățiri pentru live HLS, decodare, sunet și refacerea după erori. Toate reparațiile anterioare rămân (toate pistele audio, cel mai bun sunet pentru boxe, formatul imaginii, rata cadrelor, numărătoarea la flux gol, trecerea la VLC). Dispozitivele mai vechi păstrează vechiul ExoPlayer.
+* **VLC nou: libVLC 3.7.8 (VLC 3.0.25)**, pachetul oficial VideoLAN, în loc de VLC 3.0.15: zece versiuni de reparații pentru decodare, sunet și transmisii live. VLC rămâne rezerva pentru canalele pe care ExoPlayer nu le poate reda. Aplicația are acum doar versiunile ARM folosite de toate Fire TV și boxele Android TV, deci e mai mică (53 MB în loc de 85 MB).
 * **Imaginea rămâne pe ecran.** Când un canal care rula se oprește (furnizorul întrerupe transmisia pentru câteva clipe, legătura cade sau imaginea se blochează mai mult de 6 secunde), ultima imagine rămâne în loc de un ecran negru.
 * **Un mesaj clar în mijlocul ecranului**, în română și engleză, pe înțelesul tuturor, spune ce s-a întâmplat și arată reîncercările, de ex. *Imaginea s-a oprit. Furnizorul a întrerupt transmisia pentru câteva clipe. Reconectez… încercarea 3 din 20 · următoarea în 2 s*. Dacă imaginea doar întârzie (între 2 și 6 secunde), spune că așteaptă semnalul.
 * **Reconectare mai rapidă:** Dinbox cere imediat furnizorului un link nou pentru canal (înainte, portalul aștepta cam 5–15 secunde), apoi la fiecare 3 secunde, timp de cel mult un minut. Când merge: *Transmisia a revenit*. După un minut fără succes, mesajul îți propune alt canal, iar portalul furnizorului preia, ca înainte.
@@ -49,7 +50,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 * Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
 * Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#setari).
 
-SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `6a626b3d6d7c5bf4a3983c59ac21d8562e7a5a262d2e55eab9f8078125b1ea69`
+SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `4a72ade28ba782078fd72ddd01c22b5f88d309ff4982144709895ff251a06f5d`
 
 Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#istoric)
 
@@ -62,7 +63,8 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 **Dinbox Reborn 2.6.1-fix12: New ExoPlayer (Media3), the picture stays on screen when the stream stops, no stutter** · 14 Dec 2026 · status: latest
 
 ### New in fix12
-* **New player: the current ExoPlayer (Media3 1.11.1)** instead of the 2021 ExoPlayer 2.14.1, on Android 8 and newer (Fire OS 7/8, Android TV boxes): five years of improvements to live HLS, decoding, sound and error recovery. Every earlier fix stays (all audio tracks, best sound for your speakers, aspect ratio, frame rate, empty-stream countdown, switch to VLC). Older devices keep the old ExoPlayer; VLC stays the version inside the app.
+* **New player: the current ExoPlayer (Media3 1.11.1)** instead of the 2021 ExoPlayer 2.14.1, on Android 8 and newer (Fire OS 7/8, Android TV boxes): five years of improvements to live HLS, decoding, sound and error recovery. Every earlier fix stays (all audio tracks, best sound for your speakers, aspect ratio, frame rate, empty-stream countdown, switch to VLC). Older devices keep the old ExoPlayer.
+* **New VLC: libVLC 3.7.8 (VLC 3.0.25)**, VideoLAN's official package, instead of VLC 3.0.15: ten releases of fixes for decoding, sound and live streams. VLC stays the fallback for channels ExoPlayer can't play. The app now carries only the ARM versions used by every Fire TV and Android TV box, so it is smaller (53 MB instead of 85 MB).
 * **The picture stays on screen.** When a channel that was playing stops (the provider briefly interrupts the broadcast, the connection drops, or the picture is stuck for more than 6 seconds), the last picture stays instead of a black screen.
 * **A clear message in the middle of the screen**, in Romanian and English and in plain words, says what happened and shows the retries, e.g. *The picture paused. The TV provider briefly interrupted the broadcast. Reconnecting… attempt 3 of 20 · next in 2 s*. If the picture is only late (2 to 6 seconds), it says it is waiting for the signal.
 * **Faster reconnect:** Dinbox asks the provider for a fresh link for the channel at once (before, the portal waited about 5 to 15 seconds), then every 3 seconds for up to a minute. When it works: *The broadcast is back*. After a minute without success, the message suggests another channel and the provider's portal takes over, as before.
@@ -93,11 +95,11 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 * Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.
 * Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound).
 
-SHA-256 of `Dinbox-2.6.1-fix12.apk`: `6a626b3d6d7c5bf4a3983c59ac21d8562e7a5a262d2e55eab9f8078125b1ea69`
+SHA-256 of `Dinbox-2.6.1-fix12.apk`: `4a72ade28ba782078fd72ddd01c22b5f88d309ff4982144709895ff251a06f5d`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
 
-<!-- dinbox-reborn-update versionCode=2060124 sha256=6a626b3d6d7c5bf4a3983c59ac21d8562e7a5a262d2e55eab9f8078125b1ea69 -->
+<!-- dinbox-reborn-update versionCode=2060124 sha256=4a72ade28ba782078fd72ddd01c22b5f88d309ff4982144709895ff251a06f5d -->
 
 ---
 

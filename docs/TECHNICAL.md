@@ -589,3 +589,22 @@ steady-run method as `ExoPlay.Pts`, fallback to `Format.frameRate` after 8 s →
 same scoring as ExoPlayer 2.14 path (`ExoPlay.Caps`) unless a track was picked in the menu.
 Logs: `player: Media3 (ExoPlayer 1.11.1)`, `Media3 state N`, `Media3 error CODE (NAME)`.
 
+## 18. fix12: libVLC 3.7.8 (VLC 3.0.25) (`patch/libvlc/`, build step 3c)
+
+Dinbox 2.6.1 ships libVLC 3.0.15 (a slightly customised build). fix12 replaces it with VideoLAN's official
+`org.videolan.android:libvlc-all` 3.7.8 (Maven Central, SHA-256 checked by `scripts/build.sh`):
+
+* native: `libvlc.so`, `libvlcjni.so`, `libc++_shared.so` for arm64-v8a and armeabi-v7a (the JNI library and
+  the Java classes must come from the same package); `assets/lua`, `assets/hrtfs`. `lib/x86*` are removed.
+  The newer libc++ also serves ExoPlayer's `libffmpegJNI.so` (same `__ndk1` ABI).
+* Java: the package's `classes.jar` (Java 11 bytecode) → ProGuard 7.6.1 `-target 7` → `Strip` → dx
+  `--min-sdk-version=21` = `patch/libvlc/libvlc-3.7.8.dex` (`scripts/build-libvlc.sh`, reproducible byte for byte);
+  step 3c replaces `smali/org/videolan` with it. No Kotlin/AndroidX references in it.
+* Compatibility: all 63 libVLC members referenced by `zu1` and `dinboxfix` (incl. `mNativeTracks`,
+  `getVLCVout`, `IVLCVout.setWindowSize` used by reflection) exist with the same signatures; the three listener
+  interfaces `zu1` implements are unchanged. Only `MediaPlayer(ILibVLC, String)` is gone →
+  `dinboxfix.VlcCompat.newPlayer()` (+ `media()` before `setMedia`, deinterlace as media options).
+  `org/videolan/R$id|layout|color|string` (`patch/libvlc/R/`) give libVLC's resource names Dinbox's existing ids.
+* libVLC 4.0 (`4.0.0-eap*`) is an early-access preview with a new track API (`getTracks`/`selectTrack`,
+  no `TrackDescription`, no `getCurrentVideoTrack`); it needs Dinbox's VLC track code rewritten and is not in fix12.
+

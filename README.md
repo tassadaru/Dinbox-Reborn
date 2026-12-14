@@ -33,7 +33,7 @@ autentificat**.
 
 | Versiune | Cod Downloader | Descărcare (clic pentru a salva APK-ul) | Ce conține |
 |---|---|---|---|
-| **2.6.1-fix12: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | ExoPlayer nou (Media3 1.11.1) pe Android 8+; rata exactă a cadrelor, fără sacadări; când transmisia se oprește, imaginea rămâne pe ecran în loc să se facă neagră, cu un mesaj clar în mijloc (română și engleză), care arată și reîncercările; cere imediat un link nou de la furnizor și reîncearcă la fiecare 3 secunde, timp de cel mult un minut; plus tot din fix11 |
+| **2.6.1-fix12: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | ExoPlayer nou (Media3 1.11.1) pe Android 8+; VLC nou (3.0.25); rata exactă a cadrelor, fără sacadări; când transmisia se oprește, imaginea rămâne pe ecran în loc să se facă neagră, cu un mesaj clar în mijloc (română și engleză), care arată și reîncercările; cere imediat un link nou de la furnizor și reîncearcă la fiecare 3 secunde, timp de cel mult un minut; plus tot din fix11 |
 | 2.6.1-fix11: stabilă | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favoritele rămân pe televizor (televizorul decide, contul de la furnizor urmează) și urmează canalele când furnizorul își schimbă lista; OK ținut apăsat adaugă/elimină în orice listă; ordinea ta (listă, nume, dată, personalizată); liste actualizate imediat; copie de siguranță a favoritelor de pe PC; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
 | 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Formatul imaginii funcționează cu ambele playere (Fit, Zoom, Fill, 16:9, 4:3), Fit implicit și ținut minte; fără acces la fișierele media; plus tot din fix9: toate pistele audio în meniu, VLC pentru canalele pe care ExoPlayer nu le poate reda, cea mai bună pistă audio, potrivirea ratei de cadre, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Opțiunile de format al imaginii nu funcționează corect (rezolvat în fix10) |
@@ -107,7 +107,11 @@ De la cea mai nouă. Fiecare versiune conține tot ce au versiunile de sub ea.
   HLS, decodare, sunet și refacerea după erori. Toate reparațiile anterioare rămân: toate pistele audio,
   sunetul cel mai bun pentru boxe, formatul imaginii, rata cadrelor, numărătoarea la flux gol, trecerea la
   VLC pentru canalele pe care ExoPlayer nu le poate reda. Pe dispozitivele mai vechi (sau dacă Media3 nu
-  pornește) rămâne vechiul ExoPlayer. VLC rămâne versiunea din aplicație.
+  pornește) rămâne vechiul ExoPlayer.
+* **VLC nou: libVLC 3.7.8 (VLC 3.0.25)**, pachetul oficial VideoLAN, în loc de VLC 3.0.15. Zece versiuni de
+  reparații pentru decodare, sunet și transmisii live. VLC rămâne rezerva pentru canalele pe care ExoPlayer
+  nu le poate reda. Aplicația are acum doar versiunile ARM (toate Fire TV și boxele Android TV), deci e mai
+  mică: 53 MB în loc de 85 MB.
 
 * **Fără ecran negru.** Când un canal care rula se oprește (furnizorul întrerupe transmisia pentru
   câteva clipe, legătura cade sau imaginea se blochează mai mult de 6 secunde), ultima imagine

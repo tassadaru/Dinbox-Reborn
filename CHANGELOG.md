@@ -40,9 +40,18 @@ Also contains everything from fix1 to fix11 (below).
   output (`ExoPlay.Caps`), exact frame rate from Media3's `VideoFrameMetadataListener`, Media3's own
   frame-rate hint off, frozen picture/fresh link (`ExoPlay.Reconnect`), empty-stream countdown and VLC
   fallback (`ExoPlay.m3Error`, errors 3xxx–5xxx or no playable audio/video), "behind live window" jumps
-  back to live. Subtitles are drawn in a simple text line. VLC (libVLC 3.0.15) is unchanged: newer libVLC
-  builds are only published on Maven Central. Tested 14 Dec on two Fire TV Sticks 4K (Fire OS 8): live
+  back to live. Subtitles are drawn in a simple text line. Tested 14 Dec on two Fire TV Sticks 4K (Fire OS 8): live
   HLS 1080p25 with two audio languages, 50 Hz, aspect, audio menu.
+* **libVLC 3.7.8 (VLC 3.0.25) instead of Dinbox's libVLC 3.0.15**, from VideoLAN's official
+  `org.videolan.android:libvlc-all` 3.7.8 on Maven Central (build step 3c downloads it and checks its SHA-256).
+  Native libraries (libvlc, libvlcjni, libc++_shared) and lua/hrtfs assets from the package; its Java classes
+  (Java 11) converted for Android 5+ by `scripts/build-libvlc.sh` (ProGuard 7.6.1 backport + dx) into
+  `patch/libvlc/libvlc-3.7.8.dex`. Every libVLC method, field and listener used by Dinbox (`zu1`) and the
+  fixes exists with the same signature, except Dinbox's own `MediaPlayer(ILibVLC, String deinterlaceMode)`:
+  `dinboxfix.VlcCompat` creates the player with `MediaPlayer(ILibVLC)` and gives the mode to each channel as
+  `:deinterlace=1 :deinterlace-mode=<mode>`. `patch/libvlc/R/` maps libVLC's resource names to the ids Dinbox
+  already has. x86/x86_64 libraries removed (only PCs and emulators use them): APK 53 MB instead of 85 MB,
+  under GitHub's 100 MB file limit. Log: `player: VLC (libVLC 3.7.8, VLC 3.0.25)`.
 * **Frozen picture instead of a black screen** (`patch/0013-frozen-stream-reconnect.diff`, class
   `dinboxfix.ExoPlay$Reconnect`). When a channel that has played stops - an HTTP status from the
   provider's stream server (seen: 402 on every stream of the account at once), a network error, or

@@ -15,6 +15,8 @@ set -euo pipefail
 ORIG_SHA256=301f8f5a23287a5d40c51f3c3f774768b437ceb307913f0e8f4182a739fdb0b9
 VERSION_CODE=2060124
 VERSION_NAME=2.6.1-fix12
+LIBVLC_VERSION=3.7.8
+LIBVLC_AAR_SHA256=ee3392ee90b8dc36bee683191aed1c77a250e8329b8688630d05f8f9486ed726
 
 [ $# -ge 3 ] || { sed -n '2,12p' "$0"; exit 2; }
 IN=$(realpath "$1"); KS=$(realpath "$2"); ALIAS=$3
@@ -61,6 +63,38 @@ mkdir -p "$WORK/m3" && cp "$ROOT/patch/media3/classes2.dex" "$WORK/m3/classes.de
 java -jar "$APKTOOL" d -r -f -o "$WORK/m3/out" "$WORK/m3/m3.apk" >/dev/null
 rm -rf "$WORK/src/smali_classes2" && mv "$WORK/m3/out/smali" "$WORK/src/smali_classes2"
 grep -rl "Ldfxroot/" "$WORK/src/smali_classes2" | xargs -r sed -i 's#Ldfxroot/#L#g'
+
+echo "== 3c/6 libVLC $LIBVLC_VERSION (official org.videolan.android:libvlc-all from Maven Central)"
+AAR=$TOOLS/libvlc-all-$LIBVLC_VERSION.aar
+[ -f "$AAR" ] || curl -fsSL -o "$AAR" "https://repo1.maven.org/maven2/org/videolan/android/libvlc-all/$LIBVLC_VERSION/libvlc-all-$LIBVLC_VERSION.aar"
+[ "$(sha256sum "$AAR" | cut -d' ' -f1)" = "$LIBVLC_AAR_SHA256" ] || { echo "libvlc-all AAR checksum mismatch"; exit 1; }
+mkdir -p "$WORK/vlc" && (cd "$WORK/vlc" && unzip -q "$AAR" 'jni/*' 'assets/*')
+for abi in arm64-v8a armeabi-v7a; do
+  for so in libvlc.so libvlcjni.so libc++_shared.so; do cp "$WORK/vlc/jni/$abi/$so" "$WORK/src/lib/$abi/$so"; done
+done
+# x86/x86_64 are only for PCs and emulators (every Fire TV and Android TV box is ARM); dropping them keeps
+# the APK under GitHub's 100 MB file limit with the larger libVLC 3.0.2x libraries.
+rm -rf "$WORK/src/lib/x86" "$WORK/src/lib/x86_64"
+rm -rf "$WORK/src/assets/lua" "$WORK/src/assets/hrtfs" && cp -r "$WORK/vlc/assets/lua" "$WORK/vlc/assets/hrtfs" "$WORK/src/assets/"
+# Java side: the AAR's classes.jar converted for Android 5+ by scripts/build-libvlc.sh -> patch/libvlc/libvlc-$LIBVLC_VERSION.dex
+cp "$ROOT/patch/libvlc/libvlc-$LIBVLC_VERSION.dex" "$WORK/vlc/classes.dex" && (cd "$WORK/vlc" && zip -q vlc.apk classes.dex)
+java -jar "$APKTOOL" d -r -f -o "$WORK/vlc/out" "$WORK/vlc/vlc.apk" >/dev/null
+rm -rf "$WORK/src/smali/org/videolan" && mv "$WORK/vlc/out/smali/org/videolan" "$WORK/src/smali/org/videolan"
+cp "$ROOT"/patch/libvlc/R/*.smali "$WORK/src/smali/org/videolan/"
+# Dinbox's libVLC build had MediaPlayer(ILibVLC, String); the official one has MediaPlayer(ILibVLC) -> dinboxfix.VlcCompat
+cp "$ROOT/patch/libvlc/VlcCompat.smali" "$WORK/src/smali/dinboxfix/VlcCompat.smali"
+Z=$WORK/src/smali/zu1.smali
+OLD='invoke-direct {v2, v3, v1}, Lorg/videolan/libvlc/MediaPlayer;-><init>(Lorg/videolan/libvlc/interfaces/ILibVLC;Ljava/lang/String;)V'
+[ "$(grep -cF "$OLD" "$Z")" = 1 ] && [ "$(grep -cF 'invoke-virtual {p1, v1}, Lorg/videolan/libvlc/MediaPlayer;->setMedia(' "$Z")" = 1 ] || { echo "zu1.smali: VLC hook points not found"; exit 1; }
+python3 - "$Z" <<'PY'
+import sys; p=sys.argv[1]; s=open(p).read()
+s=s.replace("    new-instance v2, Lorg/videolan/libvlc/MediaPlayer;\n\n    sget-object v3, Lzu1;->z:Lorg/videolan/libvlc/LibVLC;\n\n    invoke-direct {v2, v3, v1}, Lorg/videolan/libvlc/MediaPlayer;-><init>(Lorg/videolan/libvlc/interfaces/ILibVLC;Ljava/lang/String;)V",
+ "    sget-object v3, Lzu1;->z:Lorg/videolan/libvlc/LibVLC;\n\n    invoke-static {v3, v1}, Ldinboxfix/VlcCompat;->newPlayer(Lorg/videolan/libvlc/interfaces/ILibVLC;Ljava/lang/String;)Lorg/videolan/libvlc/MediaPlayer;\n\n    move-result-object v2",1)
+s=s.replace("    invoke-virtual {p1, v1}, Lorg/videolan/libvlc/MediaPlayer;->setMedia(",
+ "    invoke-static {v1}, Ldinboxfix/VlcCompat;->media(Lorg/videolan/libvlc/Media;)V\n\n    invoke-virtual {p1, v1}, Lorg/videolan/libvlc/MediaPlayer;->setMedia(",1)
+assert "VlcCompat;->newPlayer" in s and "VlcCompat;->media" in s, "zu1 hook failed"
+open(p,"w").write(s)
+PY
 
 echo "== 4/6 set version $VERSION_NAME ($VERSION_CODE)"
 sed -i "s/^  versionCode: .*/  versionCode: $VERSION_CODE/; s/^  versionName: .*/  versionName: $VERSION_NAME/" "$WORK/src/apktool.yml"
