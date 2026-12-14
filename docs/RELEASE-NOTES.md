@@ -19,7 +19,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 
 ### Nou în fix12
 * **Imaginea rămâne pe ecran.** Când un canal care rula se oprește (furnizorul întrerupe transmisia pentru câteva clipe, legătura cade sau imaginea se blochează mai mult de 6 secunde), ultima imagine rămâne în loc de un ecran negru.
-* **Un mesaj clar sus, în centrul ecranului** (imaginea și cercul de încărcare rămân vizibile), în română și engleză, pe înțelesul tuturor, spune ce s-a întâmplat și arată reîncercările, de ex. *Imaginea s-a oprit. Furnizorul a întrerupt transmisia pentru câteva clipe. Reconectez… încercarea 3 din 20 · următoarea în 2 s*. Dacă imaginea doar întârzie (între 2 și 6 secunde), spune că așteaptă semnalul.
+* **Un mesaj clar în mijlocul ecranului**, în română și engleză, pe înțelesul tuturor, spune ce s-a întâmplat și arată reîncercările, de ex. *Imaginea s-a oprit. Furnizorul a întrerupt transmisia pentru câteva clipe. Reconectez… încercarea 3 din 20 · următoarea în 2 s*. Dacă imaginea doar întârzie (între 2 și 6 secunde), spune că așteaptă semnalul.
 * **Reconectare mai rapidă:** Dinbox cere imediat furnizorului un link nou pentru canal (înainte, portalul aștepta cam 5–15 secunde), apoi la fiecare 3 secunde, timp de cel mult un minut. Când merge: *Transmisia a revenit*. După un minut fără succes, mesajul îți propune alt canal, iar portalul furnizorului preia, ca înainte.
 * Schimbarea canalului sau ieșirea din player oprește reîncercările.
 * Mesajele pentru un canal care trimite un flux gol (din fix11) sunt acum și în engleză.
@@ -47,7 +47,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 * Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
 * Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#setari).
 
-SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `284def178647e1e48e0646de665e0b8170d9bd0d7feac2d1bc2b5910643de308`
+SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `da949719bc56debc9323d62ce7247fa5ad074066dd8d1bddd0d08ddf5bc0a7e9`
 
 Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#istoric)
 
@@ -61,7 +61,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 
 ### New in fix12
 * **The picture stays on screen.** When a channel that was playing stops (the provider briefly interrupts the broadcast, the connection drops, or the picture is stuck for more than 6 seconds), the last picture stays instead of a black screen.
-* **A clear message at the top centre of the screen** (the picture and the loading circle stay visible), in Romanian and English and in plain words, says what happened and shows the retries, e.g. *The picture paused. The TV provider briefly interrupted the broadcast. Reconnecting… attempt 3 of 20 · next in 2 s*. If the picture is only late (2 to 6 seconds), it says it is waiting for the signal.
+* **A clear message in the middle of the screen**, in Romanian and English and in plain words, says what happened and shows the retries, e.g. *The picture paused. The TV provider briefly interrupted the broadcast. Reconnecting… attempt 3 of 20 · next in 2 s*. If the picture is only late (2 to 6 seconds), it says it is waiting for the signal.
 * **Faster reconnect:** Dinbox asks the provider for a fresh link for the channel at once (before, the portal waited about 5 to 15 seconds), then every 3 seconds for up to a minute. When it works: *The broadcast is back*. After a minute without success, the message suggests another channel and the provider's portal takes over, as before.
 * Changing the channel or leaving the player stops the retries.
 * The messages for a channel that sends an empty stream (from fix11) are now in English too.
@@ -89,11 +89,11 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 * Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.
 * Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound).
 
-SHA-256 of `Dinbox-2.6.1-fix12.apk`: `284def178647e1e48e0646de665e0b8170d9bd0d7feac2d1bc2b5910643de308`
+SHA-256 of `Dinbox-2.6.1-fix12.apk`: `da949719bc56debc9323d62ce7247fa5ad074066dd8d1bddd0d08ddf5bc0a7e9`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
 
-<!-- dinbox-reborn-update versionCode=2060124 sha256=284def178647e1e48e0646de665e0b8170d9bd0d7feac2d1bc2b5910643de308 -->
+<!-- dinbox-reborn-update versionCode=2060124 sha256=da949719bc56debc9323d62ce7247fa5ad074066dd8d1bddd0d08ddf5bc0a7e9 -->
 
 ---
 

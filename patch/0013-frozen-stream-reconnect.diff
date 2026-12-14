@@ -1,6 +1,6 @@
 diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
 --- p12/assets/dinboxfix/favs.js	2026-12-10 04:14:04.385392725 +0000
-+++ p13/assets/dinboxfix/favs.js	2026-12-13 22:11:35.939766227 +0000
++++ p13/assets/dinboxfix/favs.js	2026-12-14 20:49:57.354275354 +0000
 @@ -1,4 +1,4 @@
 -/* Dinbox Reborn fix11 - local favourites.
 +/* Dinbox Reborn fix11+ - local favourites (fix12: fresh stream links for the player).
@@ -63,14 +63,11 @@ diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
          var b = document.body;
          if (!b) return false;
          if (!noteEl) {
-@@ -769,6 +809,15 @@
+@@ -769,6 +809,12 @@
                  'pointer-events:none;opacity:0;transition:opacity 220ms ease;white-space:pre-line;';
              b.appendChild(noteEl);
          }
-+        // player messages (from the app): larger and darker, at the top centre, so the picture and the player's
-+        // own loading circle in the middle stay visible; other messages stay in the middle of the screen
-+        noteEl.style.top = big ? '5%' : '50%';
-+        noteEl.style.transform = big ? 'translate(-50%,0)' : 'translate(-50%,-50%)';
++        // player messages (from the app): larger and darker, readable over any picture; all in the middle of the screen
 +        noteEl.style.maxWidth = big ? '74%' : '60%';
 +        noteEl.style.padding = big ? '24px 40px' : '14px 28px';
 +        noteEl.style.background = big ? 'rgba(8,10,16,0.9)' : 'rgba(20,22,30,0.82)';
@@ -79,7 +76,7 @@ diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
          noteEl.textContent = msg;
          noteDismissOnKey = false;
          clearTimeout(noteT1); clearTimeout(noteT2);
-@@ -1090,6 +1139,7 @@
+@@ -1090,6 +1136,7 @@
                  if (typeof cb === 'function' && !bypass) {
                      var P = args[1];
                      args[2] = function (d) {
@@ -87,7 +84,7 @@ diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
                          try { onAnswer(u, P, d); } catch (e) { log('answer hook error ' + e); }
                          var res = cb.apply(this, arguments);
                          if (/channel\/list\/?$/.test(pathOf(u))) { try { syncFavouritesInMemory(); orderFavourites(); } catch (e) { } }
-@@ -1139,7 +1189,9 @@
+@@ -1139,7 +1186,9 @@
              } catch (e) { }
          },
          // centered message from the Java side (player): ms = how long, 0 = until hidden
@@ -100,13 +97,13 @@ diff -ruN p12/assets/dinboxfix/favs.js p13/assets/dinboxfix/favs.js
          onChoice: function (key, i) {
 diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Empty.smali
 --- p12/smali/dinboxfix/ExoPlay$Empty.smali	2026-12-08 19:34:32.513548563 +0000
-+++ p13/smali/dinboxfix/ExoPlay$Empty.smali	2026-12-13 21:38:57.487511559 +0000
++++ p13/smali/dinboxfix/ExoPlay$Empty.smali	2026-12-14 20:49:57.303569058 +0000
 @@ -42,7 +42,7 @@
      .locals 1
  
      .prologue
 -    .line 174
-+    .line 178
++    .line 184
      new-instance v0, Ldinboxfix/ExoPlay$Empty;
  
      invoke-direct {v0}, Ldinboxfix/ExoPlay$Empty;-><init>()V
@@ -115,7 +112,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
  
      .prologue
 -    .line 166
-+    .line 170
++    .line 176
      invoke-direct {p0}, Ljava/lang/Object;-><init>()V
  
      return-void
@@ -124,7 +121,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      const/4 v3, 0x0
  
 -    .line 239
-+    .line 243
++    .line 249
      invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
  
      move-result-object v0
@@ -133,7 +130,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
  
 -    .line 240
-+    .line 244
++    .line 250
      if-eqz p0, :cond_0
  
      const-string v0, "DinboxFix"
@@ -142,7 +139,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 241
-+    .line 245
++    .line 251
      :cond_0
      sget-boolean v0, Ldinboxfix/ExoPlay$Empty;->timedOut:Z
  
@@ -151,7 +148,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-static {}, Ldinboxfix/Favs;->hideNote()V
  
 -    .line 242
-+    .line 246
++    .line 252
      :cond_1
      const/4 v0, 0x0
  
@@ -160,7 +157,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->waiting:Z
  
 -    .line 243
-+    .line 247
++    .line 253
      return-void
  .end method
  
@@ -169,7 +166,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      const/4 v0, 0x1
  
 -    .line 177
-+    .line 181
++    .line 187
      invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
  
      move-result-object v2
@@ -178,13 +175,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      move v0, v1
  
 -    .line 193
-+    .line 197
++    .line 203
      :cond_1
      :goto_0
      return v0
  
 -    .line 178
-+    .line 182
++    .line 188
      :cond_2
      invoke-static {}, Ldinboxfix/ExoPlay;->access$100()Ljava/lang/String;
  
@@ -193,14 +190,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      sput-boolean v1, Ldinboxfix/ExoPlay$Empty;->waiting:Z
  
 -    .line 179
-+    .line 183
++    .line 189
      :cond_3
      sget-boolean v1, Ldinboxfix/ExoPlay$Empty;->waiting:Z
  
      if-nez v1, :cond_1
  
 -    .line 180
-+    .line 184
++    .line 190
      invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
  
      move-result-object v1
@@ -209,23 +206,23 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-virtual {v1, v2}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
  
 -    .line 181
-+    .line 185
++    .line 191
      sget v1, Ldinboxfix/ExoPlay$Empty;->tries:I
  
      if-lt v1, v4, :cond_4
  
 -    .line 182
-+    .line 186
++    .line 192
      sget-boolean v1, Ldinboxfix/ExoPlay$Empty;->timedOut:Z
  
      if-nez v1, :cond_1
  
 -    .line 183
-+    .line 187
++    .line 193
      sput-boolean v0, Ldinboxfix/ExoPlay$Empty;->timedOut:Z
  
 -    .line 184
-+    .line 188
++    .line 194
      const-string v1, "DinboxFix"
  
      const-string v2, "empty stream: gave up after 6 tries"
@@ -234,7 +231,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
  
 -    .line 185
 -    const-string v1, "Canalul nu este disponibil acum.\n\u00cencearc\u0103 mai t\u00e2rziu sau alege alt canal."
-+    .line 189
++    .line 195
 +    const-string v1, "Canalul nu este disponibil acum.\n\u00cencearc\u0103 mai t\u00e2rziu sau alege alt canal.\n\nThis channel is not available right now.\nTry again later or pick another channel."
  
      const/16 v2, 0x1f40
@@ -244,16 +241,16 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      goto :goto_0
  
 -    .line 189
-+    .line 193
++    .line 199
      :cond_4
      sput v5, Ldinboxfix/ExoPlay$Empty;->left:I
  
 -    .line 190
-+    .line 194
++    .line 200
      sput-boolean v0, Ldinboxfix/ExoPlay$Empty;->waiting:Z
  
 -    .line 191
-+    .line 195
++    .line 201
      const-string v1, "DinboxFix"
  
      new-instance v2, Ljava/lang/StringBuilder;
@@ -262,7 +259,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 192
-+    .line 196
++    .line 202
      invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
  
      move-result-object v1
@@ -271,7 +268,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
  
      .prologue
 -    .line 223
-+    .line 227
++    .line 233
      sget-boolean v0, Ldinboxfix/ExoPlay$Empty;->busy:Z
  
      if-nez v0, :cond_0
@@ -280,13 +277,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      if-nez v0, :cond_1
  
 -    .line 225
-+    .line 229
++    .line 235
      :cond_0
      :goto_0
      return-void
  
 -    .line 224
-+    .line 228
++    .line 234
      :cond_1
      sget-object v0, Ldinboxfix/ExoPlay$Empty;->url:Ljava/lang/String;
  
@@ -295,18 +292,18 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
  
      .prologue
 -    .line 233
-+    .line 237
++    .line 243
      sget-object v0, Ldinboxfix/ExoPlay$Empty;->url:Ljava/lang/String;
  
      if-nez v0, :cond_0
  
 -    .line 236
-+    .line 240
++    .line 246
      :goto_0
      return-void
  
 -    .line 234
-+    .line 238
++    .line 244
      :cond_0
      sget v0, Ldinboxfix/ExoPlay$Empty;->tries:I
  
@@ -315,7 +312,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 235
-+    .line 239
++    .line 245
      :cond_1
      const/4 v0, 0x0
  
@@ -324,7 +321,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
  
      .prologue
 -    .line 228
-+    .line 232
++    .line 238
      sget-boolean v0, Ldinboxfix/ExoPlay$Empty;->busy:Z
  
      if-nez v0, :cond_0
@@ -333,13 +330,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      if-nez v0, :cond_1
  
 -    .line 230
-+    .line 234
++    .line 240
      :cond_0
      :goto_0
      return-void
  
 -    .line 229
-+    .line 233
++    .line 239
      :cond_1
      const-string v0, "playback stopped"
  
@@ -348,7 +345,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      const/4 v3, 0x0
  
 -    .line 198
-+    .line 202
++    .line 208
      sget-object v0, Ldinboxfix/ExoPlay$Empty;->url:Ljava/lang/String;
  
      if-eqz v0, :cond_0
@@ -357,20 +354,20 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      if-nez v0, :cond_1
  
 -    .line 220
-+    .line 224
++    .line 230
      :cond_0
      :goto_0
      return-void
  
 -    .line 199
-+    .line 203
++    .line 209
      :cond_1
      sget v0, Ldinboxfix/ExoPlay$Empty;->left:I
  
      if-lez v0, :cond_2
  
 -    .line 200
-+    .line 204
++    .line 210
      new-instance v0, Ljava/lang/StringBuilder;
  
      invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -422,7 +419,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-static {v0, v3}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
  
 -    .line 201
-+    .line 205
++    .line 211
      sget v0, Ldinboxfix/ExoPlay$Empty;->left:I
  
      add-int/lit8 v0, v0, -0x1
@@ -430,7 +427,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      sput v0, Ldinboxfix/ExoPlay$Empty;->left:I
  
 -    .line 202
-+    .line 206
++    .line 212
      invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
  
      move-result-object v0
@@ -439,7 +436,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      goto :goto_0
  
 -    .line 205
-+    .line 209
++    .line 215
      :cond_2
      sget v0, Ldinboxfix/ExoPlay$Empty;->tries:I
  
@@ -448,11 +445,11 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      sput v0, Ldinboxfix/ExoPlay$Empty;->tries:I
  
 -    .line 206
-+    .line 210
++    .line 216
      sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->waiting:Z
  
 -    .line 207
-+    .line 211
++    .line 217
      new-instance v0, Ljava/lang/StringBuilder;
  
      invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -490,7 +487,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-static {v0, v3}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
  
 -    .line 208
-+    .line 212
++    .line 218
      const-string v0, "DinboxFix"
  
      new-instance v1, Ljava/lang/StringBuilder;
@@ -499,13 +496,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 209
-+    .line 213
++    .line 219
      const/4 v0, 0x1
  
      sput-boolean v0, Ldinboxfix/ExoPlay$Empty;->busy:Z
  
 -    .line 211
-+    .line 215
++    .line 221
      :try_start_0
      sget v0, Ldinboxfix/FrameRate;->generation:I
  
@@ -514,7 +511,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      sput v0, Ldinboxfix/FrameRate;->generation:I
  
 -    .line 212
-+    .line 216
++    .line 222
      invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
  
      move-result-object v0
@@ -523,7 +520,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      move-result-object v0
  
 -    .line 213
-+    .line 217
++    .line 223
      instance-of v1, v0, Lfp1;
  
      if-eqz v1, :cond_3
@@ -532,7 +529,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      invoke-interface {v0, v1}, Lfp1;->i(Ljava/lang/String;)V
  
 -    .line 214
-+    .line 218
++    .line 224
      :cond_3
      invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
  
@@ -541,18 +538,18 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      .catchall {:try_start_0 .. :try_end_0} :catchall_0
  
 -    .line 218
-+    .line 222
++    .line 228
      sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->busy:Z
  
      goto/16 :goto_0
  
 -    .line 215
-+    .line 219
++    .line 225
      :catch_0
      move-exception v0
  
 -    .line 216
-+    .line 220
++    .line 226
      :try_start_1
      const-string v1, "DinboxFix"
  
@@ -561,7 +558,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      .catchall {:try_start_1 .. :try_end_1} :catchall_0
  
 -    .line 218
-+    .line 222
++    .line 228
      sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->busy:Z
  
      goto/16 :goto_0
@@ -570,14 +567,683 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Empty.smali p13/smali/dinboxfix/ExoPlay$Em
      sput-boolean v3, Ldinboxfix/ExoPlay$Empty;->busy:Z
  
 -    .line 219
-+    .line 223
++    .line 229
      throw v0
  .end method
 diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoPlay$Reconnect$1.smali
 --- p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p13/smali/dinboxfix/ExoPlay$Reconnect$1.smali	2026-12-13 21:38:57.489010070 +0000
-@@ -0,0 +1,179 @@
++++ p13/smali/dinboxfix/ExoPlay$Reconnect$1.smali	2026-12-14 20:49:57.303888368 +0000
+@@ -0,0 +1,41 @@
 +.class Ldinboxfix/ExoPlay$Reconnect$1;
++.super Ljava/lang/Object;
++.source "ExoPlay.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Ldinboxfix/ExoPlay$Reconnect;->start(II)V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# direct methods
++.method constructor <init>()V
++    .locals 0
++
++    .prologue
++    .line 334
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public run()V
++    .locals 0
++
++    .prologue
++    .line 334
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->attempt()V
++
++    return-void
++.end method
+diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$2$1.smali p13/smali/dinboxfix/ExoPlay$Reconnect$2$1.smali
+--- p12/smali/dinboxfix/ExoPlay$Reconnect$2$1.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/ExoPlay$Reconnect$2$1.smali	2026-12-14 20:49:57.303944235 +0000
+@@ -0,0 +1,87 @@
++.class Ldinboxfix/ExoPlay$Reconnect$2$1;
++.super Ljava/lang/Object;
++.source "ExoPlay.java"
++
++# interfaces
++.implements Landroid/view/PixelCopy$OnPixelCopyFinishedListener;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Ldinboxfix/ExoPlay$Reconnect$2;->run()V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Ldinboxfix/ExoPlay$Reconnect$2;
++
++.field final synthetic val$dst:Landroid/graphics/Bitmap;
++
++
++# direct methods
++.method constructor <init>(Ldinboxfix/ExoPlay$Reconnect$2;Landroid/graphics/Bitmap;)V
++    .locals 0
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "()V"
++        }
++    .end annotation
++
++    .prologue
++    .line 360
++    iput-object p1, p0, Ldinboxfix/ExoPlay$Reconnect$2$1;->this$0:Ldinboxfix/ExoPlay$Reconnect$2;
++
++    iput-object p2, p0, Ldinboxfix/ExoPlay$Reconnect$2$1;->val$dst:Landroid/graphics/Bitmap;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onPixelCopyFinished(I)V
++    .locals 2
++
++    .prologue
++    .line 363
++    const/4 v0, 0x0
++
++    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
++
++    .line 364
++    if-nez p1, :cond_0
++
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
++
++    const/4 v1, 0x3
++
++    if-ne v0, v1, :cond_0
++
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->still:Landroid/widget/ImageView;
++
++    if-nez v0, :cond_0
++
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$2$1;->val$dst:Landroid/graphics/Bitmap;
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v0
++
++    sput-wide v0, Ldinboxfix/ExoPlay$Reconnect;->lastGoodAt:J
++
++    .line 365
++    :cond_0
++    return-void
++.end method
+diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$2.smali p13/smali/dinboxfix/ExoPlay$Reconnect$2.smali
+--- p12/smali/dinboxfix/ExoPlay$Reconnect$2.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/ExoPlay$Reconnect$2.smali	2026-12-14 20:49:57.303962077 +0000
+@@ -0,0 +1,253 @@
++.class Ldinboxfix/ExoPlay$Reconnect$2;
++.super Ljava/lang/Object;
++.source "ExoPlay.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Ldinboxfix/ExoPlay$Reconnect;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# direct methods
++.method constructor <init>()V
++    .locals 0
++
++    .prologue
++    .line 342
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public run()V
++    .locals 5
++
++    .prologue
++    .line 345
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
++
++    const/4 v1, 0x3
++
++    if-ne v0, v1, :cond_0
++
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
++
++    if-nez v0, :cond_1
++
++    .line 371
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 346
++    :cond_1
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    const-wide/16 v2, 0x7d0
++
++    invoke-virtual {v0, p0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    .line 347
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
++
++    if-nez v0, :cond_0
++
++    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
++
++    const/16 v1, 0x18
++
++    if-lt v0, v1, :cond_0
++
++    .line 348
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
++
++    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->surfaceOf(Lw10;)Landroid/view/View;
++
++    move-result-object v0
++
++    .line 349
++    instance-of v1, v0, Landroid/view/SurfaceView;
++
++    if-eqz v1, :cond_0
++
++    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
++
++    move-result v1
++
++    if-lez v1, :cond_0
++
++    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
++
++    move-result v1
++
++    if-lez v1, :cond_0
++
++    .line 351
++    const/high16 v1, 0x3f800000    # 1.0f
++
++    const/high16 v2, 0x44700000    # 960.0f
++
++    :try_start_0
++    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
++
++    move-result v3
++
++    int-to-float v3, v3
++
++    div-float/2addr v2, v3
++
++    invoke-static {v1, v2}, Ljava/lang/Math;->min(FF)F
++
++    move-result v1
++
++    .line 352
++    const/4 v2, 0x1
++
++    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
++
++    move-result v3
++
++    int-to-float v3, v3
++
++    mul-float/2addr v3, v1
++
++    float-to-int v3, v3
++
++    invoke-static {v2, v3}, Ljava/lang/Math;->max(II)I
++
++    move-result v2
++
++    const/4 v3, 0x1
++
++    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
++
++    move-result v4
++
++    int-to-float v4, v4
++
++    mul-float/2addr v1, v4
++
++    float-to-int v1, v1
++
++    invoke-static {v3, v1}, Ljava/lang/Math;->max(II)I
++
++    move-result v3
++
++    .line 353
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    sget-object v4, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
++
++    if-ne v1, v4, :cond_4
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->bufB:Landroid/graphics/Bitmap;
++
++    .line 354
++    :goto_1
++    if-eqz v1, :cond_2
++
++    invoke-virtual {v1}, Landroid/graphics/Bitmap;->getWidth()I
++
++    move-result v4
++
++    if-ne v4, v2, :cond_2
++
++    invoke-virtual {v1}, Landroid/graphics/Bitmap;->getHeight()I
++
++    move-result v4
++
++    if-eq v4, v3, :cond_3
++
++    .line 355
++    :cond_2
++    sget-object v1, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
++
++    invoke-static {v2, v3, v1}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
++
++    move-result-object v1
++
++    .line 356
++    sget-object v2, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    sget-object v3, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
++
++    if-ne v2, v3, :cond_5
++
++    sput-object v1, Ldinboxfix/ExoPlay$Reconnect;->bufB:Landroid/graphics/Bitmap;
++
++    .line 359
++    :cond_3
++    :goto_2
++    const/4 v2, 0x1
++
++    sput-boolean v2, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
++
++    .line 360
++    check-cast v0, Landroid/view/SurfaceView;
++
++    new-instance v2, Ldinboxfix/ExoPlay$Reconnect$2$1;
++
++    invoke-direct {v2, p0, v1}, Ldinboxfix/ExoPlay$Reconnect$2$1;-><init>(Ldinboxfix/ExoPlay$Reconnect$2;Landroid/graphics/Bitmap;)V
++
++    .line 366
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v3
++
++    .line 360
++    invoke-static {v0, v1, v2, v3}, Landroid/view/PixelCopy;->request(Landroid/view/SurfaceView;Landroid/graphics/Bitmap;Landroid/view/PixelCopy$OnPixelCopyFinishedListener;Landroid/os/Handler;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto/16 :goto_0
++
++    .line 367
++    :catch_0
++    move-exception v0
++
++    .line 368
++    const/4 v1, 0x0
++
++    sput-boolean v1, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
++
++    .line 369
++    const-string v1, "DinboxFix"
++
++    const-string v2, "reconnect: frame copy failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto/16 :goto_0
++
++    .line 353
++    :cond_4
++    :try_start_1
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
++
++    goto :goto_1
++
++    .line 356
++    :cond_5
++    sput-object v1, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
++    :try_end_1
++    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
++
++    goto :goto_2
++.end method
+diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$3.smali p13/smali/dinboxfix/ExoPlay$Reconnect$3.smali
+--- p12/smali/dinboxfix/ExoPlay$Reconnect$3.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/ExoPlay$Reconnect$3.smali	2026-12-14 20:49:57.303982161 +0000
+@@ -0,0 +1,41 @@
++.class Ldinboxfix/ExoPlay$Reconnect$3;
++.super Ljava/lang/Object;
++.source "ExoPlay.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Ldinboxfix/ExoPlay$Reconnect;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# direct methods
++.method constructor <init>()V
++    .locals 0
++
++    .prologue
++    .line 384
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public run()V
++    .locals 0
++
++    .prologue
++    .line 384
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->hideStill()V
++
++    return-void
++.end method
+diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$4.smali p13/smali/dinboxfix/ExoPlay$Reconnect$4.smali
+--- p12/smali/dinboxfix/ExoPlay$Reconnect$4.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/ExoPlay$Reconnect$4.smali	2026-12-14 20:49:57.303995203 +0000
+@@ -0,0 +1,76 @@
++.class Ldinboxfix/ExoPlay$Reconnect$4;
++.super Ljava/lang/Object;
++.source "ExoPlay.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Ldinboxfix/ExoPlay$Reconnect;->snapshot(Lw10;Ljava/lang/Runnable;)V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic val$done:[Z
++
++.field final synthetic val$next:Ljava/lang/Runnable;
++
++
++# direct methods
++.method constructor <init>([ZLjava/lang/Runnable;)V
++    .locals 0
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "()V"
++        }
++    .end annotation
++
++    .prologue
++    .line 396
++    iput-object p1, p0, Ldinboxfix/ExoPlay$Reconnect$4;->val$done:[Z
++
++    iput-object p2, p0, Ldinboxfix/ExoPlay$Reconnect$4;->val$next:Ljava/lang/Runnable;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public run()V
++    .locals 3
++
++    .prologue
++    const/4 v2, 0x0
++
++    .line 398
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$4;->val$done:[Z
++
++    aget-boolean v0, v0, v2
++
++    if-eqz v0, :cond_0
++
++    :goto_0
++    return-void
++
++    :cond_0
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$4;->val$done:[Z
++
++    const/4 v1, 0x1
++
++    aput-boolean v1, v0, v2
++
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$4;->val$next:Ljava/lang/Runnable;
++
++    invoke-interface {v0}, Ljava/lang/Runnable;->run()V
++
++    goto :goto_0
++.end method
+diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$5.smali p13/smali/dinboxfix/ExoPlay$Reconnect$5.smali
+--- p12/smali/dinboxfix/ExoPlay$Reconnect$5.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/ExoPlay$Reconnect$5.smali	2026-12-14 20:49:57.304008309 +0000
+@@ -0,0 +1,147 @@
++.class Ldinboxfix/ExoPlay$Reconnect$5;
++.super Ljava/lang/Object;
++.source "ExoPlay.java"
++
++# interfaces
++.implements Landroid/view/PixelCopy$OnPixelCopyFinishedListener;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Ldinboxfix/ExoPlay$Reconnect;->snapshot(Lw10;Ljava/lang/Runnable;)V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic val$b:Landroid/graphics/Bitmap;
++
++.field final synthetic val$done:[Z
++
++.field final synthetic val$go:Ljava/lang/Runnable;
++
++.field final synthetic val$v:Landroid/view/View;
++
++
++# direct methods
++.method constructor <init>([ZLandroid/view/View;Landroid/graphics/Bitmap;Ljava/lang/Runnable;)V
++    .locals 0
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "()V"
++        }
++    .end annotation
++
++    .prologue
++    .line 400
++    iput-object p1, p0, Ldinboxfix/ExoPlay$Reconnect$5;->val$done:[Z
++
++    iput-object p2, p0, Ldinboxfix/ExoPlay$Reconnect$5;->val$v:Landroid/view/View;
++
++    iput-object p3, p0, Ldinboxfix/ExoPlay$Reconnect$5;->val$b:Landroid/graphics/Bitmap;
++
++    iput-object p4, p0, Ldinboxfix/ExoPlay$Reconnect$5;->val$go:Ljava/lang/Runnable;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onPixelCopyFinished(I)V
++    .locals 4
++
++    .prologue
++    .line 403
++    if-nez p1, :cond_0
++
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$5;->val$done:[Z
++
++    const/4 v1, 0x0
++
++    aget-boolean v0, v0, v1
++
++    if-nez v0, :cond_0
++
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-eqz v0, :cond_0
++
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$5;->val$v:Landroid/view/View;
++
++    iget-object v1, p0, Ldinboxfix/ExoPlay$Reconnect$5;->val$b:Landroid/graphics/Bitmap;
++
++    invoke-static {v0, v1}, Ldinboxfix/ExoPlay$Reconnect;->showStill(Landroid/view/View;Landroid/graphics/Bitmap;)V
++
++    .line 405
++    :goto_0
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$5;->val$go:Ljava/lang/Runnable;
++
++    invoke-interface {v0}, Ljava/lang/Runnable;->run()V
++
++    .line 406
++    return-void
++
++    .line 404
++    :cond_0
++    const-string v1, "DinboxFix"
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "reconnect: picture copy "
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    if-nez p1, :cond_1
++
++    const-string v0, "too late"
++
++    :goto_1
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto :goto_0
++
++    :cond_1
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "failed ("
++
++    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v3, ")"
++
++    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    goto :goto_1
++.end method
+diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$6.smali p13/smali/dinboxfix/ExoPlay$Reconnect$6.smali
+--- p12/smali/dinboxfix/ExoPlay$Reconnect$6.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/ExoPlay$Reconnect$6.smali	2026-12-14 20:49:57.304021387 +0000
+@@ -0,0 +1,179 @@
++.class Ldinboxfix/ExoPlay$Reconnect$6;
 +.super Ljava/lang/Object;
 +.source "ExoPlay.java"
 +
@@ -612,10 +1278,10 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +    .end annotation
 +
 +    .prologue
-+    .line 339
-+    iput-object p1, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$tok:Ljava/lang/String;
++    .line 470
++    iput-object p1, p0, Ldinboxfix/ExoPlay$Reconnect$6;->val$tok:Ljava/lang/String;
 +
-+    iput-object p2, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++    iput-object p2, p0, Ldinboxfix/ExoPlay$Reconnect$6;->val$u:Ljava/lang/String;
 +
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
@@ -628,7 +1294,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +    .locals 5
 +
 +    .prologue
-+    .line 342
++    .line 473
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-eqz v0, :cond_0
@@ -639,7 +1305,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +
 +    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
 +
-+    iget-object v1, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$tok:Ljava/lang/String;
++    iget-object v1, p0, Ldinboxfix/ExoPlay$Reconnect$6;->val$tok:Ljava/lang/String;
 +
 +    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
@@ -647,18 +1313,18 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +
 +    if-nez v0, :cond_1
 +
-+    .line 348
++    .line 479
 +    :cond_0
 +    :goto_0
 +    return-void
 +
-+    .line 343
++    .line 474
 +    :cond_1
 +    const/4 v0, 0x0
 +
 +    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
 +
-+    .line 344
++    .line 475
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -667,12 +1333,12 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +
 +    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 +
-+    .line 345
-+    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++    .line 476
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$6;->val$u:Ljava/lang/String;
 +
 +    if-eqz v0, :cond_2
 +
-+    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$6;->val$u:Ljava/lang/String;
 +
 +    const-string v1, "http"
 +
@@ -684,7 +1350,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +
 +    const/4 v0, 0x1
 +
-+    .line 346
++    .line 477
 +    :goto_1
 +    const-string v2, "DinboxFix"
 +
@@ -700,7 +1366,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +
 +    if-eqz v0, :cond_4
 +
-+    iget-object v1, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++    iget-object v1, p0, Ldinboxfix/ExoPlay$Reconnect$6;->val$u:Ljava/lang/String;
 +
 +    sget-object v4, Ldinboxfix/ExoPlay$Reconnect;->url:Ljava/lang/String;
 +
@@ -723,23 +1389,23 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +
 +    invoke-static {v2, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 347
++    .line 478
 +    if-eqz v0, :cond_5
 +
-+    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$1;->val$u:Ljava/lang/String;
++    iget-object v0, p0, Ldinboxfix/ExoPlay$Reconnect$6;->val$u:Ljava/lang/String;
 +
 +    :goto_3
 +    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->play(Ljava/lang/String;)V
 +
 +    goto :goto_0
 +
-+    .line 345
++    .line 476
 +    :cond_2
 +    const/4 v0, 0x0
 +
 +    goto :goto_1
 +
-+    .line 346
++    .line 477
 +    :cond_3
 +    const-string v1, "fresh link from the provider"
 +
@@ -750,7 +1416,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +
 +    goto :goto_2
 +
-+    .line 347
++    .line 478
 +    :cond_5
 +    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->url:Ljava/lang/String;
 +
@@ -758,8 +1424,8 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$1.smali p13/smali/dinboxfix/ExoP
 +.end method
 diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPlay$Reconnect.smali
 --- p12/smali/dinboxfix/ExoPlay$Reconnect.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p13/smali/dinboxfix/ExoPlay$Reconnect.smali	2026-12-13 21:38:57.490294030 +0000
-@@ -0,0 +1,1852 @@
++++ p13/smali/dinboxfix/ExoPlay$Reconnect.smali	2026-12-14 20:49:57.304043758 +0000
+@@ -0,0 +1,2537 @@
 +.class final Ldinboxfix/ExoPlay$Reconnect;
 +.super Ljava/lang/Object;
 +.source "ExoPlay.java"
@@ -784,6 +1450,10 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +.field static final EVERY_S:I = 0x3
 +
++.field static final FRAME:Ljava/lang/Runnable;
++
++.field static final HIDE_STILL:Ljava/lang/Runnable;
++
 +.field static final MAX_S:I = 0x3c
 +
 +.field static final NOANSWER:Ldinboxfix/ExoPlay$Reconnect;
@@ -806,13 +1476,23 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +.field static active:Z
 +
++.field static bufA:Landroid/graphics/Bitmap;
++
++.field static bufB:Landroid/graphics/Bitmap;
++
 +.field static busy:Z
 +
 +.field static code:I
 +
++.field static copying:Z
++
 +.field static gen:I
 +
 +.field static kind:I
++
++.field static lastGood:Landroid/graphics/Bitmap;
++
++.field static lastGoodAt:J
 +
 +.field static lastState:I
 +
@@ -825,6 +1505,8 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +.field static stallNote:Z
 +
 +.field static stallUrl:Ljava/lang/String;
++
++.field static still:Landroid/widget/ImageView;
 +
 +.field static t0:J
 +
@@ -844,7 +1526,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .locals 2
 +
 +    .prologue
-+    .line 269
++    .line 275
 +    new-instance v0, Ldinboxfix/ExoPlay$Reconnect;
 +
 +    const/4 v1, 0x0
@@ -877,6 +1559,20 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->NOANSWER:Ldinboxfix/ExoPlay$Reconnect;
 +
++    .line 342
++    new-instance v0, Ldinboxfix/ExoPlay$Reconnect$2;
++
++    invoke-direct {v0}, Ldinboxfix/ExoPlay$Reconnect$2;-><init>()V
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->FRAME:Ljava/lang/Runnable;
++
++    .line 384
++    new-instance v0, Ldinboxfix/ExoPlay$Reconnect$3;
++
++    invoke-direct {v0}, Ldinboxfix/ExoPlay$Reconnect$3;-><init>()V
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->HIDE_STILL:Ljava/lang/Runnable;
++
 +    return-void
 +.end method
 +
@@ -884,7 +1580,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .locals 0
 +
 +    .prologue
-+    .line 272
++    .line 278
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
 +    iput p1, p0, Ldinboxfix/ExoPlay$Reconnect;->what:I
@@ -896,16 +1592,16 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .locals 4
 +
 +    .prologue
-+    .line 323
++    .line 454
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-nez v0, :cond_0
 +
-+    .line 335
++    .line 466
 +    :goto_0
 +    return-void
 +
-+    .line 324
++    .line 455
 +    :cond_0
 +    sget v0, Ldinboxfix/ExoPlay$Reconnect;->tries:I
 +
@@ -913,17 +1609,17 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sput v0, Ldinboxfix/ExoPlay$Reconnect;->tries:I
 +
-+    .line 325
++    .line 456
 +    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 +
 +    move-result-wide v0
 +
 +    sput-wide v0, Ldinboxfix/ExoPlay$Reconnect;->lastTry:J
 +
-+    .line 326
++    .line 457
 +    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->show()V
 +
-+    .line 327
++    .line 458
 +    new-instance v0, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -952,7 +1648,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
 +
-+    .line 328
++    .line 459
 +    const-string v0, "DinboxFix"
 +
 +    new-instance v1, Ljava/lang/StringBuilder;
@@ -995,7 +1691,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 329
++    .line 460
 +    new-instance v0, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -1040,7 +1736,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
 +
-+    .line 330
++    .line 461
 +    invoke-static {v1}, Ldinboxfix/Favs;->jsString(Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v1
@@ -1059,10 +1755,10 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    move-result-object v0
 +
-+    .line 329
++    .line 460
 +    invoke-static {v0}, Ldinboxfix/Favs;->js(Ljava/lang/String;)V
 +
-+    .line 331
++    .line 462
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -1071,7 +1767,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 +
-+    .line 332
++    .line 463
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -1082,7 +1778,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 +
-+    .line 333
++    .line 464
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -1091,7 +1787,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 +
-+    .line 334
++    .line 465
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -1109,7 +1805,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .locals 3
 +
 +    .prologue
-+    .line 430
++    .line 563
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-nez v0, :cond_0
@@ -1118,11 +1814,11 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    if-nez v0, :cond_0
 +
-+    .line 435
++    .line 569
 +    :goto_0
 +    return-void
 +
-+    .line 431
++    .line 564
 +    :cond_0
 +    const-string v0, "DinboxFix"
 +
@@ -1152,15 +1848,18 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 432
++    .line 565
 +    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->stop()V
 +
-+    .line 433
++    .line 566
 +    const/4 v0, 0x0
 +
 +    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
 +
-+    .line 434
++    .line 567
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->hideStill()V
++
++    .line 568
 +    invoke-static {}, Ldinboxfix/Favs;->hideNote()V
 +
 +    goto :goto_0
@@ -1172,7 +1871,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .prologue
 +    const/4 v2, 0x0
 +
-+    .line 439
++    .line 573
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -1189,7 +1888,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 +
-+    .line 440
++    .line 574
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-nez v0, :cond_0
@@ -1203,18 +1902,23 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->cancel(Ljava/lang/String;)V
 +
-+    .line 441
++    .line 575
 +    :cond_1
 +    sput-boolean v2, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
 +
-+    .line 442
++    .line 576
++    const/4 v0, 0x0
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    .line 577
 +    const-string v0, "n"
 +
 +    invoke-static {p0, v0}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
 +
 +    move-result-object v0
 +
-+    .line 443
++    .line 578
 +    instance-of v1, v0, Lw10;
 +
 +    if-eqz v1, :cond_2
@@ -1223,7 +1927,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-static {v0, v2}, Ldinboxfix/ExoPlay$Reconnect;->keepPicture(Lw10;Z)V
 +
-+    .line 444
++    .line 579
 +    :cond_2
 +    return-void
 +.end method
@@ -1234,25 +1938,25 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .prologue
 +    const/4 v1, 0x1
 +
-+    .line 298
++    .line 306
 +    sput-object p0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
 +
-+    .line 299
++    .line 307
 +    invoke-static {p1}, Ldinboxfix/ExoPlay$Reconnect;->httpCode(Le00;)I
 +
 +    move-result v2
 +
-+    .line 300
++    .line 308
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-eqz v0, :cond_2
 +
-+    .line 301
++    .line 309
 +    if-lez v2, :cond_0
 +
 +    sput v2, Ldinboxfix/ExoPlay$Reconnect;->code:I
 +
-+    .line 302
++    .line 310
 +    :cond_0
 +    const-string v3, "DinboxFix"
 +
@@ -1313,7 +2017,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    const-wide/16 v6, 0x3
 +
-+    .line 303
++    .line 311
 +    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 +
 +    move-result-wide v8
@@ -1346,20 +2050,20 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    move-result-object v0
 +
-+    .line 302
++    .line 310
 +    invoke-static {v3, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 308
++    .line 316
 +    :goto_1
 +    return v1
 +
-+    .line 302
++    .line 310
 +    :cond_1
 +    const-string v0, "connection"
 +
 +    goto :goto_0
 +
-+    .line 306
++    .line 314
 +    :cond_2
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
 +
@@ -1382,7 +2086,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    goto :goto_1
 +
-+    .line 307
++    .line 315
 +    :cond_4
 +    if-lez v2, :cond_5
 +
@@ -1403,18 +2107,18 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .locals 2
 +
 +    .prologue
-+    .line 339
++    .line 470
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
 +
-+    new-instance v1, Ldinboxfix/ExoPlay$Reconnect$1;
++    new-instance v1, Ldinboxfix/ExoPlay$Reconnect$6;
 +
-+    invoke-direct {v1, p0, p1}, Ldinboxfix/ExoPlay$Reconnect$1;-><init>(Ljava/lang/String;Ljava/lang/String;)V
++    invoke-direct {v1, p0, p1}, Ldinboxfix/ExoPlay$Reconnect$6;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 +
 +    invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 +
-+    .line 350
++    .line 481
 +    return-void
 +.end method
 +
@@ -1424,7 +2128,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .prologue
 +    const/4 v3, 0x0
 +
-+    .line 415
++    .line 547
 +    const-string v0, "DinboxFix"
 +
 +    new-instance v1, Ljava/lang/StringBuilder;
@@ -1455,28 +2159,31 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 416
++    .line 548
 +    sget v0, Ldinboxfix/ExoPlay$Reconnect;->code:I
 +
-+    .line 417
++    .line 549
 +    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->stop()V
 +
-+    .line 418
++    .line 550
 +    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
 +
-+    .line 419
++    .line 551
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->hideStill()V
++
++    .line 552
 +    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
 +
 +    invoke-static {v1, v3}, Ldinboxfix/ExoPlay$Reconnect;->keepPicture(Lw10;Z)V
 +
-+    .line 420
++    .line 553
 +    const-string v1, "Nu am putut relua transmisia timp de un minut.\n\u00cencearc\u0103 alt canal sau revino mai t\u00e2rziu.\n\nThe broadcast could not be resumed for a minute.\nTry another channel or come back later."
 +
 +    const/16 v2, 0x2710
 +
 +    invoke-static {v1, v2}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
 +
-+    .line 421
++    .line 554
 +    new-instance v1, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1514,12 +2221,68 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-static {v0}, Ldinboxfix/Favs;->js(Ljava/lang/String;)V
 +
-+    .line 422
++    .line 555
 +    return-void
 +
-+    .line 421
++    .line 554
 +    :cond_0
 +    const-string v0, "error"
++
++    goto :goto_0
++.end method
++
++.method static hideStill()V
++    .locals 3
++
++    .prologue
++    .line 433
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->HIDE_STILL:Ljava/lang/Runnable;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    .line 434
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->still:Landroid/widget/ImageView;
++
++    .line 435
++    const/4 v0, 0x0
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->still:Landroid/widget/ImageView;
++
++    .line 436
++    if-nez v1, :cond_1
++
++    .line 441
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 438
++    :cond_1
++    :try_start_0
++    invoke-virtual {v1}, Landroid/widget/ImageView;->getParent()Landroid/view/ViewParent;
++
++    move-result-object v0
++
++    .line 439
++    instance-of v2, v0, Landroid/view/ViewGroup;
++
++    if-eqz v2, :cond_0
++
++    check-cast v0, Landroid/view/ViewGroup;
++
++    invoke-virtual {v0, v1}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    .line 440
++    :catch_0
++    move-exception v0
 +
 +    goto :goto_0
 +.end method
@@ -1528,7 +2291,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .locals 3
 +
 +    .prologue
-+    .line 463
++    .line 600
 +    invoke-virtual {p0}, Le00;->getCause()Ljava/lang/Throwable;
 +
 +    move-result-object v0
@@ -1536,7 +2299,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    :goto_0
 +    if-eqz v0, :cond_2
 +
-+    .line 464
++    .line 601
 +    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
 +    move-result-object v1
@@ -1553,14 +2316,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    if-eqz v1, :cond_1
 +
-+    .line 465
++    .line 602
 +    const-string v1, "i"
 +
 +    invoke-static {v0, v1}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
 +
 +    move-result-object v0
 +
-+    .line 466
++    .line 603
 +    instance-of v1, v0, Ljava/lang/Integer;
 +
 +    if-eqz v1, :cond_0
@@ -1571,17 +2334,17 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    move-result v0
 +
-+    .line 470
++    .line 607
 +    :goto_1
 +    return v0
 +
-+    .line 466
++    .line 603
 +    :cond_0
 +    const/4 v0, 0x1
 +
 +    goto :goto_1
 +
-+    .line 468
++    .line 605
 +    :cond_1
 +    invoke-virtual {v0}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
 +
@@ -1589,13 +2352,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    if-ne v1, v0, :cond_3
 +
-+    .line 470
++    .line 607
 +    :cond_2
 +    const/4 v0, 0x0
 +
 +    goto :goto_1
 +
-+    .line 463
++    .line 600
 +    :cond_3
 +    invoke-virtual {v0}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
 +
@@ -1604,11 +2367,139 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    goto :goto_0
 +.end method
 +
++.method static isBlack(Landroid/graphics/Bitmap;)Z
++    .locals 10
++
++    .prologue
++    const/high16 v9, 0x3f000000    # 0.5f
++
++    const/4 v2, 0x0
++
++    .line 444
++    invoke-virtual {p0}, Landroid/graphics/Bitmap;->getWidth()I
++
++    move-result v5
++
++    invoke-virtual {p0}, Landroid/graphics/Bitmap;->getHeight()I
++
++    move-result v6
++
++    move v4, v2
++
++    move v1, v2
++
++    .line 445
++    :goto_0
++    const/16 v0, 0x8
++
++    if-ge v4, v0, :cond_1
++
++    move v3, v2
++
++    :goto_1
++    const/4 v0, 0x6
++
++    if-ge v3, v0, :cond_0
++
++    .line 446
++    int-to-float v0, v4
++
++    add-float/2addr v0, v9
++
++    int-to-float v7, v5
++
++    mul-float/2addr v0, v7
++
++    const/high16 v7, 0x41000000    # 8.0f
++
++    div-float/2addr v0, v7
++
++    float-to-int v0, v0
++
++    int-to-float v7, v3
++
++    add-float/2addr v7, v9
++
++    int-to-float v8, v6
++
++    mul-float/2addr v7, v8
++
++    const/high16 v8, 0x40c00000    # 6.0f
++
++    div-float/2addr v7, v8
++
++    float-to-int v7, v7
++
++    invoke-virtual {p0, v0, v7}, Landroid/graphics/Bitmap;->getPixel(II)I
++
++    move-result v0
++
++    .line 447
++    shr-int/lit8 v7, v0, 0x10
++
++    and-int/lit16 v7, v7, 0xff
++
++    mul-int/lit8 v7, v7, 0x3
++
++    shr-int/lit8 v8, v0, 0x8
++
++    and-int/lit16 v8, v8, 0xff
++
++    mul-int/lit8 v8, v8, 0x6
++
++    add-int/2addr v7, v8
++
++    and-int/lit16 v0, v0, 0xff
++
++    add-int/2addr v0, v7
++
++    div-int/lit8 v0, v0, 0xa
++
++    .line 448
++    if-le v0, v1, :cond_3
++
++    .line 445
++    :goto_2
++    add-int/lit8 v3, v3, 0x1
++
++    move v1, v0
++
++    goto :goto_1
++
++    :cond_0
++    add-int/lit8 v0, v4, 0x1
++
++    move v4, v0
++
++    goto :goto_0
++
++    .line 450
++    :cond_1
++    const/16 v0, 0x10
++
++    if-ge v1, v0, :cond_2
++
++    const/4 v0, 0x1
++
++    :goto_3
++    return v0
++
++    :cond_2
++    move v0, v2
++
++    goto :goto_3
++
++    :cond_3
++    move v0, v1
++
++    goto :goto_2
++.end method
++
 +.method static keepPicture(Lw10;Z)V
 +    .locals 3
 +
 +    .prologue
-+    .line 455
++    .line 592
 +    :try_start_0
 +    const-string v0, "a"
 +
@@ -1616,7 +2507,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    move-result-object v0
 +
-+    .line 456
++    .line 593
 +    instance-of v1, v0, Lcom/google/android/exoplayer2/ui/PlayerView;
 +
 +    if-eqz v1, :cond_0
@@ -1627,16 +2518,16 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
-+    .line 460
++    .line 597
 +    :cond_0
 +    :goto_0
 +    return-void
 +
-+    .line 457
++    .line 594
 +    :catch_0
 +    move-exception v0
 +
-+    .line 458
++    .line 595
 +    const-string v1, "DinboxFix"
 +
 +    const-string v2, "keep picture failed"
@@ -1652,12 +2543,12 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .prologue
 +    const/4 v3, 0x0
 +
-+    .line 353
++    .line 484
 +    const/4 v0, 0x1
 +
 +    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
 +
-+    .line 355
++    .line 486
 +    :try_start_0
 +    sget v0, Ldinboxfix/FrameRate;->generation:I
 +
@@ -1665,10 +2556,10 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sput v0, Ldinboxfix/FrameRate;->generation:I
 +
-+    .line 356
++    .line 487
 +    invoke-static {p0}, Ldinboxfix/ExoPlay;->access$102(Ljava/lang/String;)Ljava/lang/String;
 +
-+    .line 357
++    .line 488
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
 +
 +    move-result-object v0
@@ -1679,7 +2570,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    move-result-object v0
 +
-+    .line 358
++    .line 489
 +    instance-of v1, v0, Lfp1;
 +
 +    if-eqz v1, :cond_0
@@ -1688,7 +2579,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-interface {v0, p0}, Lfp1;->i(Ljava/lang/String;)V
 +
-+    .line 359
++    .line 490
 +    :cond_0
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$000()Lrx0;
 +
@@ -1699,18 +2590,18 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 +
-+    .line 363
++    .line 494
 +    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
 +
-+    .line 365
++    .line 496
 +    :goto_0
 +    return-void
 +
-+    .line 360
++    .line 491
 +    :catch_0
 +    move-exception v0
 +
-+    .line 361
++    .line 492
 +    :try_start_1
 +    const-string v1, "DinboxFix"
 +
@@ -1720,7 +2611,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    :try_end_1
 +    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 +
-+    .line 363
++    .line 494
 +    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
 +
 +    goto :goto_0
@@ -1730,7 +2621,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
 +
-+    .line 364
++    .line 495
 +    throw v0
 +.end method
 +
@@ -1738,7 +2629,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .locals 5
 +
 +    .prologue
-+    .line 408
++    .line 539
 +    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 +
 +    move-result-wide v0
@@ -1755,7 +2646,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    div-long/2addr v0, v2
 +
-+    .line 409
++    .line 540
 +    const-string v2, "DinboxFix"
 +
 +    new-instance v3, Ljava/lang/StringBuilder;
@@ -1796,17 +2687,28 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-static {v2, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 410
++    .line 541
 +    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->stop()V
 +
-+    .line 411
++    .line 542
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->HIDE_STILL:Ljava/lang/Runnable;
++
++    const-wide/16 v2, 0x258
++
++    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    .line 543
 +    const-string v0, "Transmisia a revenit.\n\nThe broadcast is back."
 +
 +    const/16 v1, 0x9c4
 +
 +    invoke-static {v0, v1}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
 +
-+    .line 412
++    .line 544
 +    return-void
 +.end method
 +
@@ -1820,7 +2722,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    const/16 v10, 0x14
 +
-+    .line 397
++    .line 528
 +    const-wide/16 v0, 0x1
 +
 +    const-wide/16 v4, 0x3
@@ -1843,7 +2745,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    move-result-wide v4
 +
-+    .line 399
++    .line 530
 +    sget v0, Ldinboxfix/ExoPlay$Reconnect;->kind:I
 +
 +    if-ne v0, v2, :cond_0
@@ -1852,13 +2754,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    const-string v0, "The TV provider briefly interrupted the broadcast."
 +
-+    .line 402
++    .line 533
 +    :goto_0
 +    sget v6, Ldinboxfix/ExoPlay$Reconnect;->tries:I
 +
 +    if-lt v6, v10, :cond_2
 +
-+    .line 403
++    .line 534
 +    :goto_1
 +    new-instance v6, Ljava/lang/StringBuilder;
 +
@@ -1937,7 +2839,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    move-result-object v1
 +
-+    .line 404
++    .line 535
 +    if-eqz v2, :cond_4
 +
 +    const-string v0, ""
@@ -1951,13 +2853,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    move-result-object v0
 +
-+    .line 403
++    .line 534
 +    invoke-static {v0, v3}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
 +
-+    .line 405
++    .line 536
 +    return-void
 +
-+    .line 400
++    .line 531
 +    :cond_0
 +    sget v0, Ldinboxfix/ExoPlay$Reconnect;->kind:I
 +
@@ -1971,7 +2873,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    goto :goto_0
 +
-+    .line 401
++    .line 532
 +    :cond_1
 +    const-string v1, "Transmisia s-a blocat."
 +
@@ -1982,10 +2884,10 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    :cond_2
 +    move v2, v3
 +
-+    .line 402
++    .line 533
 +    goto :goto_1
 +
-+    .line 403
++    .line 534
 +    :cond_3
 +    new-instance v1, Ljava/lang/StringBuilder;
 +
@@ -2013,7 +2915,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    goto :goto_2
 +
-+    .line 404
++    .line 535
 +    :cond_4
 +    new-instance v0, Ljava/lang/StringBuilder;
 +
@@ -2042,15 +2944,336 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    goto :goto_3
 +.end method
 +
++.method static showStill(Landroid/view/View;Landroid/graphics/Bitmap;)V
++    .locals 5
++
++    .prologue
++    const/4 v4, -0x1
++
++    .line 418
++    if-nez p1, :cond_1
++
++    .line 430
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 419
++    :cond_1
++    invoke-static {p1}, Ldinboxfix/ExoPlay$Reconnect;->isBlack(Landroid/graphics/Bitmap;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_2
++
++    const-string v0, "DinboxFix"
++
++    const-string v1, "reconnect: the picture was already black, nothing to keep"
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto :goto_0
++
++    .line 420
++    :cond_2
++    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->hideStill()V
++
++    .line 421
++    invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
++
++    move-result-object v0
++
++    .line 422
++    instance-of v1, v0, Landroid/view/ViewGroup;
++
++    if-eqz v1, :cond_0
++
++    .line 423
++    check-cast v0, Landroid/view/ViewGroup;
++
++    .line 424
++    new-instance v1, Landroid/widget/ImageView;
++
++    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
++
++    move-result-object v2
++
++    invoke-direct {v1, v2}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
++
++    .line 425
++    sget-object v2, Landroid/widget/ImageView$ScaleType;->FIT_XY:Landroid/widget/ImageView$ScaleType;
++
++    invoke-virtual {v1, v2}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
++
++    .line 426
++    invoke-virtual {v1, p1}, Landroid/widget/ImageView;->setImageBitmap(Landroid/graphics/Bitmap;)V
++
++    .line 427
++    invoke-virtual {v0, p0}, Landroid/view/ViewGroup;->indexOfChild(Landroid/view/View;)I
++
++    move-result v2
++
++    add-int/lit8 v2, v2, 0x1
++
++    new-instance v3, Landroid/view/ViewGroup$LayoutParams;
++
++    invoke-direct {v3, v4, v4}, Landroid/view/ViewGroup$LayoutParams;-><init>(II)V
++
++    invoke-virtual {v0, v1, v2, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
++
++    .line 428
++    sput-object v1, Ldinboxfix/ExoPlay$Reconnect;->still:Landroid/widget/ImageView;
++
++    .line 429
++    const-string v0, "DinboxFix"
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "reconnect: last picture kept on screen ("
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {p1}, Landroid/graphics/Bitmap;->getWidth()I
++
++    move-result v2
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, "x"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {p1}, Landroid/graphics/Bitmap;->getHeight()I
++
++    move-result v2
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, ")"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto :goto_0
++.end method
++
++.method static snapshot(Lw10;Ljava/lang/Runnable;)V
++    .locals 8
++
++    .prologue
++    .line 388
++    invoke-static {p0}, Ldinboxfix/ExoPlay$Reconnect;->surfaceOf(Lw10;)Landroid/view/View;
++
++    move-result-object v3
++
++    .line 389
++    if-eqz v3, :cond_0
++
++    invoke-virtual {v3}, Landroid/view/View;->getWidth()I
++
++    move-result v2
++
++    if-lez v2, :cond_0
++
++    invoke-virtual {v3}, Landroid/view/View;->getHeight()I
++
++    move-result v2
++
++    if-gtz v2, :cond_1
++
++    :cond_0
++    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
++
++    .line 415
++    :goto_0
++    return-void
++
++    .line 391
++    :cond_1
++    :try_start_0
++    instance-of v2, v3, Landroid/view/TextureView;
++
++    if-eqz v2, :cond_3
++
++    move-object v0, v3
++
++    check-cast v0, Landroid/view/TextureView;
++
++    move-object v2, v0
++
++    invoke-virtual {v2}, Landroid/view/TextureView;->getBitmap()Landroid/graphics/Bitmap;
++
++    move-result-object v2
++
++    invoke-static {v3, v2}, Ldinboxfix/ExoPlay$Reconnect;->showStill(Landroid/view/View;Landroid/graphics/Bitmap;)V
++
++    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    .line 411
++    :catch_0
++    move-exception v2
++
++    .line 412
++    const-string v3, "DinboxFix"
++
++    const-string v4, "reconnect: picture copy failed"
++
++    invoke-static {v3, v4, v2}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    .line 414
++    :cond_2
++    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
++
++    goto :goto_0
++
++    .line 392
++    :cond_3
++    :try_start_1
++    instance-of v2, v3, Landroid/view/SurfaceView;
++
++    if-eqz v2, :cond_2
++
++    sget v2, Landroid/os/Build$VERSION;->SDK_INT:I
++
++    const/16 v4, 0x18
++
++    if-lt v2, v4, :cond_2
++
++    .line 393
++    const/high16 v2, 0x3f800000    # 1.0f
++
++    const/high16 v4, 0x44a00000    # 1280.0f
++
++    invoke-virtual {v3}, Landroid/view/View;->getWidth()I
++
++    move-result v5
++
++    int-to-float v5, v5
++
++    div-float/2addr v4, v5
++
++    invoke-static {v2, v4}, Ljava/lang/Math;->min(FF)F
++
++    move-result v2
++
++    .line 394
++    const/4 v4, 0x1
++
++    invoke-virtual {v3}, Landroid/view/View;->getWidth()I
++
++    move-result v5
++
++    int-to-float v5, v5
++
++    mul-float/2addr v5, v2
++
++    float-to-int v5, v5
++
++    invoke-static {v4, v5}, Ljava/lang/Math;->max(II)I
++
++    move-result v4
++
++    const/4 v5, 0x1
++
++    invoke-virtual {v3}, Landroid/view/View;->getHeight()I
++
++    move-result v6
++
++    int-to-float v6, v6
++
++    mul-float/2addr v2, v6
++
++    float-to-int v2, v2
++
++    invoke-static {v5, v2}, Ljava/lang/Math;->max(II)I
++
++    move-result v2
++
++    sget-object v5, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
++
++    invoke-static {v4, v2, v5}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
++
++    move-result-object v4
++
++    .line 395
++    const/4 v2, 0x1
++
++    new-array v5, v2, [Z
++
++    const/4 v2, 0x0
++
++    const/4 v6, 0x0
++
++    aput-boolean v6, v5, v2
++
++    .line 396
++    new-instance v6, Ldinboxfix/ExoPlay$Reconnect$4;
++
++    invoke-direct {v6, v5, p1}, Ldinboxfix/ExoPlay$Reconnect$4;-><init>([ZLjava/lang/Runnable;)V
++
++    .line 400
++    move-object v0, v3
++
++    check-cast v0, Landroid/view/SurfaceView;
++
++    move-object v2, v0
++
++    new-instance v7, Ldinboxfix/ExoPlay$Reconnect$5;
++
++    invoke-direct {v7, v5, v3, v4, v6}, Ldinboxfix/ExoPlay$Reconnect$5;-><init>([ZLandroid/view/View;Landroid/graphics/Bitmap;Ljava/lang/Runnable;)V
++
++    .line 407
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v3
++
++    .line 400
++    invoke-static {v2, v4, v7, v3}, Landroid/view/PixelCopy;->request(Landroid/view/SurfaceView;Landroid/graphics/Bitmap;Landroid/view/PixelCopy$OnPixelCopyFinishedListener;Landroid/os/Handler;)V
++
++    .line 408
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v2
++
++    const-wide/16 v4, 0x190
++
++    invoke-virtual {v2, v6, v4, v5}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++    :try_end_1
++    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
++
++    goto :goto_0
++.end method
++
 +.method static start(II)V
-+    .locals 4
++    .locals 6
 +
 +    .prologue
 +    const/4 v2, 0x0
 +
 +    const/4 v3, 0x1
 +
-+    .line 312
++    .line 320
 +    sput-boolean v3, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    sput p0, Ldinboxfix/ExoPlay$Reconnect;->kind:I
@@ -2065,7 +3288,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sput v0, Ldinboxfix/ExoPlay$Reconnect;->gen:I
 +
-+    .line 313
++    .line 321
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$100()Ljava/lang/String;
 +
 +    move-result-object v0
@@ -2078,7 +3301,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sput-wide v0, Ldinboxfix/ExoPlay$Reconnect;->t0:J
 +
-+    .line 314
++    .line 322
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -2097,15 +3320,15 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sput-boolean v2, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
 +
-+    .line 315
++    .line 323
 +    invoke-static {}, Ldinboxfix/AutoRecover;->cancel()V
 +
-+    .line 316
++    .line 324
 +    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
 +
 +    invoke-static {v0, v3}, Ldinboxfix/ExoPlay$Reconnect;->keepPicture(Lw10;Z)V
 +
-+    .line 317
++    .line 325
 +    const-string v1, "DinboxFix"
 +
 +    new-instance v0, Ljava/lang/StringBuilder;
@@ -2179,13 +3402,55 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 319
++    .line 329
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
++
++    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->surfaceOf(Lw10;)Landroid/view/View;
++
++    move-result-object v0
++
++    .line 330
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    if-eqz v1, :cond_2
++
++    if-eqz v0, :cond_2
++
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v2
++
++    sget-wide v4, Ldinboxfix/ExoPlay$Reconnect;->lastGoodAt:J
++
++    sub-long/2addr v2, v4
++
++    const-wide/16 v4, 0x2710
++
++    cmp-long v1, v2, v4
++
++    if-gez v1, :cond_2
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    invoke-static {v1}, Ldinboxfix/ExoPlay$Reconnect;->isBlack(Landroid/graphics/Bitmap;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_2
++
++    .line 331
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    invoke-static {v0, v1}, Ldinboxfix/ExoPlay$Reconnect;->showStill(Landroid/view/View;Landroid/graphics/Bitmap;)V
++
++    .line 332
 +    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->attempt()V
 +
-+    .line 320
++    .line 336
++    :goto_1
 +    return-void
 +
-+    .line 317
++    .line 325
 +    :cond_0
 +    const/4 v0, 0x2
 +
@@ -2199,6 +3464,18 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    const-string v0, "stuck buffering"
 +
 +    goto :goto_0
++
++    .line 334
++    :cond_2
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
++
++    new-instance v1, Ldinboxfix/ExoPlay$Reconnect$1;
++
++    invoke-direct {v1}, Ldinboxfix/ExoPlay$Reconnect$1;-><init>()V
++
++    invoke-static {v0, v1}, Ldinboxfix/ExoPlay$Reconnect;->snapshot(Lw10;Ljava/lang/Runnable;)V
++
++    goto :goto_1
 +.end method
 +
 +.method static state(Lw10;I)V
@@ -2209,22 +3486,22 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    const/4 v2, 0x1
 +
-+    .line 276
++    .line 282
 +    sget v0, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
 +
-+    .line 277
++    .line 283
 +    sput p1, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
 +
-+    .line 278
++    .line 284
 +    sput-object p0, Ldinboxfix/ExoPlay$Reconnect;->player:Lw10;
 +
-+    .line 279
++    .line 285
 +    if-ne p1, v3, :cond_2
 +
-+    .line 280
++    .line 286
 +    sput-boolean v2, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
 +
-+    .line 281
++    .line 287
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -2241,22 +3518,42 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 +
-+    .line 282
++    .line 288
 +    invoke-static {p0, v2}, Ldinboxfix/ExoPlay$Reconnect;->keepPicture(Lw10;Z)V
 +
-+    .line 283
++    .line 289
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->FRAME:Ljava/lang/Runnable;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    .line 290
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->FRAME:Ljava/lang/Runnable;
++
++    const-wide/16 v2, 0x5dc
++
++    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    .line 291
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-eqz v0, :cond_1
 +
 +    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->recovered()V
 +
-+    .line 292
++    .line 300
 +    :cond_0
 +    :goto_0
 +    return-void
 +
-+    .line 284
++    .line 292
 +    :cond_1
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
 +
@@ -2270,7 +3567,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    goto :goto_0
 +
-+    .line 287
++    .line 295
 +    :cond_2
 +    const/4 v1, 0x2
 +
@@ -2282,14 +3579,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    if-nez v0, :cond_0
 +
-+    .line 288
++    .line 296
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$100()Ljava/lang/String;
 +
 +    move-result-object v0
 +
 +    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->stallUrl:Ljava/lang/String;
 +
-+    .line 289
++    .line 297
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -2300,7 +3597,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 +
-+    .line 290
++    .line 298
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -2318,7 +3615,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .locals 2
 +
 +    .prologue
-+    .line 425
++    .line 558
 +    const/4 v0, 0x0
 +
 +    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
@@ -2327,7 +3624,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
 +
-+    .line 426
++    .line 559
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -2360,7 +3657,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 +
-+    .line 427
++    .line 560
 +    return-void
 +.end method
 +
@@ -2368,16 +3665,16 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    .locals 2
 +
 +    .prologue
-+    .line 447
++    .line 582
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
 +
 +    if-eqz v0, :cond_0
 +
-+    .line 451
++    .line 588
 +    :goto_0
 +    return-void
 +
-+    .line 448
++    .line 583
 +    :cond_0
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
@@ -2395,7 +3692,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 +
-+    .line 449
++    .line 584
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-nez v0, :cond_1
@@ -2409,11 +3706,65 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->cancel(Ljava/lang/String;)V
 +
-+    .line 450
++    .line 585
 +    :cond_2
 +    const/4 v0, 0x0
 +
 +    sput-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->sawReady:Z
++
++    .line 586
++    const/4 v0, 0x0
++
++    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    .line 587
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v0
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->FRAME:Ljava/lang/Runnable;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    goto :goto_0
++.end method
++
++.method static surfaceOf(Lw10;)Landroid/view/View;
++    .locals 2
++
++    .prologue
++    .line 376
++    :try_start_0
++    const-string v0, "a"
++
++    invoke-static {p0, v0}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 377
++    instance-of v1, v0, Lcom/google/android/exoplayer2/ui/PlayerView;
++
++    if-eqz v1, :cond_0
++
++    check-cast v0, Lcom/google/android/exoplayer2/ui/PlayerView;
++
++    invoke-virtual {v0}, Lcom/google/android/exoplayer2/ui/PlayerView;->getVideoSurfaceView()Landroid/view/View;
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    move-result-object v0
++
++    .line 379
++    :goto_0
++    return-object v0
++
++    .line 378
++    :catch_0
++    move-exception v0
++
++    .line 379
++    :cond_0
++    const/4 v0, 0x0
 +
 +    goto :goto_0
 +.end method
@@ -2430,12 +3781,12 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    const/4 v2, 0x3
 +
-+    .line 369
++    .line 500
 +    iget v0, p0, Ldinboxfix/ExoPlay$Reconnect;->what:I
 +
 +    if-ne v0, v4, :cond_2
 +
-+    .line 370
++    .line 501
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-nez v0, :cond_0
@@ -2460,21 +3811,21 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    if-nez v0, :cond_1
 +
-+    .line 394
++    .line 525
 +    :cond_0
 +    :goto_0
 +    return-void
 +
-+    .line 371
++    .line 502
 +    :cond_1
 +    sput-boolean v4, Ldinboxfix/ExoPlay$Reconnect;->stallNote:Z
 +
-+    .line 372
++    .line 503
 +    const-string v0, "Imaginea s-a oprit: transmisia \u00eent\u00e2rzie.\nA\u0219tept semnalul\u2026\n\nThe picture paused: the broadcast is delayed.\nWaiting for the signal\u2026"
 +
 +    invoke-static {v0, v3}, Ldinboxfix/Favs;->note(Ljava/lang/String;I)V
 +
-+    .line 373
++    .line 504
 +    const-string v0, "DinboxFix"
 +
 +    const-string v1, "reconnect: buffering for 2 s, waiting"
@@ -2483,7 +3834,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    goto :goto_0
 +
-+    .line 376
++    .line 507
 +    :cond_2
 +    iget v0, p0, Ldinboxfix/ExoPlay$Reconnect;->what:I
 +
@@ -2491,7 +3842,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    if-ne v0, v1, :cond_3
 +
-+    .line 377
++    .line 508
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-nez v0, :cond_0
@@ -2516,18 +3867,18 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    if-eqz v0, :cond_0
 +
-+    .line 378
++    .line 509
 +    invoke-static {v2, v3}, Ldinboxfix/ExoPlay$Reconnect;->start(II)V
 +
 +    goto :goto_0
 +
-+    .line 381
++    .line 512
 +    :cond_3
 +    iget v0, p0, Ldinboxfix/ExoPlay$Reconnect;->what:I
 +
 +    if-ne v0, v2, :cond_4
 +
-+    .line 382
++    .line 513
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-eqz v0, :cond_0
@@ -2536,37 +3887,37 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    if-eqz v0, :cond_0
 +
-+    .line 383
++    .line 514
 +    const/4 v0, 0x0
 +
 +    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->token:Ljava/lang/String;
 +
-+    .line 384
++    .line 515
 +    const-string v0, "DinboxFix"
 +
 +    const-string v1, "reconnect: no answer from the page - reopening the same link"
 +
 +    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 385
++    .line 516
 +    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->url:Ljava/lang/String;
 +
 +    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->play(Ljava/lang/String;)V
 +
 +    goto :goto_0
 +
-+    .line 388
++    .line 519
 +    :cond_4
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-eqz v0, :cond_0
 +
-+    .line 389
++    .line 520
 +    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 +
 +    move-result-wide v0
 +
-+    .line 390
++    .line 521
 +    sget-wide v2, Ldinboxfix/ExoPlay$Reconnect;->t0:J
 +
 +    sub-long v2, v0, v2
@@ -2581,7 +3932,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    goto :goto_0
 +
-+    .line 391
++    .line 522
 +    :cond_5
 +    sget-wide v2, Ldinboxfix/ExoPlay$Reconnect;->lastTry:J
 +
@@ -2597,11 +3948,11 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    goto :goto_0
 +
-+    .line 392
++    .line 523
 +    :cond_6
 +    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->show()V
 +
-+    .line 393
++    .line 524
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
 +
 +    move-result-object v0
@@ -2614,7 +3965,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +.end method
 diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
 --- p12/smali/dinboxfix/ExoPlay.smali	2026-12-08 19:34:32.513576901 +0000
-+++ p13/smali/dinboxfix/ExoPlay.smali	2026-12-13 21:38:57.491571550 +0000
++++ p13/smali/dinboxfix/ExoPlay.smali	2026-12-14 20:49:57.304085055 +0000
 @@ -6,6 +6,7 @@
  # annotations
  .annotation system Ldalvik/annotation/MemberClasses;
@@ -2623,7 +3974,50 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
          Ldinboxfix/ExoPlay$Empty;,
          Ldinboxfix/ExoPlay$Audio;,
          Ldinboxfix/ExoPlay$Fps;,
-@@ -84,6 +85,16 @@
+@@ -35,7 +36,7 @@
+     .locals 2
+ 
+     .prologue
+-    .line 51
++    .line 57
+     new-instance v0, Landroid/os/Handler;
+ 
+     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+@@ -46,7 +47,7 @@
+ 
+     sput-object v0, Ldinboxfix/ExoPlay;->MAIN:Landroid/os/Handler;
+ 
+-    .line 57
++    .line 63
+     const/4 v0, -0x1
+ 
+     sput v0, Ldinboxfix/ExoPlay;->frameRateGen:I
+@@ -58,7 +59,7 @@
+     .locals 0
+ 
+     .prologue
+-    .line 59
++    .line 65
+     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+ 
+     return-void
+@@ -68,7 +69,7 @@
+     .locals 1
+ 
+     .prologue
+-    .line 49
++    .line 55
+     sget-object v0, Ldinboxfix/ExoPlay;->lastRx0:Lrx0;
+ 
+     return-object v0
+@@ -78,17 +79,27 @@
+     .locals 1
+ 
+     .prologue
+-    .line 49
++    .line 55
+     sget-object v0, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
+ 
      return-object v0
  .end method
  
@@ -2631,7 +4025,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
 +    .locals 0
 +
 +    .prologue
-+    .line 49
++    .line 55
 +    sput-object p0, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
 +
 +    return-object p0
@@ -2640,18 +4034,33 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  .method static synthetic access$200()Landroid/os/Handler;
      .locals 1
  
+     .prologue
+-    .line 49
++    .line 55
+     sget-object v0, Ldinboxfix/ExoPlay;->MAIN:Landroid/os/Handler;
+ 
+     return-object v0
+@@ -98,7 +109,7 @@
+     .locals 0
+ 
+     .prologue
+-    .line 49
++    .line 55
+     invoke-static {p0, p1, p2, p3}, Ldinboxfix/ExoPlay;->chooseAudio(Landroid/content/Context;Lwa1;Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;Lcom/google/android/exoplayer2/trackselection/c$a;)V
+ 
+     return-void
 @@ -108,12 +119,12 @@
      .locals 22
  
      .prologue
 -    .line 361
-+    .line 589
++    .line 726
      invoke-static/range {p0 .. p0}, Ldinboxfix/ExoPlay$Caps;->read(Landroid/content/Context;)Ldinboxfix/ExoPlay$Caps;
  
      move-result-object v15
  
 -    .line 362
-+    .line 590
++    .line 727
      const-string v1, "u"
  
      move-object/from16 v0, p1
@@ -2660,13 +4069,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      check-cast v1, Lcom/google/android/exoplayer2/Format;
  
 -    .line 363
-+    .line 591
++    .line 728
      if-nez v1, :cond_1
  
      const/4 v2, 0x0
  
 -    .line 364
-+    .line 592
++    .line 729
      :goto_0
      const-string v3, "DinboxFix"
  
@@ -2675,7 +4084,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      invoke-static {v3, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 366
-+    .line 594
++    .line 731
      const/4 v9, -0x1
  
      const/4 v7, -0x1
@@ -2683,13 +4092,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v5, -0x1
  
 -    .line 367
-+    .line 595
++    .line 732
      const/4 v3, 0x0
  
      const/4 v4, 0x0
  
 -    .line 368
-+    .line 596
++    .line 733
      const/4 v10, 0x0
  
      :goto_1
@@ -2698,7 +4107,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-ge v10, v6, :cond_f
  
 -    .line 369
-+    .line 597
++    .line 734
      move-object/from16 v0, p3
  
      invoke-virtual {v0, v10}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
@@ -2707,14 +4116,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-eq v6, v8, :cond_2
  
 -    .line 368
-+    .line 596
++    .line 733
      :cond_0
      add-int/lit8 v10, v10, 0x1
  
      goto :goto_1
  
 -    .line 363
-+    .line 591
++    .line 728
      :cond_1
      iget-object v2, v1, Lcom/google/android/exoplayer2/Format;->i:Ljava/lang/String;
  
@@ -2723,7 +4132,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_0
  
 -    .line 370
-+    .line 598
++    .line 735
      :cond_2
      move-object/from16 v0, p3
  
@@ -2732,7 +4141,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v16
  
 -    .line 371
-+    .line 599
++    .line 736
      const/4 v8, 0x0
  
      :goto_2
@@ -2741,7 +4150,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-ge v8, v6, :cond_0
  
 -    .line 372
-+    .line 600
++    .line 737
      move-object/from16 v0, v16
  
      invoke-virtual {v0, v8}, Lcom/google/android/exoplayer2/source/TrackGroupArray;->b(I)Lcom/google/android/exoplayer2/source/TrackGroup;
@@ -2749,7 +4158,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v17
  
 -    .line 373
-+    .line 601
++    .line 738
      const/4 v6, 0x0
  
      move-object v11, v4
@@ -2758,7 +4167,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-ge v6, v4, :cond_e
  
 -    .line 374
-+    .line 602
++    .line 739
      move-object/from16 v0, v17
  
      invoke-virtual {v0, v6}, Lcom/google/android/exoplayer2/source/TrackGroup;->b(I)Lcom/google/android/exoplayer2/Format;
@@ -2766,7 +4175,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v14
  
 -    .line 375
-+    .line 603
++    .line 740
      move-object/from16 v0, p3
  
      invoke-virtual {v0, v10, v8, v6}, Lcom/google/android/exoplayer2/trackselection/c$a;->f(III)I
@@ -2774,7 +4183,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result v18
  
 -    .line 376
-+    .line 604
++    .line 741
      if-eqz v1, :cond_7
  
      if-eq v14, v1, :cond_3
@@ -2783,14 +4192,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move v12, v4
  
 -    .line 377
-+    .line 605
++    .line 742
      :goto_4
      invoke-virtual {v15, v14, v12}, Ldinboxfix/ExoPlay$Caps;->score(Lcom/google/android/exoplayer2/Format;Z)[I
  
      move-result-object v4
  
 -    .line 378
-+    .line 606
++    .line 743
      const/4 v13, 0x4
  
      move/from16 v0, v18
@@ -2799,7 +4208,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v13, 0x1
  
 -    .line 379
-+    .line 607
++    .line 744
      :goto_5
      const-string v19, "DinboxFix"
  
@@ -2808,7 +4217,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v20
  
 -    .line 380
-+    .line 608
++    .line 745
      if-eqz v12, :cond_9
  
      const-string v14, "  <- playing"
@@ -2817,7 +4226,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v20
  
 -    .line 381
-+    .line 609
++    .line 746
      const/4 v14, 0x4
  
      move/from16 v0, v18
@@ -2826,24 +4235,24 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v14
  
 -    .line 379
-+    .line 607
++    .line 744
      move-object/from16 v0, v19
  
      invoke-static {v0, v14}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 382
-+    .line 610
++    .line 747
      if-eqz v12, :cond_5
  
      move-object v11, v4
  
 -    .line 383
-+    .line 611
++    .line 748
      :cond_5
      if-nez v13, :cond_c
  
 -    .line 373
-+    .line 601
++    .line 738
      :cond_6
      :goto_9
      add-int/lit8 v6, v6, 0x1
@@ -2851,7 +4260,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto/16 :goto_3
  
 -    .line 376
-+    .line 604
++    .line 741
      :cond_7
      const/4 v4, 0x0
  
@@ -2860,21 +4269,21 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto/16 :goto_4
  
 -    .line 378
-+    .line 606
++    .line 743
      :cond_8
      const/4 v13, 0x0
  
      goto/16 :goto_5
  
 -    .line 380
-+    .line 608
++    .line 745
      :cond_9
      const-string v14, ""
  
      goto :goto_6
  
 -    .line 381
-+    .line 609
++    .line 746
      :cond_a
      const-string v14, ""
  
@@ -2883,7 +4292,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_8
  
 -    .line 384
-+    .line 612
++    .line 749
      :cond_c
      if-eqz v3, :cond_d
  
@@ -2892,7 +4301,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_9
  
 -    .line 371
-+    .line 599
++    .line 736
      :cond_e
      add-int/lit8 v8, v8, 0x1
  
@@ -2901,17 +4310,17 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto/16 :goto_2
  
 -    .line 388
-+    .line 616
++    .line 753
      :cond_f
      if-nez v3, :cond_10
  
 -    .line 403
-+    .line 631
++    .line 768
      :goto_a
      return-void
  
 -    .line 389
-+    .line 617
++    .line 754
      :cond_10
      if-eqz v4, :cond_11
  
@@ -2920,14 +4329,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_a
  
 -    .line 390
-+    .line 618
++    .line 755
      :cond_11
      invoke-virtual/range {p2 .. p2}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;->v()Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$Parameters;
  
      move-result-object v2
  
 -    .line 391
-+    .line 619
++    .line 756
      const/4 v1, 0x0
  
      :goto_b
@@ -2936,7 +4345,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-ge v1, v4, :cond_13
  
 -    .line 392
-+    .line 620
++    .line 757
      move-object/from16 v0, p3
  
      invoke-virtual {v0, v1}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
@@ -2945,21 +4354,21 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_a
  
 -    .line 391
-+    .line 619
++    .line 756
      :cond_12
      add-int/lit8 v1, v1, 0x1
  
      goto :goto_b
  
 -    .line 394
-+    .line 622
++    .line 759
      :cond_13
      invoke-virtual {v2}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$Parameters;->r()Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;
  
      move-result-object v4
  
 -    .line 395
-+    .line 623
++    .line 760
      const/4 v1, 0x0
  
      :goto_c
@@ -2968,7 +4377,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-ge v1, v2, :cond_17
  
 -    .line 396
-+    .line 624
++    .line 761
      move-object/from16 v0, p3
  
      invoke-virtual {v0, v1}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
@@ -2977,7 +4386,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-nez v2, :cond_15
  
 -    .line 395
-+    .line 623
++    .line 760
      :cond_14
      :goto_d
      add-int/lit8 v1, v1, 0x1
@@ -2985,12 +4394,12 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_c
  
 -    .line 397
-+    .line 625
++    .line 762
      :cond_15
      invoke-virtual {v4, v1}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;->e(I)Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;
  
 -    .line 398
-+    .line 626
++    .line 763
      if-eq v1, v9, :cond_16
  
      const/4 v2, 0x1
@@ -2999,7 +4408,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_e
  
 -    .line 400
-+    .line 628
++    .line 765
      :cond_17
      move-object/from16 v0, p3
  
@@ -3008,13 +4417,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      invoke-virtual {v4, v9, v1, v2}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;->n(ILcom/google/android/exoplayer2/source/TrackGroupArray;Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$SelectionOverride;)Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;
  
 -    .line 401
-+    .line 629
++    .line 766
      move-object/from16 v0, p2
  
      invoke-virtual {v0, v4}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;->N(Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector$d;)V
  
 -    .line 402
-+    .line 630
++    .line 767
      const-string v1, "DinboxFix"
  
      new-instance v2, Ljava/lang/StringBuilder;
@@ -3023,7 +4432,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  
      .prologue
 -    .line 412
-+    .line 640
++    .line 777
      iget-object v0, p0, Lcom/google/android/exoplayer2/Format;->i:Ljava/lang/String;
  
      invoke-static {v0}, Ldinboxfix/ExoPlay;->lang(Ljava/lang/String;)Ljava/lang/String;
@@ -3031,7 +4440,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v0
  
 -    .line 413
-+    .line 641
++    .line 778
      invoke-virtual {v0}, Ljava/lang/String;->length()I
  
      move-result v1
@@ -3040,19 +4449,19 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v0, 0x0
  
 -    .line 140
-+    .line 143
++    .line 149
      iget v1, p0, Le00;->g:I
  
      if-eqz v1, :cond_1
  
 -    .line 148
-+    .line 151
++    .line 157
      :cond_0
      :goto_0
      return v0
  
 -    .line 141
-+    .line 144
++    .line 150
      :cond_1
      invoke-virtual {p0}, Le00;->getCause()Ljava/lang/Throwable;
  
@@ -3061,13 +4470,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-eqz v1, :cond_0
  
 -    .line 142
-+    .line 145
++    .line 151
      instance-of v2, v1, Law0;
  
      if-eqz v2, :cond_2
  
 -    .line 143
-+    .line 146
++    .line 152
      invoke-virtual {v1}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
  
      move-result-object v1
@@ -3076,7 +4485,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v1
  
 -    .line 144
-+    .line 147
++    .line 153
      const-string v2, "could not identify any tags"
  
      invoke-virtual {v1, v2}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
@@ -3085,7 +4494,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_0
  
 -    .line 146
-+    .line 149
++    .line 155
      :cond_2
      invoke-virtual {v1}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
  
@@ -3094,7 +4503,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-eq v2, v1, :cond_0
  
 -    .line 141
-+    .line 144
++    .line 150
      invoke-virtual {v1}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
  
      move-result-object v1
@@ -3103,17 +4512,17 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v0, 0x0
  
 -    .line 553
-+    .line 781
++    .line 918
      if-nez p0, :cond_1
  
 -    .line 564
-+    .line 792
++    .line 929
      :cond_0
      :goto_0
      return-object v0
  
 -    .line 554
-+    .line 782
++    .line 919
      :cond_1
      invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
  
@@ -3122,20 +4531,20 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-eqz v1, :cond_0
  
 -    .line 556
-+    .line 784
++    .line 921
      :try_start_0
      invoke-virtual {v1, p1}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
  
      move-result-object v2
  
 -    .line 557
-+    .line 785
++    .line 922
      const/4 v3, 0x1
  
      invoke-virtual {v2, v3}, Ljava/lang/reflect/Field;->setAccessible(Z)V
  
 -    .line 558
-+    .line 786
++    .line 923
      invoke-virtual {v2, p0}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
      :try_end_0
      .catch Ljava/lang/NoSuchFieldException; {:try_start_0 .. :try_end_0} :catch_0
@@ -3144,12 +4553,12 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_0
  
 -    .line 559
-+    .line 787
++    .line 924
      :catch_0
      move-exception v2
  
 -    .line 554
-+    .line 782
++    .line 919
      invoke-virtual {v1}, Ljava/lang/Class;->getSuperclass()Ljava/lang/Class;
  
      move-result-object v1
@@ -3157,7 +4566,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_1
  
 -    .line 560
-+    .line 788
++    .line 925
      :catch_1
      move-exception v1
  
@@ -3166,7 +4575,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v0, 0x0
  
 -    .line 249
-+    .line 477
++    .line 614
      iget v1, p0, Le00;->g:I
  
      const/4 v2, 0x1
@@ -3175,20 +4584,20 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v0
  
 -    .line 255
-+    .line 483
++    .line 620
      :cond_0
      :goto_0
      return-object v0
  
 -    .line 250
-+    .line 478
++    .line 615
      :cond_1
      iget v1, p0, Le00;->g:I
  
      if-nez v1, :cond_0
  
 -    .line 251
-+    .line 479
++    .line 616
      invoke-virtual {p0}, Le00;->getCause()Ljava/lang/Throwable;
  
      move-result-object v1
@@ -3197,7 +4606,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-eqz v1, :cond_0
  
 -    .line 252
-+    .line 480
++    .line 617
      instance-of v2, v1, Law0;
  
      if-eqz v2, :cond_2
@@ -3206,7 +4615,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_0
  
 -    .line 253
-+    .line 481
++    .line 618
      :cond_2
      invoke-virtual {v1}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
  
@@ -3215,7 +4624,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-eq v2, v1, :cond_0
  
 -    .line 251
-+    .line 479
++    .line 616
      invoke-virtual {v1}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
  
      move-result-object v1
@@ -3224,7 +4633,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v1, 0x0
  
 -    .line 407
-+    .line 635
++    .line 772
      move v0, v1
  
      :goto_0
@@ -3233,12 +4642,12 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v1, 0x1
  
 -    .line 408
-+    .line 636
++    .line 773
      :cond_0
      return v1
  
 -    .line 407
-+    .line 635
++    .line 772
      :cond_1
      add-int/lit8 v0, v0, 0x1
  
@@ -3247,19 +4656,19 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  
      .prologue
 -    .line 417
-+    .line 645
++    .line 782
      if-nez p0, :cond_1
  
      const-string v0, ""
  
 -    .line 419
-+    .line 647
++    .line 784
      :cond_0
      :goto_0
      return-object v0
  
 -    .line 418
-+    .line 646
++    .line 783
      :cond_1
      invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
  
@@ -3268,7 +4677,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v0
  
 -    .line 419
-+    .line 647
++    .line 784
      const-string v1, "und"
  
      invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3277,7 +4686,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v1, 0x0
  
 -    .line 284
-+    .line 512
++    .line 649
      move v0, v1
  
      :goto_0
@@ -3286,13 +4695,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-ge v0, v2, :cond_6
  
 -    .line 285
-+    .line 513
++    .line 650
      invoke-virtual {p0, v0}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
  
      move-result v5
  
 -    .line 286
-+    .line 514
++    .line 651
      if-lt v5, v12, :cond_0
  
      const/4 v2, 0x3
@@ -3300,14 +4709,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-le v5, v2, :cond_1
  
 -    .line 284
-+    .line 512
++    .line 649
      :cond_0
      add-int/lit8 v0, v0, 0x1
  
      goto :goto_0
  
 -    .line 287
-+    .line 515
++    .line 652
      :cond_1
      invoke-virtual {p0, v0}, Lcom/google/android/exoplayer2/trackselection/c$a;->e(I)Lcom/google/android/exoplayer2/source/TrackGroupArray;
  
@@ -3316,14 +4725,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move v2, v1
  
 -    .line 288
-+    .line 516
++    .line 653
      :goto_1
      iget v3, v6, Lcom/google/android/exoplayer2/source/TrackGroupArray;->g:I
  
      if-ge v2, v3, :cond_0
  
 -    .line 289
-+    .line 517
++    .line 654
      invoke-virtual {v6, v2}, Lcom/google/android/exoplayer2/source/TrackGroupArray;->b(I)Lcom/google/android/exoplayer2/source/TrackGroup;
  
      move-result-object v7
@@ -3331,20 +4740,20 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move v3, v1
  
 -    .line 290
-+    .line 518
++    .line 655
      :goto_2
      iget v4, v7, Lcom/google/android/exoplayer2/source/TrackGroup;->g:I
  
      if-ge v3, v4, :cond_5
  
 -    .line 291
-+    .line 519
++    .line 656
      invoke-virtual {v7, v3}, Lcom/google/android/exoplayer2/source/TrackGroup;->b(I)Lcom/google/android/exoplayer2/Format;
  
      move-result-object v8
  
 -    .line 292
-+    .line 520
++    .line 657
      const-string v9, "DinboxFix"
  
      new-instance v4, Ljava/lang/StringBuilder;
@@ -3353,7 +4762,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v10
  
 -    .line 293
-+    .line 521
++    .line 658
      if-ne v5, v12, :cond_4
  
      new-instance v4, Ljava/lang/StringBuilder;
@@ -3362,7 +4771,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v4
  
 -    .line 294
-+    .line 522
++    .line 659
      invoke-virtual {p0, v0, v2, v3}, Lcom/google/android/exoplayer2/trackselection/c$a;->f(III)I
  
      move-result v8
@@ -3371,17 +4780,17 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result-object v4
  
 -    .line 292
-+    .line 520
++    .line 657
      invoke-static {v9, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 290
-+    .line 518
++    .line 655
      add-int/lit8 v3, v3, 0x1
  
      goto/16 :goto_2
  
 -    .line 292
-+    .line 520
++    .line 657
      :cond_2
      const/4 v4, 0x2
  
@@ -3390,21 +4799,21 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto/16 :goto_3
  
 -    .line 293
-+    .line 521
++    .line 658
      :cond_4
      const-string v4, ""
  
      goto :goto_4
  
 -    .line 288
-+    .line 516
++    .line 653
      :cond_5
      add-int/lit8 v2, v2, 0x1
  
      goto/16 :goto_1
  
 -    .line 298
-+    .line 526
++    .line 663
      :cond_6
      return-void
  .end method
@@ -3417,7 +4826,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
 -    const/4 v0, 0x0
 -
 -    .line 116
-+    .line 118
++    .line 124
      :try_start_0
 -    const-string v1, "DinboxFix"
 +    const-string v0, "DinboxFix"
@@ -3476,7 +4885,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
 +    invoke-static {v0, v1, p1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
  
 -    .line 117
-+    .line 119
++    .line 125
      invoke-static {p1}, Ldinboxfix/ExoPlay;->emptyPlaylist(Le00;)Z
  
 -    move-result v1
@@ -3491,13 +4900,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  
 -    .line 123
 -    :cond_0
-+    .line 126
++    .line 132
      :goto_0
      return v0
  
 -    .line 118
 -    :cond_1
-+    .line 120
++    .line 126
 +    :cond_0
      invoke-static {p1}, Ldinboxfix/ExoPlay;->formatProblem(Le00;)Ljava/lang/String;
  
@@ -3506,28 +4915,28 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  
 -    .line 119
 -    if-eqz v1, :cond_0
-+    .line 121
++    .line 127
 +    if-nez v0, :cond_1
- 
--    .line 120
--    invoke-static {v1}, Ldinboxfix/ExoPlay;->toVlc(Ljava/lang/String;)Z
++
 +    invoke-static {p0, p1}, Ldinboxfix/ExoPlay$Reconnect;->failed(Lw10;Le00;)Z
 +
 +    move-result v0
 +
 +    goto :goto_0
 +
-+    .line 122
++    .line 128
 +    :cond_1
 +    sget-boolean v1, Ldinboxfix/ExoPlay$Reconnect;->active:Z
 +
 +    if-eqz v1, :cond_2
 +
 +    const-string v1, "format problem"
-+
+ 
+-    .line 120
+-    invoke-static {v1}, Ldinboxfix/ExoPlay;->toVlc(Ljava/lang/String;)Z
 +    invoke-static {v1}, Ldinboxfix/ExoPlay$Reconnect;->cancel(Ljava/lang/String;)V
 +
-+    .line 123
++    .line 129
 +    :cond_2
 +    invoke-static {v0}, Ldinboxfix/ExoPlay;->toVlc(Ljava/lang/String;)Z
      :try_end_0
@@ -3538,23 +4947,23 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_0
  
 -    .line 121
-+    .line 124
++    .line 130
      :catch_0
 -    move-exception v1
 +    move-exception v0
  
 -    .line 122
 -    const-string v2, "DinboxFix"
-+    .line 125
++    .line 131
 +    const-string v1, "DinboxFix"
  
 -    const-string v3, "fallback check failed"
 +    const-string v2, "fallback check failed"
-+
-+    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
  
 -    invoke-static {v2, v3, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
-+    .line 126
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    .line 132
 +    const/4 v0, 0x0
  
      goto :goto_0
@@ -3564,7 +4973,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  
      .prologue
 -    .line 130
-+    .line 133
++    .line 139
      :try_start_0
      const-string v0, "media not supported"
  
@@ -3573,42 +4982,49 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result v0
  
 -    .line 132
-+    .line 135
++    .line 141
      :goto_0
      return v0
  
 -    .line 131
-+    .line 134
++    .line 140
      :catch_0
      move-exception v0
  
 -    .line 132
-+    .line 135
++    .line 141
      const/4 v0, 0x0
  
      goto :goto_0
-@@ -1544,31 +1572,39 @@
+@@ -1539,36 +1567,44 @@
+     .locals 3
+ 
+     .prologue
+-    .line 66
++    .line 72
+     :try_start_0
      sput-object p0, Ldinboxfix/ExoPlay;->lastRx0:Lrx0;
  
-     .line 67
--    sput-object p1, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
+-    .line 67
++    .line 73
 +    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->busy:Z
 +
 +    if-nez v0, :cond_0
 +
 +    invoke-static {p0, p1}, Ldinboxfix/ExoPlay$Reconnect;->channelChanged(Lrx0;Ljava/lang/String;)V
- 
-     .line 68
-+    :cond_0
-+    sput-object p1, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
 +
-+    .line 69
++    .line 74
++    :cond_0
+     sput-object p1, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
+ 
+-    .line 68
++    .line 75
      const/4 v0, 0x0
  
      sput-object v0, Ldinboxfix/ExoPlay;->lastMapped:Ljava/lang/Object;
  
 -    .line 69
-+    .line 70
++    .line 76
      sget v0, Ldinboxfix/FrameRate;->generation:I
  
      add-int/lit8 v0, v0, 0x1
@@ -3616,20 +5032,20 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      sput v0, Ldinboxfix/FrameRate;->generation:I
  
 -    .line 70
-+    .line 71
++    .line 77
      sget-boolean v0, Ldinboxfix/ExoPlay;->onVlcFallback:Z
  
 -    if-eqz v0, :cond_0
 +    if-eqz v0, :cond_1
  
 -    .line 71
-+    .line 72
++    .line 78
      const/4 v0, 0x0
  
      sput-boolean v0, Ldinboxfix/ExoPlay;->onVlcFallback:Z
  
 -    .line 72
-+    .line 73
++    .line 79
      const-string v0, "n"
  
      invoke-static {p0, v0}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
@@ -3641,7 +5057,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
 +    if-eqz v0, :cond_1
  
 -    .line 73
-+    .line 74
++    .line 80
      const-string v0, "DinboxFix"
  
      const-string v1, "next channel: back to ExoPlayer"
@@ -3649,7 +5065,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 74
-+    .line 75
++    .line 81
      const-string v0, "exoplayer"
  
      invoke-virtual {p0, v0}, Lrx0;->B(Ljava/lang/String;)V
@@ -3658,18 +5074,18 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  
 -    .line 80
 -    :cond_0
-+    .line 81
++    .line 87
 +    :cond_1
      :goto_0
      return-void
  
 -    .line 77
-+    .line 78
++    .line 84
      :catch_0
      move-exception v0
  
 -    .line 78
-+    .line 79
++    .line 85
      const-string v1, "DinboxFix"
  
      const-string v2, "onPlay failed"
@@ -3678,7 +5094,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  
      .prologue
 -    .line 84
-+    .line 85
++    .line 91
      const-string v2, "DinboxFix"
  
      new-instance v3, Ljava/lang/StringBuilder;
@@ -3687,27 +5103,27 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      invoke-static {v2, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 85
-+    .line 86
++    .line 92
 +    invoke-static {p0, p1}, Ldinboxfix/ExoPlay$Reconnect;->state(Lw10;I)V
 +
-+    .line 87
++    .line 93
      const/4 v2, 0x3
  
      if-eq p1, v2, :cond_1
  
 -    .line 111
-+    .line 113
++    .line 119
      :cond_0
      :goto_0
      return-void
  
 -    .line 86
-+    .line 88
++    .line 94
      :cond_1
      invoke-static {}, Ldinboxfix/ExoPlay$Empty;->playing()V
  
 -    .line 88
-+    .line 90
++    .line 96
      :try_start_0
      const-string v2, "a"
  
@@ -3716,49 +5132,49 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-object v8, v0
  
 -    .line 89
-+    .line 91
++    .line 97
      if-eqz v8, :cond_0
  
 -    .line 90
-+    .line 92
++    .line 98
      invoke-virtual {v8}, Lcom/google/android/exoplayer2/ui/PlayerView;->getPlayer()Lky0;
  
      move-result-object v4
  
 -    .line 91
-+    .line 93
++    .line 99
      instance-of v2, v4, Lwa1;
  
      if-eqz v2, :cond_0
  
 -    .line 92
-+    .line 94
++    .line 100
      check-cast v4, Lwa1;
  
 -    .line 93
-+    .line 95
++    .line 101
      invoke-virtual {v4}, Lwa1;->r()Lgk1;
  
      move-result-object v5
  
 -    .line 94
-+    .line 96
++    .line 102
      instance-of v2, v5, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;
  
      if-eqz v2, :cond_0
  
 -    .line 95
-+    .line 97
++    .line 103
      check-cast v5, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;
  
 -    .line 96
-+    .line 98
++    .line 104
      invoke-virtual {v5}, Lcom/google/android/exoplayer2/trackselection/DefaultTrackSelector;->g()Lcom/google/android/exoplayer2/trackselection/c$a;
  
      move-result-object v6
  
 -    .line 97
-+    .line 99
++    .line 105
      if-eqz v6, :cond_2
  
      sget-object v2, Ldinboxfix/ExoPlay;->lastMapped:Ljava/lang/Object;
@@ -3766,15 +5182,15 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-eq v6, v2, :cond_2
  
 -    .line 98
-+    .line 100
++    .line 106
      sput-object v6, Ldinboxfix/ExoPlay;->lastMapped:Ljava/lang/Object;
  
 -    .line 99
-+    .line 101
++    .line 107
      invoke-static {v6}, Ldinboxfix/ExoPlay;->logTracks(Lcom/google/android/exoplayer2/trackselection/c$a;)V
  
 -    .line 100
-+    .line 102
++    .line 108
      invoke-static {v6}, Ldinboxfix/ExoPlay;->unplayable(Lcom/google/android/exoplayer2/trackselection/c$a;)Z
  
      move-result v2
@@ -3782,7 +5198,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-nez v2, :cond_0
  
 -    .line 101
-+    .line 103
++    .line 109
      new-instance v2, Ldinboxfix/ExoPlay$Audio;
  
      invoke-virtual {v8}, Lcom/google/android/exoplayer2/ui/PlayerView;->getContext()Landroid/content/Context;
@@ -3791,7 +5207,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      invoke-virtual {v2}, Ldinboxfix/ExoPlay$Audio;->run()V
  
 -    .line 103
-+    .line 105
++    .line 111
      :cond_2
      sget v2, Ldinboxfix/ExoPlay;->frameRateGen:I
  
@@ -3800,19 +5216,19 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-eq v2, v3, :cond_0
  
 -    .line 104
-+    .line 106
++    .line 112
      sget v2, Ldinboxfix/FrameRate;->generation:I
  
      sput v2, Ldinboxfix/ExoPlay;->frameRateGen:I
  
 -    .line 105
-+    .line 107
++    .line 113
      invoke-virtual {v8}, Lcom/google/android/exoplayer2/ui/PlayerView;->getVideoSurfaceView()Landroid/view/View;
  
      move-result-object v2
  
 -    .line 106
-+    .line 108
++    .line 114
      instance-of v3, v2, Landroid/view/SurfaceView;
  
      if-eqz v3, :cond_0
@@ -3821,12 +5237,12 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      goto :goto_0
  
 -    .line 108
-+    .line 110
++    .line 116
      :catch_0
      move-exception v2
  
 -    .line 109
-+    .line 111
++    .line 117
      const-string v3, "DinboxFix"
  
      const-string v4, "ExoPlayer track/frame-rate handling failed"
@@ -3835,14 +5251,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  
      .prologue
 -    .line 158
-+    .line 161
++    .line 167
      invoke-static {}, Ldinboxfix/ExoPlay$Empty;->stopped()V
  
 -    .line 159
-+    .line 162
++    .line 168
 +    invoke-static {}, Ldinboxfix/ExoPlay$Reconnect;->stopped()V
 +
-+    .line 163
++    .line 169
      return-void
  .end method
  
@@ -3851,11 +5267,11 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
  
      .prologue
 -    .line 153
-+    .line 156
++    .line 162
      invoke-static {p0}, Ldinboxfix/ExoPlay$Empty;->newUrl(Ljava/lang/String;)V
  
 -    .line 154
-+    .line 157
++    .line 163
      return-void
  .end method
  
@@ -3864,7 +5280,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v0, 0x1
  
 -    .line 259
-+    .line 487
++    .line 624
      sget-boolean v1, Ldinboxfix/ExoPlay;->onVlcFallback:Z
  
      if-nez v1, :cond_0
@@ -3873,25 +5289,25 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v0, 0x0
  
 -    .line 279
-+    .line 507
++    .line 644
      :goto_0
      return v0
  
 -    .line 260
-+    .line 488
++    .line 625
      :cond_1
      sput-boolean v0, Ldinboxfix/ExoPlay;->onVlcFallback:Z
  
 -    .line 261
-+    .line 489
++    .line 626
      sget-object v1, Ldinboxfix/ExoPlay;->lastRx0:Lrx0;
  
 -    .line 262
-+    .line 490
++    .line 627
      sget-object v2, Ldinboxfix/ExoPlay;->lastUrl:Ljava/lang/String;
  
 -    .line 263
-+    .line 491
++    .line 628
      const-string v3, "DinboxFix"
  
      new-instance v4, Ljava/lang/StringBuilder;
@@ -3900,7 +5316,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      invoke-static {v3, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 264
-+    .line 492
++    .line 629
      sget-object v3, Ldinboxfix/ExoPlay;->MAIN:Landroid/os/Handler;
  
      new-instance v4, Ldinboxfix/ExoPlay$1;
@@ -3909,7 +5325,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      const/4 v1, 0x0
  
 -    .line 302
-+    .line 530
++    .line 667
      new-array v4, v12, [I
  
      new-array v5, v12, [I
@@ -3917,7 +5333,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move v0, v1
  
 -    .line 303
-+    .line 531
++    .line 668
      :goto_0
      invoke-virtual {p0}, Lcom/google/android/exoplayer2/trackselection/c$a;->c()I
  
@@ -3926,26 +5342,26 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      if-ge v0, v2, :cond_4
  
 -    .line 304
-+    .line 532
++    .line 669
      invoke-virtual {p0, v0}, Lcom/google/android/exoplayer2/trackselection/c$a;->d(I)I
  
      move-result v6
  
 -    .line 305
-+    .line 533
++    .line 670
      if-eq v6, v10, :cond_1
  
      if-eq v6, v11, :cond_1
  
 -    .line 303
-+    .line 531
++    .line 668
      :cond_0
      add-int/lit8 v0, v0, 0x1
  
      goto :goto_0
  
 -    .line 306
-+    .line 534
++    .line 671
      :cond_1
      invoke-virtual {p0, v0}, Lcom/google/android/exoplayer2/trackselection/c$a;->e(I)Lcom/google/android/exoplayer2/source/TrackGroupArray;
  
@@ -3954,14 +5370,14 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move v2, v1
  
 -    .line 307
-+    .line 535
++    .line 672
      :goto_1
      iget v3, v7, Lcom/google/android/exoplayer2/source/TrackGroupArray;->g:I
  
      if-ge v2, v3, :cond_0
  
 -    .line 308
-+    .line 536
++    .line 673
      aget v3, v4, v6
  
      add-int/lit8 v3, v3, 0x1
@@ -3969,7 +5385,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      aput v3, v4, v6
  
 -    .line 309
-+    .line 537
++    .line 674
      invoke-virtual {v7, v2}, Lcom/google/android/exoplayer2/source/TrackGroupArray;->b(I)Lcom/google/android/exoplayer2/source/TrackGroup;
  
      move-result-object v8
@@ -3977,7 +5393,7 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move v3, v1
  
 -    .line 310
-+    .line 538
++    .line 675
      :goto_2
      iget v9, v8, Lcom/google/android/exoplayer2/source/TrackGroup;->g:I
  
@@ -3986,21 +5402,21 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      aput v3, v5, v6
  
 -    .line 307
-+    .line 535
++    .line 672
      :cond_2
      add-int/lit8 v2, v2, 0x1
  
      goto :goto_1
  
 -    .line 310
-+    .line 538
++    .line 675
      :cond_3
      add-int/lit8 v3, v3, 0x1
  
      goto :goto_2
  
 -    .line 313
-+    .line 541
++    .line 678
      :cond_4
      aget v0, v4, v11
  
@@ -4009,19 +5425,19 @@ diff -ruN p12/smali/dinboxfix/ExoPlay.smali p13/smali/dinboxfix/ExoPlay.smali
      move-result v1
  
 -    .line 315
-+    .line 543
++    .line 680
      :cond_5
      :goto_3
      return v1
  
 -    .line 314
-+    .line 542
++    .line 679
      :cond_6
      aget v0, v4, v10
  
 diff -ruN p12/smali/dinboxfix/Favs.smali p13/smali/dinboxfix/Favs.smali
 --- p12/smali/dinboxfix/Favs.smali	2026-12-10 04:14:04.383627806 +0000
-+++ p13/smali/dinboxfix/Favs.smali	2026-12-13 21:38:57.492929930 +0000
++++ p13/smali/dinboxfix/Favs.smali	2026-12-14 20:49:57.304161607 +0000
 @@ -322,17 +322,17 @@
      .locals 2
  

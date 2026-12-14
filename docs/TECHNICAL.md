@@ -507,9 +507,15 @@ on one TV the first new link got another 402 and the portal waited 10 s more. Bl
    an HTTP status (`v90$e`, code in field `i`) = *provider*, anything else = *connection*. Or state
    3 → 2 (buffering) that lasts 6 s = *stuck*; after 2 s of such buffering a "waiting for the
    signal" message (cleared at state 3).
-3. **Frozen picture.** `PlayerView.setKeepContentOnPlayerReset(true)` once the channel is ready (state
-   3), so reopening a link does not close the shutter (black); it is set back to `false` when the
-   portal starts another channel (a new channel starts from black, as before) and after giving up.
+3. **Frozen picture.** Tested 14 Dec: on Fire TV the video is already black when `onError` arrives
+   (ExoPlayer releases the decoder before notifying), so `setKeepContentOnPlayerReset(true)` alone is not
+   enough. While a channel plays (state 3), `FRAME` copies the video `SurfaceView` every 2 s with
+   `PixelCopy` (API 24+, at most 960 px wide, two reused bitmaps: about 4 MB). When a cycle starts, the
+   last copy (if under 10 s old and not all black) is shown in an `ImageView` added right above the
+   video surface in its parent, scaled to it; without one, a copy is attempted then (at most 0.4 s
+   before the first try). The copy is removed 0.6 s after the stream plays again, at once on a channel
+   change, a stop or after giving up. `setKeepContentOnPlayerReset(true)` is still set at state 3
+   (false when the portal starts another channel), so the shutter doesn't close either.
 4. **Retries.** Try 1 at once, then every 3 s; at most 60 s (20 tries). Each try asks the page for a
    fresh link: `DfxFavs.freshLink(url, token)` in favs.js repeats the portal request whose answer
    contained that link (`learnLinks()` records, for every answer of `App.data.request`, each `http(s)`
@@ -519,8 +525,7 @@ on one TV the first new link got another 402 and the portal waited 10 s more. Bl
    empty-stream retry: `fp1.i(url)` then `rx0.F()`, with `busy` set so our own `w10.stop` does not
    cancel the cycle. Errors of a try are swallowed (no portal report); the next try waits for its
    3-second slot.
-5. **Message** (`Favs.note`; player messages are larger, darker and at the top centre, 5% from the top, so the
-   loading circle in the middle stays visible; updated every second):
+5. **Message** (`Favs.note`, in the middle of the screen, larger and darker for player messages, updated every second):
    Romanian first, then English, in plain words, with the cause and *attempt n of 20 · next in s*.
    Success (state 3): *Transmisia a revenit. / The broadcast is back.* for 2.5 s. After 60 s:
    *Nu am putut relua transmisia timp de un minut… / The broadcast could not be resumed for a

@@ -32,13 +32,17 @@ Also contains everything from fix1 to fix11 (below).
   `dinboxfix.ExoPlay$Reconnect`). When a channel that has played stops - an HTTP status from the
   provider's stream server (seen: 402 on every stream of the account at once), a network error, or
   buffering for 6 s after it was playing - the error is no longer passed to the portal or to
-  `AutoRecover`. `PlayerView.setKeepContentOnPlayerReset(true)` (set once a channel is ready, cleared
-  when the portal starts another channel) keeps the last frame on screen.
-* **Bilingual message at the top centre, with the retries** (Romanian first, then English, plain words):
+  `AutoRecover`. On Fire TV the video turns black as soon as the stream fails (the decoder is released
+  before the app is told), so while a channel plays a small copy of the picture is taken every 2 s
+  (`PixelCopy` of the video `SurfaceView`, at most 960 px wide, two reused bitmaps); when the stream
+  fails, that copy is shown in an `ImageView` right above the video until the new picture is drawn.
+  Without a recent copy, one is taken at that moment (at most 0.4 s). An all-black copy is not shown.
+  `PlayerView.setKeepContentOnPlayerReset(true)` is also set while a channel plays.
+* **Centred bilingual message with the retries** (Romanian first, then English, plain words):
   *Imaginea s-a oprit. Furnizorul a întrerupt transmisia… Reconectez… încercarea 3 din 20 · următoarea
   în 2 s* / *The picture paused. The TV provider briefly interrupted the broadcast… attempt 3 of 20 ·
   next in 2 s*; three causes (provider, connection, stuck); after 2 s of buffering a "waiting for the
-  signal" message. Player messages (`DfxFavs.note`, also the empty-stream countdown) are larger and darker and sit at the top centre (5% from the top), so the picture and the player's loading circle stay visible.
+  signal" message. Player messages (`DfxFavs.note`, also the empty-stream countdown) are larger and darker, in the middle of the screen.
 * **Fresh link right away, then every 3 s for 60 s (20 tries).** favs.js remembers which portal
   request answered with each stream link (`learnLinks` on every answer) and repeats it
   (`DfxFavs.freshLink` → `DfxFav.freshUrl`); the player opens the new link the same way the empty-stream

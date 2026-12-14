@@ -11,8 +11,14 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
+import android.graphics.Bitmap;
+import android.view.PixelCopy;
 import android.view.SurfaceView;
+import android.view.TextureView;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.widget.ImageView;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
@@ -280,6 +286,8 @@ public final class ExoPlay {
                 sawReady = true;
                 MAIN.removeCallbacks(STALL_NOTE); MAIN.removeCallbacks(STALL);
                 keepPicture(w, true);   // from now on a reset keeps the last picture instead of black
+                MAIN.removeCallbacks(FRAME);
+                MAIN.postDelayed(FRAME, 1500);
                 if (active) recovered();
                 else if (stallNote) { stallNote = false; Favs.hideNote(); }
                 return;
@@ -316,7 +324,130 @@ public final class ExoPlay {
             keepPicture(player, true);
             Log.i(TAG, "reconnect: the picture stopped (" + (k == PROVIDER ? "provider answered HTTP " + c : k == CONNECTION ? "connection lost" : "stuck buffering")
                     + ") - fresh link now, then every " + EVERY_S + " s for " + MAX_S + " s");
-            attempt();
+            // the video goes black on Fire TV as soon as the stream fails (the decoder is released before we are
+            // told): show the copy taken while it played (at most 2 s old); without one, try to copy it now
+            View sv = surfaceOf(player);
+            if (lastGood != null && sv != null && SystemClock.elapsedRealtime() - lastGoodAt < 10000 && !isBlack(lastGood)) {
+                showStill(sv, lastGood);
+                attempt();
+            } else {
+                snapshot(player, new Runnable() { @Override public void run() { attempt(); } });
+            }
+        }
+
+        // a small copy of the playing picture every 2 s, kept for the moment the stream fails
+        static Bitmap bufA, bufB, lastGood;
+        static long lastGoodAt;
+        static boolean copying;
+        static final Runnable FRAME = new Runnable() {
+            @Override
+            public void run() {
+                if (lastState != 3 || active || player == null) return;   // only while a channel plays
+                MAIN.postDelayed(this, 2000);
+                if (copying || Build.VERSION.SDK_INT < 24) return;
+                final View v = surfaceOf(player);
+                if (!(v instanceof SurfaceView) || v.getWidth() <= 0 || v.getHeight() <= 0) return;
+                try {
+                    float k = Math.min(1f, 960f / v.getWidth());
+                    int bw = Math.max(1, (int) (v.getWidth() * k)), bh = Math.max(1, (int) (v.getHeight() * k));
+                    Bitmap b = lastGood == bufA ? bufB : bufA;
+                    if (b == null || b.getWidth() != bw || b.getHeight() != bh) {
+                        b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+                        if (lastGood == bufA) bufB = b; else bufA = b;
+                    }
+                    final Bitmap dst = b;
+                    copying = true;
+                    PixelCopy.request((SurfaceView) v, dst, new PixelCopy.OnPixelCopyFinishedListener() {
+                        @Override
+                        public void onPixelCopyFinished(int r) {
+                            copying = false;
+                            if (r == 0 && lastState == 3 && !active && still == null) { lastGood = dst; lastGoodAt = SystemClock.elapsedRealtime(); }
+                        }
+                    }, MAIN);
+                } catch (Throwable t) {
+                    copying = false;
+                    Log.w(TAG, "reconnect: frame copy failed", t);
+                }
+            }
+        };
+
+        static View surfaceOf(w10 w) {
+            try {
+                Object pv = field(w, "a");
+                if (pv instanceof PlayerView) return ((PlayerView) pv).getVideoSurfaceView();
+            } catch (Throwable t) { }
+            return null;
+        }
+
+        // ------------------------------------------------ the kept picture: a copy of the last frame over the video
+        static ImageView still;
+        static final Runnable HIDE_STILL = new Runnable() { @Override public void run() { hideStill(); } };
+
+        /** Copies what the video surface shows now (async, at most 0.4 s), then runs next. */
+        static void snapshot(w10 w, final Runnable next) {
+            final View v = surfaceOf(w);
+            if (v == null || v.getWidth() <= 0 || v.getHeight() <= 0) { next.run(); return; }
+            try {
+                if (v instanceof TextureView) { showStill(v, ((TextureView) v).getBitmap()); next.run(); return; }
+                if (v instanceof SurfaceView && Build.VERSION.SDK_INT >= 24) {
+                    float k = Math.min(1f, 1280f / v.getWidth());          // at most 1280 px wide: ~3.7 MB
+                    final Bitmap b = Bitmap.createBitmap(Math.max(1, (int) (v.getWidth() * k)), Math.max(1, (int) (v.getHeight() * k)), Bitmap.Config.ARGB_8888);
+                    final boolean[] done = { false };
+                    final Runnable go = new Runnable() {
+                        @Override
+                        public void run() { if (done[0]) return; done[0] = true; next.run(); }
+                    };
+                    PixelCopy.request((SurfaceView) v, b, new PixelCopy.OnPixelCopyFinishedListener() {
+                        @Override
+                        public void onPixelCopyFinished(int r) {
+                            if (r == 0 && !done[0] && active) showStill(v, b);
+                            else Log.i(TAG, "reconnect: picture copy " + (r == 0 ? "too late" : "failed (" + r + ")"));
+                            go.run();
+                        }
+                    }, MAIN);
+                    MAIN.postDelayed(go, 400);
+                    return;
+                }
+            } catch (Throwable t) {
+                Log.w(TAG, "reconnect: picture copy failed", t);
+            }
+            next.run();
+        }
+
+        static void showStill(View v, Bitmap b) {
+            if (b == null) return;
+            if (isBlack(b)) { Log.i(TAG, "reconnect: the picture was already black, nothing to keep"); return; }
+            hideStill();
+            ViewParent p = v.getParent();
+            if (!(p instanceof ViewGroup)) return;
+            ViewGroup g = (ViewGroup) p;
+            ImageView iv = new ImageView(v.getContext());
+            iv.setScaleType(ImageView.ScaleType.FIT_XY);
+            iv.setImageBitmap(b);
+            g.addView(iv, g.indexOfChild(v) + 1, new ViewGroup.LayoutParams(-1, -1));   // right above the video
+            still = iv;
+            Log.i(TAG, "reconnect: last picture kept on screen (" + b.getWidth() + "x" + b.getHeight() + ")");
+        }
+
+        static void hideStill() {
+            MAIN.removeCallbacks(HIDE_STILL);
+            ImageView iv = still;
+            still = null;
+            if (iv == null) return;
+            try {
+                ViewParent p = iv.getParent();
+                if (p instanceof ViewGroup) ((ViewGroup) p).removeView(iv);
+            } catch (Throwable t) { }
+        }
+
+        static boolean isBlack(Bitmap b) {
+            int w = b.getWidth(), h = b.getHeight(), max = 0;
+            for (int x = 0; x < 8; x++) for (int y = 0; y < 6; y++) {
+                int c = b.getPixel((int) ((x + 0.5f) * w / 8), (int) ((y + 0.5f) * h / 6));
+                int l = (((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255)) / 10;
+                if (l > max) max = l;
+            }
+            return max < 16;
         }
 
         static void attempt() {
@@ -408,6 +539,7 @@ public final class ExoPlay {
             long s = (SystemClock.elapsedRealtime() - t0 + 500) / 1000;
             Log.i(TAG, "reconnect: playing again after " + s + " s, " + tries + " tries");
             stop();
+            MAIN.postDelayed(HIDE_STILL, 600);   // the live picture is drawn by then
             Favs.note("Transmisia a revenit.\n\nThe broadcast is back.", 2500);
         }
 
@@ -416,6 +548,7 @@ public final class ExoPlay {
             int c = code;
             stop();
             sawReady = false;
+            hideStill();
             keepPicture(player, false);
             Favs.note("Nu am putut relua transmisia timp de un minut.\nÎncearcă alt canal sau revino mai târziu.\n\nThe broadcast could not be resumed for a minute.\nTry another channel or come back later.", 10000);
             Favs.js("window.onVideoError&&onVideoError(" + Favs.jsString(c > 0 ? String.valueOf(c) : "error") + ")");
@@ -431,6 +564,7 @@ public final class ExoPlay {
             Log.i(TAG, "reconnect: cancelled (" + why + ")");
             stop();
             stallNote = false;
+            hideStill();
             Favs.hideNote();
         }
 
@@ -439,6 +573,7 @@ public final class ExoPlay {
             MAIN.removeCallbacks(STALL_NOTE); MAIN.removeCallbacks(STALL);
             if (active || stallNote) cancel("another channel");
             sawReady = false;
+            lastGood = null;
             Object n = field(r, "n");
             if (n instanceof w10) keepPicture((w10) n, false);   // a new channel starts from black, as before
         }
@@ -448,6 +583,8 @@ public final class ExoPlay {
             MAIN.removeCallbacks(STALL_NOTE); MAIN.removeCallbacks(STALL);
             if (active || stallNote) cancel("playback stopped");
             sawReady = false;
+            lastGood = null;
+            MAIN.removeCallbacks(FRAME);
         }
 
         static void keepPicture(w10 w, boolean on) {

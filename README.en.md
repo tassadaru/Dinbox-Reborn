@@ -31,7 +31,7 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 
 | Version | Downloader code | Download (click to save the APK) | What's in it |
 |---|---|---|---|
-| **2.6.1-fix12: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | When the stream stops, the picture stays on screen instead of going black, with a clear message at the top centre (Romanian and English) that also shows the retries; asks the provider for a fresh link at once and retries every 3 seconds for up to a minute; plus everything from fix11 |
+| **2.6.1-fix12: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | When the stream stops, the picture stays on screen instead of going black, with a clear message in the middle (Romanian and English) that also shows the retries; asks the provider for a fresh link at once and retries every 3 seconds for up to a minute; plus everything from fix11 |
 | 2.6.1-fix11: stable | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites kept on the TV (the TV decides, your provider account follows) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
 | 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio that works with both players (Fit, Zoom, Fill, 16:9, 4:3), Fit by default and remembered; no access to media files; plus everything from fix9: all audio tracks in the menu, VLC for channels ExoPlayer can't play, best audio track, frame-rate matching, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Aspect-ratio options don't work properly (fixed in fix10) |
@@ -100,8 +100,7 @@ Newest first. Each version contains everything from the versions below it.
 * **No more black screen.** When a channel that was playing stops (the provider briefly interrupts
   the broadcast, the connection drops, or the picture is stuck for more than 6 seconds), the last
   picture stays on screen.
-* **A clear message at the top centre of the screen** (so the picture and the loading circle stay
-  visible) says in plain words, in Romanian and English, what
+* **A clear message in the middle of the screen** says in plain words, in Romanian and English, what
   happened, and shows the retries, for example: *The picture paused. The TV provider briefly
   interrupted the broadcast. Reconnecting… attempt 3 of 20 · next in 2 s*. If the picture is only
   late (between 2 and 6 seconds), the message says it is waiting for the signal.
