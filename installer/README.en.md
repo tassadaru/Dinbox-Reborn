@@ -33,14 +33,15 @@ in to Dinbox).
 * If you already have an earlier *Dinbox Reborn* build, the new one installs on top and you stay
   logged in.
 
-**The download link** (you will type it in Way A or B):
+**The Downloader code** (you will type it in Way A or B): **4686929**
+It's a number, so it's quick to type with the remote, or say it with the voice remote. In
+Downloader it opens this download link, which you can also type in full if the code doesn't work:
 
 ```
 https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk
 ```
 
-A short Downloader code for this version (a number, easier to type with the remote) will be added
-here soon. Codes for older versions are in the [download table](../README.en.md#download).
+Codes for older versions are in the [download table](../README.en.md#download).
 
 ---
 
@@ -80,8 +81,8 @@ Skip this step if you already have Dinbox Reborn, or don't have Dinbox at all.
 ### A5. Download and install Dinbox Reborn
 
 1. Open **Downloader**. If it asks for permission to access files, choose **Allow**.
-2. In the address box, type the download link (from [Before you start](#before-you-start-read-this))
-   exactly, then press **Go**.
+2. In the address box, type the code **4686929** (from [Before you start](#before-you-start-read-this)),
+   then press **Go**. (Or type the full download link.)
 3. Wait for the download to finish (about 81 MB). An install screen appears. Choose **Install**.
 4. When it says *App installed*, choose **Done**. Downloader may offer to **Delete** the
    downloaded file; say **Delete** to free up space. The app stays installed.
@@ -125,8 +126,8 @@ apps > Dinbox > Uninstall**).
 ### B4. Download and install Dinbox Reborn
 
 1. Open **Downloader**. If it asks for permission to access files, choose **Allow**.
-2. Type the download link (from [Before you start](#before-you-start-read-this)) exactly, then
-   press **Go**.
+2. Type the code **4686929** (from [Before you start](#before-you-start-read-this)), then press
+   **Go**. (Or type the full download link.)
 3. When the download finishes (about 81 MB), choose **Install**, then **Done**. Let Downloader
    delete the downloaded file to free up space.
 
@@ -335,7 +336,7 @@ then open Dinbox.
 | **App not installed** when going back to an older version | Android doesn't install a lower version on top. Uninstall Dinbox first, then install the older one. |
 | **There was a problem parsing the package** (Downloader) | The download was incomplete. Delete it and download again; check the link is typed exactly. |
 | Downloader says it **can't install apps** | Allow it: A3 (Fire TV) or B2 (Google TV / Android TV). |
-| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix12.apk`). |
+| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix12.apk`). Or use the code **4686929**. |
 | The picture stops and the message *The picture paused… Reconnecting…* appears | The provider interrupted the broadcast or the connection dropped. You don't need to do anything: Dinbox Reborn (from fix12) asks for a fresh link by itself and retries every 3 seconds for up to a minute; the picture comes back where the channel is now. If it still doesn't work after a minute, pick another channel or come back later. |
 | **Could not connect** (PC installer) | Check that debugging is **ON** (C3), the IP is right (C4), and the PC and TV are on the same network. Run the installer again and **watch the TV** for the *Allow debugging* box. If you missed it, the installer waits about 30 seconds and gives up; just run it again. |
 | **Download failed** (adb) | The PC is offline, or a firewall or antivirus blocked `dl.google.com`. Do the manual steps under C2 (*Do it by hand*). |

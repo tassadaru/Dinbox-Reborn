@@ -1,10 +1,14 @@
 **Dinbox Reborn 2.6.1-fix12: ExoPlayer nou (Media3), imaginea rămâne pe ecran când transmisia se oprește, fără sacadări** · versionCode 2060124 · 14 dec. 2026 · stare: cea mai nouă
 
+## Cod Downloader / Downloader code: **4686929**
+
 **Limba / Language:** [Română](#ro) · [English](#en)
 
 <a name="ro"></a>
 
 ## Română
+
+Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **4686929** și apasă **Go**, apoi **Install**.
 
 ### Nou în fix12
 * **Player nou: ExoPlayer de ultimă generație (Media3 1.11.1)** în loc de ExoPlayer 2.14.1 din 2021, pe Android 8 și mai nou (Fire OS 7/8, boxe Android TV): cinci ani de îmbunătățiri pentru live HLS, decodare, sunet și refacerea după erori. Toate reparațiile anterioare rămân (toate pistele audio, cel mai bun sunet pentru boxe, formatul imaginii, rata cadrelor, numărătoarea la flux gol, trecerea la VLC). Dispozitivele mai vechi păstrează vechiul ExoPlayer.
@@ -32,7 +36,7 @@
 
 ### Instalare
 * **E prima dată?** Urmează [ghidul pas cu pas pentru începători](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows).
-* Pe televizor, în aplicația **Downloader**, tastează:
+* Pe televizor, în aplicația **Downloader**, tastează codul **4686929** și apasă **Go**. Sau tastează adresa completă:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk
   ```
@@ -50,6 +54,8 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 ## English
 
 **Dinbox Reborn 2.6.1-fix12: New ExoPlayer (Media3), the picture stays on screen when the stream stops, no stutter** · 14 Dec 2026 · status: latest
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4686929** and press **Go**, then **Install**.
 
 ### New in fix12
 * **New player: the current ExoPlayer (Media3 1.11.1)** instead of the 2021 ExoPlayer 2.14.1, on Android 8 and newer (Fire OS 7/8, Android TV boxes): five years of improvements to live HLS, decoding, sound and error recovery. Every earlier fix stays (all audio tracks, best sound for your speakers, aspect ratio, frame rate, empty-stream countdown, switch to VLC). Older devices keep the old ExoPlayer.
@@ -77,7 +83,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.en.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **4686929** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk
   ```

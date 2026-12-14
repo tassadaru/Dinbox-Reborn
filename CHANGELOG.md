@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix12 | 2060124 | *soon* | 14 Dec 2026 | **latest** (Media3 1.11.1 on Android 8+) | ExoPlayer, VLC fallback |
+| fix12 | 2060124 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
 | fix11 | 2060122 | **9482754** | 11 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
@@ -25,7 +25,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
 ## 2.6.1-fix12 (versionCode 2060124) - 14 Dec 2026 - latest release
-Download: [Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) · Downloader code *soon*
+Download: [Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) · Downloader code **4686929**
 Also contains everything from fix1 to fix11 (below).
 
 * **Media3 1.11.1 (current ExoPlayer) as the main player on Android 8+** (`dinboxfix.M3Player`, in
