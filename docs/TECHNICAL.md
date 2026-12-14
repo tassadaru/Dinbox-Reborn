@@ -541,8 +541,7 @@ a Xiaomi Mi Box S 3rd gen and a Google TV Streamer 4K running a fixed 50 Hz; the
 `FrameRate.apply()` now:
 - calls `Surface.setFrameRate(fps, FIXED_SOURCE, CHANGE_FRAME_RATE_ALWAYS)` on Android 11+ as before (the
   device's own "match content frame rate" setting decides what happens);
-- sets `preferredDisplayModeId` **only on Fire OS** (`Build.MANUFACTURER` starts with "amazon"); elsewhere it
-  logs `display mode left to the device's own frame-rate setting (not a Fire TV)`;
+- sets `preferredDisplayModeId` on every device (Fire OS and Android TV boxes);
 - accepts a display mode only if its refresh is an exact multiple within 0.04 % (was 0.12 %, which let 24 Hz
   stand in for 23.976 and 60 Hz for 59.94).
 

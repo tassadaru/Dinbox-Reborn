@@ -8278,7 +8278,7 @@ diff -ruN p12/smali/dinboxfix/Favs.smali p13/smali/dinboxfix/Favs.smali
  
 diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smali
 --- p12/smali/dinboxfix/FrameRate.smali	2026-12-05 23:26:45.350238301 +0000
-+++ p13/smali/dinboxfix/FrameRate.smali	2026-12-14 21:08:52.048220369 +0000
++++ p13/smali/dinboxfix/FrameRate.smali	2026-12-14 21:25:41.025899310 +0000
 @@ -9,6 +9,8 @@
  # static fields
  .field private static final DELAYS:[J
@@ -8293,7 +8293,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
  
      .prologue
 -    .line 35
-+    .line 39
++    .line 38
      const/4 v0, 0x7
  
      new-array v0, v0, [J
@@ -8302,7 +8302,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      sput-object v0, Ldinboxfix/FrameRate;->DELAYS:[J
  
 -    .line 36
-+    .line 40
++    .line 39
      const/4 v0, 0x5
  
      new-array v0, v0, [F
@@ -8311,7 +8311,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      sput-object v0, Ldinboxfix/FrameRate;->STANDARD:[F
  
 -    return-void
-+    .line 42
++    .line 41
 +    const/16 v0, 0x8
 +
 +    new-array v0, v0, [F
@@ -8324,7 +8324,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
 +
 +    return-void
  
-+    .line 39
++    .line 38
      :array_0
      .array-data 8
          0x12c
@@ -8333,7 +8333,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      .end array-data
  
 -    .line 36
-+    .line 40
++    .line 39
      :array_1
      .array-data 4
          0x41bfced9    # 23.976f
@@ -8342,7 +8342,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
          0x426fc28f    # 59.94f
      .end array-data
 +
-+    .line 42
++    .line 41
 +    :array_2
 +    .array-data 4
 +        0x41bfced9    # 23.976f
@@ -8361,29 +8361,29 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
  
      .prologue
 -    .line 47
-+    .line 53
++    .line 52
      invoke-direct {p0}, Ljava/lang/Object;-><init>()V
  
 -    .line 45
-+    .line 51
++    .line 50
      const/4 v0, -0x1
  
      iput v0, p0, Ldinboxfix/FrameRate;->frames0:I
  
 -    .line 48
-+    .line 54
++    .line 53
      iput-object p1, p0, Ldinboxfix/FrameRate;->view:Landroid/view/SurfaceView;
  
 -    .line 49
-+    .line 55
++    .line 54
      iput-object p2, p0, Ldinboxfix/FrameRate;->player:Lorg/videolan/libvlc/MediaPlayer;
  
 -    .line 50
-+    .line 56
++    .line 55
      iput p3, p0, Ldinboxfix/FrameRate;->gen:I
  
 -    .line 51
-+    .line 57
++    .line 56
      new-instance v0, Landroid/os/Handler;
  
      invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
@@ -8392,7 +8392,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      iput-object v0, p0, Ldinboxfix/FrameRate;->handler:Landroid/os/Handler;
  
 -    .line 52
-+    .line 58
++    .line 57
      return-void
  .end method
  
@@ -8401,7 +8401,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      const/4 v1, 0x0
  
 -    .line 195
-+    .line 217
++    .line 212
      const/4 v2, 0x0
  
      move-object v0, p0
@@ -8410,7 +8410,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      if-eqz v0, :cond_2
  
 -    .line 196
-+    .line 218
++    .line 213
      instance-of v3, v0, Landroid/app/Activity;
  
      if-eqz v3, :cond_0
@@ -8418,12 +8418,12 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      check-cast v0, Landroid/app/Activity;
  
 -    .line 200
-+    .line 222
++    .line 217
      :goto_1
      return-object v0
  
 -    .line 197
-+    .line 219
++    .line 214
      :cond_0
      instance-of v3, v0, Landroid/content/ContextWrapper;
  
@@ -8432,7 +8432,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      goto :goto_1
  
 -    .line 198
-+    .line 220
++    .line 215
      :cond_1
      check-cast v0, Landroid/content/ContextWrapper;
  
@@ -8441,7 +8441,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      move-result-object v0
  
 -    .line 195
-+    .line 217
++    .line 212
      add-int/lit8 v2, v2, 0x1
  
      goto :goto_0
@@ -8450,7 +8450,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      move-object v0, v1
  
 -    .line 200
-+    .line 222
++    .line 217
      goto :goto_1
  .end method
  
@@ -8459,17 +8459,17 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      const/4 v12, 0x1
  
 -    .line 155
-+    .line 173
++    .line 172
      sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
  
 -    .line 156
-+    .line 174
++    .line 173
      const/16 v1, 0x1e
  
      if-lt v0, v1, :cond_0
  
 -    .line 157
-+    .line 175
++    .line 174
      invoke-virtual {p0}, Landroid/view/SurfaceView;->getHolder()Landroid/view/SurfaceHolder;
  
      move-result-object v1
@@ -8478,7 +8478,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      move-result-object v1
  
 -    .line 158
-+    .line 176
++    .line 175
      if-eqz v1, :cond_0
  
      invoke-virtual {v1}, Landroid/view/Surface;->isValid()Z
@@ -8487,7 +8487,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      if-eqz v2, :cond_0
  
 -    .line 159
-+    .line 177
++    .line 176
      const/16 v2, 0x1f
  
      if-lt v0, v2, :cond_2
@@ -8495,145 +8495,128 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      invoke-virtual {v1, p1, v12, v12}, Landroid/view/Surface;->setFrameRate(FII)V
  
 -    .line 161
-+    .line 179
++    .line 178
      :goto_0
      const-string v1, "DinboxFix"
  
-@@ -246,25 +268,39 @@
+@@ -246,24 +268,24 @@
  
      invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 166
-+    .line 184
++    .line 183
      :cond_0
--    const/16 v1, 0x17
-+    invoke-static {}, Ldinboxfix/FrameRate;->fireOs()Z
-+
-+    move-result v1
+     const/16 v1, 0x17
  
--    if-ge v0, v1, :cond_3
-+    if-nez v1, :cond_3
+     if-ge v0, v1, :cond_3
  
 -    .line 192
-+    .line 185
-+    const-string v0, "DinboxFix"
-+
-+    const-string v1, "display mode left to the device\'s own frame-rate setting (not a Fire TV)"
-+
-+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-+
-+    .line 214
++    .line 209
      :cond_1
      :goto_1
      return-void
  
 -    .line 160
-+    .line 178
++    .line 177
      :cond_2
      invoke-virtual {v1, p1, v12}, Landroid/view/Surface;->setFrameRate(FI)V
  
      goto :goto_0
  
 -    .line 167
-+    .line 188
++    .line 184
      :cond_3
-+    const/16 v1, 0x17
-+
-+    if-lt v0, v1, :cond_1
-+
-+    .line 189
      invoke-virtual {p0}, Landroid/view/SurfaceView;->getContext()Landroid/content/Context;
  
-     move-result-object v0
-@@ -273,15 +309,15 @@
+@@ -273,15 +295,15 @@
  
      move-result-object v0
  
 -    .line 168
-+    .line 190
++    .line 185
      if-eqz v0, :cond_1
  
 -    .line 169
-+    .line 191
++    .line 186
      invoke-virtual {v0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
  
      move-result-object v5
  
 -    .line 170
-+    .line 192
++    .line 187
      invoke-virtual {v0}, Landroid/app/Activity;->getWindowManager()Landroid/view/WindowManager;
  
      move-result-object v0
-@@ -290,23 +326,23 @@
+@@ -290,23 +312,23 @@
  
      move-result-object v1
  
 -    .line 171
-+    .line 193
++    .line 188
      if-eqz v5, :cond_1
  
      if-eqz v1, :cond_1
  
 -    .line 172
-+    .line 194
++    .line 189
      invoke-virtual {v1}, Landroid/view/Display;->getMode()Landroid/view/Display$Mode;
  
      move-result-object v6
  
 -    .line 173
-+    .line 195
++    .line 190
      const/4 v2, 0x0
  
 -    .line 174
-+    .line 196
++    .line 191
      const v0, 0x7f7fffff    # Float.MAX_VALUE
  
 -    .line 175
-+    .line 197
++    .line 192
      invoke-virtual {v1}, Landroid/view/Display;->getSupportedModes()[Landroid/view/Display$Mode;
  
      move-result-object v7
-@@ -322,7 +358,7 @@
+@@ -322,7 +344,7 @@
  
      aget-object v3, v7, v4
  
 -    .line 176
-+    .line 198
++    .line 193
      invoke-virtual {v3}, Landroid/view/Display$Mode;->getPhysicalWidth()I
  
      move-result v1
-@@ -343,7 +379,7 @@
+@@ -343,7 +365,7 @@
  
      if-eq v1, v9, :cond_5
  
 -    .line 175
-+    .line 197
++    .line 192
      :cond_4
      :goto_3
      add-int/lit8 v1, v4, 0x1
-@@ -352,28 +388,28 @@
+@@ -352,28 +374,28 @@
  
      goto :goto_2
  
 -    .line 177
-+    .line 199
++    .line 194
      :cond_5
      invoke-virtual {v3}, Landroid/view/Display$Mode;->getRefreshRate()F
  
      move-result v1
  
 -    .line 178
-+    .line 200
++    .line 195
      div-float v9, v1, p1
  
 -    .line 179
-+    .line 201
++    .line 196
      invoke-static {v9}, Ljava/lang/Math;->round(F)I
  
      move-result v10
  
 -    .line 180
-+    .line 202
++    .line 197
      if-lt v10, v12, :cond_4
  
      const/4 v11, 0x4
@@ -8641,17 +8624,17 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      if-gt v10, v11, :cond_4
  
 -    .line 181
-+    .line 203
++    .line 198
      int-to-float v11, v10
  
      sub-float/2addr v9, v11
-@@ -386,14 +422,14 @@
+@@ -386,14 +408,14 @@
  
      div-float/2addr v9, v11
  
 -    .line 182
 -    const v11, 0x3a9d4952    # 0.0012f
-+    .line 204
++    .line 199
 +    const v11, 0x39d1b717    # 4.0E-4f
  
      cmpl-float v11, v9, v11
@@ -8659,57 +8642,57 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      if-gtz v11, :cond_4
  
 -    .line 183
-+    .line 205
++    .line 200
      const/high16 v11, 0x423c0000    # 47.0f
  
      cmpl-float v1, v1, v11
-@@ -413,7 +449,7 @@
+@@ -413,7 +435,7 @@
  
      add-float/2addr v1, v9
  
 -    .line 184
-+    .line 206
++    .line 201
      cmpg-float v9, v1, v0
  
      if-gez v9, :cond_4
-@@ -424,13 +460,13 @@
+@@ -424,13 +446,13 @@
  
      goto :goto_3
  
 -    .line 183
-+    .line 205
++    .line 200
      :cond_6
      const/high16 v1, 0x41200000    # 10.0f
  
      goto :goto_4
  
 -    .line 186
-+    .line 208
++    .line 203
      :cond_7
      if-nez v2, :cond_8
  
-@@ -464,13 +500,13 @@
+@@ -464,13 +486,13 @@
  
      goto/16 :goto_1
  
 -    .line 187
-+    .line 209
++    .line 204
      :cond_8
      invoke-virtual {v5}, Landroid/view/Window;->getAttributes()Landroid/view/WindowManager$LayoutParams;
  
      move-result-object v0
  
 -    .line 188
-+    .line 210
++    .line 205
      iget v1, v0, Landroid/view/WindowManager$LayoutParams;->preferredDisplayModeId:I
  
      invoke-virtual {v2}, Landroid/view/Display$Mode;->getModeId()I
-@@ -479,17 +515,17 @@
+@@ -479,17 +501,17 @@
  
      if-eq v1, v3, :cond_1
  
 -    .line 189
-+    .line 211
++    .line 206
      invoke-virtual {v2}, Landroid/view/Display$Mode;->getModeId()I
  
      move-result v1
@@ -8717,84 +8700,84 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      iput v1, v0, Landroid/view/WindowManager$LayoutParams;->preferredDisplayModeId:I
  
 -    .line 190
-+    .line 212
++    .line 207
      invoke-virtual {v5, v0}, Landroid/view/Window;->setAttributes(Landroid/view/WindowManager$LayoutParams;)V
  
 -    .line 191
-+    .line 213
++    .line 208
      const-string v0, "DinboxFix"
  
      new-instance v1, Ljava/lang/StringBuilder;
-@@ -557,8 +593,8 @@
+@@ -557,8 +579,8 @@
      .locals 3
  
      .prologue
 -    .line 142
 -    .line 143
++    .line 159
 +    .line 160
-+    .line 161
      :try_start_0
      invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
      :try_end_0
-@@ -571,7 +607,7 @@
+@@ -571,7 +593,7 @@
      :goto_0
      if-eqz v1, :cond_0
  
 -    .line 145
-+    .line 163
++    .line 162
      :try_start_1
      const-string v0, "mNativeTracks"
  
-@@ -579,12 +615,12 @@
+@@ -579,12 +601,12 @@
  
      move-result-object v0
  
 -    .line 146
-+    .line 164
++    .line 163
      const/4 v2, 0x1
  
      invoke-virtual {v0, v2}, Ljava/lang/reflect/Field;->setAccessible(Z)V
  
 -    .line 147
-+    .line 165
++    .line 164
      monitor-enter p0
      :try_end_1
      .catch Ljava/lang/NoSuchFieldException; {:try_start_1 .. :try_end_1} :catch_0
-@@ -597,12 +633,12 @@
+@@ -597,12 +619,12 @@
  
      monitor-exit p0
  
 -    .line 152
-+    .line 170
++    .line 169
      :cond_0
      :goto_1
      return-void
  
 -    .line 147
-+    .line 165
++    .line 164
      :catchall_0
      move-exception v0
  
-@@ -616,11 +652,11 @@
+@@ -616,11 +638,11 @@
      .catch Ljava/lang/NoSuchFieldException; {:try_start_3 .. :try_end_3} :catch_0
      .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_1
  
 -    .line 149
-+    .line 167
++    .line 166
      :catch_0
      move-exception v0
  
 -    .line 143
-+    .line 161
++    .line 160
      :try_start_4
      invoke-virtual {v1}, Ljava/lang/Class;->getSuperclass()Ljava/lang/Class;
      :try_end_4
-@@ -632,46 +668,79 @@
+@@ -632,46 +654,79 @@
  
      goto :goto_0
  
 -    .line 151
-+    .line 169
++    .line 168
      :catch_1
      move-exception v0
  
@@ -8805,10 +8788,10 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
 +    .locals 2
 +
 +    .prologue
-+    .line 154
++    .line 153
 +    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
 +
-+    .line 155
++    .line 154
 +    if-eqz v0, :cond_0
 +
 +    invoke-virtual {v0}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
@@ -8841,7 +8824,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      const/4 v0, 0x0
  
 -    .line 88
-+    .line 94
++    .line 93
      iget-object v1, p0, Ldinboxfix/FrameRate;->player:Lorg/videolan/libvlc/MediaPlayer;
  
      invoke-virtual {v1}, Lorg/videolan/libvlc/MediaPlayer;->getMedia()Lorg/videolan/libvlc/interfaces/IMedia;
@@ -8849,22 +8832,22 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      move-result-object v2
  
 -    .line 89
-+    .line 95
++    .line 94
      if-nez v2, :cond_0
  
 -    .line 97
-+    .line 103
++    .line 102
      :goto_0
      return v0
  
 -    .line 91
-+    .line 97
++    .line 96
      :cond_0
      :try_start_0
      invoke-static {v2}, Ldinboxfix/FrameRate;->clearTrackCache(Lorg/videolan/libvlc/interfaces/IMedia;)V
  
 -    .line 92
-+    .line 98
++    .line 97
      iget-object v1, p0, Ldinboxfix/FrameRate;->player:Lorg/videolan/libvlc/MediaPlayer;
  
      invoke-virtual {v1}, Lorg/videolan/libvlc/MediaPlayer;->getCurrentVideoTrack()Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;
@@ -8872,62 +8855,62 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      move-result-object v1
  
 -    .line 93
-+    .line 99
++    .line 98
      if-eqz v1, :cond_1
  
      iget v3, v1, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->frameRateNum:I
-@@ -682,7 +751,7 @@
+@@ -682,7 +737,7 @@
  
      if-lez v3, :cond_1
  
 -    .line 94
-+    .line 100
++    .line 99
      iget v3, v1, Lorg/videolan/libvlc/interfaces/IMedia$VideoTrack;->frameRateNum:I
  
      int-to-float v3, v3
-@@ -695,7 +764,7 @@
+@@ -695,7 +750,7 @@
  
      div-float v1, v3, v1
  
 -    .line 95
-+    .line 101
++    .line 100
      const/high16 v3, 0x41200000    # 10.0f
  
      cmpl-float v3, v1, v3
-@@ -708,15 +777,15 @@
+@@ -708,15 +763,15 @@
  
      if-gtz v3, :cond_1
  
 -    .line 99
-+    .line 105
++    .line 104
      invoke-interface {v2}, Lorg/videolan/libvlc/interfaces/IMedia;->release()V
  
      move v0, v1
  
 -    .line 95
-+    .line 101
++    .line 100
      goto :goto_0
  
 -    .line 99
-+    .line 105
++    .line 104
      :cond_1
      invoke-interface {v2}, Lorg/videolan/libvlc/interfaces/IMedia;->release()V
  
-@@ -727,7 +796,7 @@
+@@ -727,7 +782,7 @@
  
      invoke-interface {v2}, Lorg/videolan/libvlc/interfaces/IMedia;->release()V
  
 -    .line 100
-+    .line 106
++    .line 105
      throw v0
  .end method
  
-@@ -735,23 +804,23 @@
+@@ -735,23 +790,23 @@
      .locals 15
  
      .prologue
 -    .line 105
-+    .line 111
++    .line 110
      iget-object v0, p0, Ldinboxfix/FrameRate;->player:Lorg/videolan/libvlc/MediaPlayer;
  
      invoke-virtual {v0}, Lorg/videolan/libvlc/MediaPlayer;->getMedia()Lorg/videolan/libvlc/interfaces/IMedia;
@@ -8935,160 +8918,160 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      move-result-object v6
  
 -    .line 106
-+    .line 112
++    .line 111
      if-nez v6, :cond_0
  
      const/4 v3, 0x0
  
 -    .line 124
-+    .line 130
++    .line 129
      :goto_0
      return v3
  
 -    .line 108
-+    .line 114
++    .line 113
      :cond_0
      :try_start_0
      invoke-interface {v6}, Lorg/videolan/libvlc/interfaces/IMedia;->getStats()Lorg/videolan/libvlc/interfaces/IMedia$Stats;
-@@ -760,17 +829,17 @@
+@@ -760,17 +815,17 @@
  
      move-result-object v0
  
 -    .line 109
-+    .line 115
++    .line 114
      if-nez v0, :cond_1
  
      const/4 v3, 0x0
  
 -    .line 126
-+    .line 132
++    .line 131
      invoke-interface {v6}, Lorg/videolan/libvlc/interfaces/IMedia;->release()V
  
      goto :goto_0
  
 -    .line 110
-+    .line 116
++    .line 115
      :cond_1
      :try_start_1
      iget v1, v0, Lorg/videolan/libvlc/interfaces/IMedia$Stats;->decodedVideo:I
-@@ -781,13 +850,13 @@
+@@ -781,13 +836,13 @@
  
      move v5, v0
  
 -    .line 111
-+    .line 117
++    .line 116
      :goto_1
      invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
  
      move-result-wide v8
  
 -    .line 112
-+    .line 118
++    .line 117
      iget v0, p0, Ldinboxfix/FrameRate;->frames0:I
  
      if-ltz v0, :cond_2
-@@ -805,12 +874,12 @@
+@@ -805,12 +860,12 @@
  
      const/4 v3, 0x0
  
 -    .line 126
-+    .line 132
++    .line 131
      invoke-interface {v6}, Lorg/videolan/libvlc/interfaces/IMedia;->release()V
  
      goto :goto_0
  
 -    .line 110
-+    .line 116
++    .line 115
      :cond_3
      :try_start_2
      iget v0, v0, Lorg/videolan/libvlc/interfaces/IMedia$Stats;->displayedPictures:I
-@@ -819,7 +888,7 @@
+@@ -819,7 +874,7 @@
  
      goto :goto_1
  
 -    .line 113
-+    .line 119
++    .line 118
      :cond_4
      iget-wide v0, p0, Ldinboxfix/FrameRate;->t0:J
      :try_end_2
-@@ -827,7 +896,7 @@
+@@ -827,7 +882,7 @@
  
      sub-long v10, v8, v0
  
 -    .line 114
-+    .line 120
++    .line 119
      const-wide/16 v0, 0x9c4
  
      cmp-long v0, v10, v0
-@@ -836,12 +905,12 @@
+@@ -836,12 +891,12 @@
  
      const/4 v3, 0x0
  
 -    .line 126
-+    .line 132
++    .line 131
      invoke-interface {v6}, Lorg/videolan/libvlc/interfaces/IMedia;->release()V
  
      goto :goto_0
  
 -    .line 115
-+    .line 121
++    .line 120
      :cond_5
      :try_start_3
      iget v0, p0, Ldinboxfix/FrameRate;->frames0:I
-@@ -858,12 +927,12 @@
+@@ -858,12 +913,12 @@
  
      div-float v7, v0, v1
  
 -    .line 116
-+    .line 122
++    .line 121
      const/4 v3, 0x0
  
      const/high16 v1, 0x3f800000    # 1.0f
  
 -    .line 117
-+    .line 123
++    .line 122
      sget-object v12, Ldinboxfix/FrameRate;->STANDARD:[F
  
      array-length v13, v12
-@@ -877,7 +946,7 @@
+@@ -877,7 +932,7 @@
  
      aget v2, v12, v4
  
 -    .line 118
-+    .line 124
++    .line 123
      sub-float v0, v7, v2
  
      invoke-static {v0}, Ljava/lang/Math;->abs(F)F
-@@ -886,12 +955,12 @@
+@@ -886,12 +941,12 @@
  
      div-float/2addr v0, v2
  
 -    .line 119
-+    .line 125
++    .line 124
      cmpg-float v14, v0, v1
  
      if-gez v14, :cond_8
  
 -    .line 117
-+    .line 123
++    .line 122
      :goto_3
      add-int/lit8 v4, v4, 0x1
  
-@@ -901,7 +970,7 @@
+@@ -901,7 +956,7 @@
  
      goto :goto_2
  
 -    .line 121
-+    .line 127
++    .line 126
      :cond_6
      const-string v0, "DinboxFix"
  
-@@ -943,19 +1012,19 @@
+@@ -943,19 +998,19 @@
      :try_end_3
      .catchall {:try_start_3 .. :try_end_3} :catchall_0
  
 -    .line 122
-+    .line 128
++    .line 127
      const v0, 0x3d75c28f    # 0.06f
  
      cmpg-float v0, v1, v0
@@ -9096,85 +9079,85 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      if-gtz v0, :cond_7
  
 -    .line 126
-+    .line 132
++    .line 131
      invoke-interface {v6}, Lorg/videolan/libvlc/interfaces/IMedia;->release()V
  
      goto/16 :goto_0
  
 -    .line 123
-+    .line 129
++    .line 128
      :cond_7
      :try_start_4
      iput v5, p0, Ldinboxfix/FrameRate;->frames0:I
-@@ -964,10 +1033,10 @@
+@@ -964,10 +1019,10 @@
      :try_end_4
      .catchall {:try_start_4 .. :try_end_4} :catchall_0
  
 -    .line 124
-+    .line 130
++    .line 129
      const/4 v3, 0x0
  
 -    .line 126
-+    .line 132
++    .line 131
      invoke-interface {v6}, Lorg/videolan/libvlc/interfaces/IMedia;->release()V
  
      goto/16 :goto_0
-@@ -977,7 +1046,7 @@
+@@ -977,7 +1032,7 @@
  
      invoke-interface {v6}, Lorg/videolan/libvlc/interfaces/IMedia;->release()V
  
 -    .line 127
-+    .line 133
++    .line 132
      throw v0
  
      :cond_8
-@@ -994,10 +1063,10 @@
+@@ -994,10 +1049,10 @@
      .prologue
      const/4 v4, 0x0
  
 -    .line 132
-+    .line 138
++    .line 137
      const/high16 v1, 0x3f800000    # 1.0f
  
 -    .line 133
-+    .line 139
++    .line 138
      sget-object v6, Ldinboxfix/FrameRate;->STANDARD:[F
  
      array-length v7, v6
-@@ -1013,7 +1082,7 @@
+@@ -1013,7 +1068,7 @@
  
      aget v2, v6, v5
  
 -    .line 134
-+    .line 140
++    .line 139
      sub-float v0, p0, v2
  
      invoke-static {v0}, Ljava/lang/Math;->abs(F)F
-@@ -1022,12 +1091,12 @@
+@@ -1022,12 +1077,12 @@
  
      div-float/2addr v0, v2
  
 -    .line 135
-+    .line 141
++    .line 140
      cmpg-float v8, v0, v1
  
      if-gez v8, :cond_2
  
 -    .line 133
-+    .line 139
++    .line 138
      :goto_1
      add-int/lit8 v5, v5, 0x1
  
-@@ -1037,7 +1106,7 @@
+@@ -1037,7 +1092,7 @@
  
      goto :goto_0
  
 -    .line 137
-+    .line 143
++    .line 142
      :cond_0
      const v0, 0x3d75c28f    # 0.06f
  
-@@ -1061,21 +1130,72 @@
+@@ -1061,21 +1116,72 @@
      goto :goto_1
  .end method
  
@@ -9182,7 +9165,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
 +    .locals 6
 +
 +    .prologue
-+    .line 148
++    .line 147
 +    sget-object v2, Ldinboxfix/FrameRate;->EXACT:[F
 +
 +    array-length v3, v2
@@ -9210,11 +9193,11 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
 +
 +    if-gtz v4, :cond_0
 +
-+    .line 149
++    .line 148
 +    :goto_1
 +    return v0
 +
-+    .line 148
++    .line 147
 +    :cond_0
 +    add-int/lit8 v0, v1, 0x1
 +
@@ -9222,7 +9205,7 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
 +
 +    goto :goto_0
 +
-+    .line 149
++    .line 148
 +    :cond_1
 +    const/4 v0, 0x0
 +
@@ -9234,28 +9217,28 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
  
      .prologue
 -    .line 57
-+    .line 63
++    .line 62
      if-eqz p0, :cond_0
  
      if-nez p1, :cond_1
  
 -    .line 64
-+    .line 70
++    .line 69
      :cond_0
      :goto_0
      return-void
  
 -    .line 58
-+    .line 64
++    .line 63
      :cond_1
      :try_start_0
      sget v0, Ldinboxfix/FrameRate;->generation:I
-@@ -1084,14 +1204,14 @@
+@@ -1084,14 +1190,14 @@
  
      sput v0, Ldinboxfix/FrameRate;->generation:I
  
 -    .line 59
-+    .line 65
++    .line 64
      new-instance v0, Ldinboxfix/FrameRate;
  
      sget v1, Ldinboxfix/FrameRate;->generation:I
@@ -9263,122 +9246,122 @@ diff -ruN p12/smali/dinboxfix/FrameRate.smali p13/smali/dinboxfix/FrameRate.smal
      invoke-direct {v0, p0, p1, v1}, Ldinboxfix/FrameRate;-><init>(Landroid/view/SurfaceView;Lorg/videolan/libvlc/MediaPlayer;I)V
  
 -    .line 60
-+    .line 66
++    .line 65
      iget-object v1, v0, Ldinboxfix/FrameRate;->handler:Landroid/os/Handler;
  
      sget-object v2, Ldinboxfix/FrameRate;->DELAYS:[J
-@@ -1106,11 +1226,11 @@
+@@ -1106,11 +1212,11 @@
  
      goto :goto_0
  
 -    .line 61
-+    .line 67
++    .line 66
      :catch_0
      move-exception v0
  
 -    .line 62
-+    .line 68
++    .line 67
      const-string v1, "DinboxFix"
  
      const-string v2, "frame rate matching failed"
-@@ -1128,7 +1248,7 @@
+@@ -1128,7 +1234,7 @@
      .prologue
      const/4 v3, 0x0
  
 -    .line 69
-+    .line 75
++    .line 74
      :try_start_0
      iget v0, p0, Ldinboxfix/FrameRate;->gen:I
  
-@@ -1144,21 +1264,21 @@
+@@ -1144,21 +1250,21 @@
  
      if-eqz v0, :cond_1
  
 -    .line 84
-+    .line 90
++    .line 89
      :cond_0
      :goto_0
      return-void
  
 -    .line 70
-+    .line 76
++    .line 75
      :cond_1
      invoke-direct {p0}, Ldinboxfix/FrameRate;->fromStream()F
  
      move-result v1
  
 -    .line 71
-+    .line 77
++    .line 76
      const-string v0, "stream info"
  
 -    .line 72
-+    .line 78
++    .line 77
      cmpg-float v2, v1, v3
  
      if-gtz v2, :cond_2
-@@ -1169,13 +1289,13 @@
+@@ -1169,13 +1275,13 @@
  
      const-string v0, "measured"
  
 -    .line 73
-+    .line 79
++    .line 78
      :cond_2
      cmpl-float v2, v1, v3
  
      if-lez v2, :cond_3
  
 -    .line 74
-+    .line 80
++    .line 79
      const-string v2, "DinboxFix"
  
      new-instance v3, Ljava/lang/StringBuilder;
-@@ -1214,7 +1334,7 @@
+@@ -1214,7 +1320,7 @@
  
      invoke-static {v2, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 -    .line 75
-+    .line 81
++    .line 80
      iget-object v0, p0, Ldinboxfix/FrameRate;->view:Landroid/view/SurfaceView;
  
      invoke-static {v0, v1}, Ldinboxfix/FrameRate;->apply(Landroid/view/SurfaceView;F)V
-@@ -1223,11 +1343,11 @@
+@@ -1223,11 +1329,11 @@
  
      goto :goto_0
  
 -    .line 81
-+    .line 87
++    .line 86
      :catch_0
      move-exception v0
  
 -    .line 82
-+    .line 88
++    .line 87
      const-string v1, "DinboxFix"
  
      const-string v2, "frame rate matching failed"
-@@ -1236,7 +1356,7 @@
+@@ -1236,7 +1342,7 @@
  
      goto :goto_0
  
 -    .line 78
-+    .line 84
++    .line 83
      :cond_3
      :try_start_1
      iget v0, p0, Ldinboxfix/FrameRate;->step:I
-@@ -1245,7 +1365,7 @@
+@@ -1245,7 +1351,7 @@
  
      iput v0, p0, Ldinboxfix/FrameRate;->step:I
  
 -    .line 79
-+    .line 85
++    .line 84
      iget v0, p0, Ldinboxfix/FrameRate;->step:I
  
      sget-object v1, Ldinboxfix/FrameRate;->DELAYS:[J
-@@ -1266,7 +1386,7 @@
+@@ -1266,7 +1372,7 @@
  
      goto :goto_0
  
 -    .line 80
-+    .line 86
++    .line 85
      :cond_4
      const-string v0, "DinboxFix"
  

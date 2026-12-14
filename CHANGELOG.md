@@ -55,9 +55,8 @@ Also contains everything from fix1 to fix11 (below).
   on an Nvidia Shield Pro, a Xiaomi Mi Box S (3rd gen) and a Google TV Streamer 4K set to a fixed 50 Hz
   (the native player didn't stutter): `FrameRate.apply()` forced a display mode through
   `preferredDisplayModeId` and accepted a 24 Hz mode for 23.976 fps (and 60 for 59.94) within 0.12 %.
-  Now `preferredDisplayModeId` is used on Fire OS only (`Build.MANUFACTURER` Amazon); other devices get
-  only `Surface.setFrameRate`, which follows their own match-frame-rate setting. The mode must match
-  within 0.04 %. ExoPlayer's rate comes first from the frame timestamps (`ExoPlay.Pts`, plugged into
+  Now the mode must match the exact rate within 0.04 % (no mode = display left as it is), on every
+  device (`preferredDisplayModeId` plus `Surface.setFrameRate`). ExoPlayer's rate comes first from the frame timestamps (`ExoPlay.Pts`, plugged into
   ExoPlayer's video frame metadata listener: longest steady run of 60+ frames, snapped within 0.03 % to
   23.976/24/25/29.97/30/50/59.94/60), then the stream info, then a frame count (ExoPlayer 2.14.1 as
   bundled by Dinbox).

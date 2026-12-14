@@ -27,12 +27,11 @@ import org.videolan.libvlc.interfaces.IMedia;
  *  2. measures it: decoded video frames over >= 2.5 s, snapped to 23.976 / 25 / 29.97 / 50 / 59.94.
  * 25/50 fps (PAL/SECAM) -> 50 Hz, 29.97/59.94 (NTSC) -> 59.94 Hz, 23.976/24 -> 24 Hz.
  *  - Android 11+: Surface.setFrameRate (the TV's own "match frame rate" setting decides), plus
- *  - Fire OS only (Android 6+): window preferredDisplayModeId (same resolution, refresh = exact
- *    multiple) - this is what Fire OS honours.
- * fix12: other Android TV boxes (Nvidia Shield, Xiaomi Mi Box, Google TV Streamer...) no longer get a forced
- * display mode: their own frame-rate setting decides (a box set to a fixed 50 Hz stays at 50 Hz, like the
- * native player). 23.976 and 24, 29.97 and 30, 59.94 and 60 are kept apart: a display mode must match the
- * exact rate (0.04 %), and ExoPlayer measures the exact rate from the frame timestamps (ExoPlay.Pts).
+ *  - Android 6+, every device: window preferredDisplayModeId (same resolution, refresh = exact
+ *    multiple) - this is what Fire OS honours, and it switches Android TV boxes too.
+ * fix12: 23.976 and 24, 29.97 and 30, 59.94 and 60 are kept apart: a display mode must match the exact
+ * rate (0.04 %), and ExoPlayer measures the exact rate from the frame timestamps (ExoPlay.Pts). Without an
+ * exact mode the display is left as it is (a near miss like 24 Hz for 23.976 stutters).
  */
 public final class FrameRate implements Runnable {
     private static final String TAG = "DinboxFix";
@@ -180,10 +179,6 @@ public final class FrameRate implements Runnable {
             }
             // Fire OS ignores setFrameRate; it honours the window's preferred display mode (Amazon's
             // documented HDMI mode-switch API), so request the matching mode as well.
-        }
-        if (!fireOs()) {   // Android TV / Google TV: the box's own frame-rate setting decides
-            Log.i(TAG, "display mode left to the device's own frame-rate setting (not a Fire TV)");
-            return;
         }
         if (sdk < 23) return;
         Activity activity = activity(view.getContext());
