@@ -606,5 +606,8 @@ Dinbox 2.6.1 ships libVLC 3.0.15 (a slightly customised build). fix12 replaces i
   `dinboxfix.VlcCompat.newPlayer()` (+ `media()` before `setMedia`, deinterlace as media options).
   `org/videolan/R$id|layout|color|string` (`patch/libvlc/R/`) give libVLC's resource names Dinbox's existing ids.
 * libVLC 4.0 (`4.0.0-eap*`) is an early-access preview with a new track API (`getTracks`/`selectTrack`,
-  no `TrackDescription`, no `getCurrentVideoTrack`); it needs Dinbox's VLC track code rewritten and is not in fix12.
+  no `TrackDescription`, no `getCurrentVideoTrack`); it is not in fix12. The work for it is on branch `vlc4`:
+  adapter `dinboxfix.Vlc4` (libVLC 3 track calls → libVLC 4 track API, string track IDs ↔ stable numbers,
+  -1 = off), `scripts/vlc4-rewrite.py` (build step 3d) and a 4.0.0-eap29 test build. VLC stays the fallback
+  player; it moves to libVLC 4 once VideoLAN publishes a stable 4.0.
 
