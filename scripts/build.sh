@@ -14,9 +14,9 @@ set -euo pipefail
 
 ORIG_SHA256=301f8f5a23287a5d40c51f3c3f774768b437ceb307913f0e8f4182a739fdb0b9
 VERSION_CODE=2060124
-VERSION_NAME=2.6.1-fix12
-LIBVLC_VERSION=3.7.8
-LIBVLC_AAR_SHA256=ee3392ee90b8dc36bee683191aed1c77a250e8329b8688630d05f8f9486ed726
+VERSION_NAME=2.6.1-fix12-vlc4-test
+LIBVLC_VERSION=4.0.0-eap29
+LIBVLC_AAR_SHA256=2033a8552d7c62c2c2deb52568c91ceb97378c532cdb69e9d457755654cbc727
 
 [ $# -ge 3 ] || { sed -n '2,12p' "$0"; exit 2; }
 IN=$(realpath "$1"); KS=$(realpath "$2"); ALIAS=$3
@@ -95,6 +95,19 @@ s=s.replace("    invoke-virtual {p1, v1}, Lorg/videolan/libvlc/MediaPlayer;->set
 assert "VlcCompat;->newPlayer" in s and "VlcCompat;->media" in s, "zu1 hook failed"
 open(p,"w").write(s)
 PY
+
+case "$LIBVLC_VERSION" in 4.*)
+  echo "== 3d/6 libVLC 4 track API: dinboxfix.Vlc4 (patch/libvlc4) answers Dinbox's libVLC 3 calls"
+  mkdir -p "$WORK/v4" && cp "$ROOT/patch/libvlc4/vlc4-compat.dex" "$WORK/v4/classes.dex" && (cd "$WORK/v4" && zip -q v4.apk classes.dex)
+  java -jar "$APKTOOL" d -r -f -o "$WORK/v4/out" "$WORK/v4/v4.apk" >/dev/null
+  cp "$WORK/v4/out/smali/dinboxfix/Vlc4.smali" "$WORK/src/smali/dinboxfix/"
+  cp "$WORK/v4/out/smali/org/videolan/libvlc/MediaPlayer\$TrackDescription.smali" "$WORK/src/smali/org/videolan/libvlc/"
+  python3 "$ROOT/scripts/vlc4-rewrite.py" "$WORK/src"
+  sed -i 's#^\(    invoke-direct {v0, p0}, Lorg/videolan/libvlc/MediaPlayer;-><init>(Lorg/videolan/libvlc/interfaces/ILibVLC;)V\)$#\1\n    sput-object v0, Ldinboxfix/Vlc4;->player:Lorg/videolan/libvlc/MediaPlayer;#' "$WORK/src/smali/dinboxfix/VlcCompat.smali"
+  grep -q "Vlc4;->player" "$WORK/src/smali/dinboxfix/VlcCompat.smali" || { echo "VlcCompat: player hook missing"; exit 1; }
+  ;;
+esac
+sed -i "s#player: VLC (libVLC [^)]*)#player: VLC (libVLC $LIBVLC_VERSION)#" "$WORK/src/smali/dinboxfix/VlcCompat.smali"
 
 echo "== 4/6 set version $VERSION_NAME ($VERSION_CODE)"
 sed -i "s/^  versionCode: .*/  versionCode: $VERSION_CODE/; s/^  versionName: .*/  versionName: $VERSION_NAME/" "$WORK/src/apktool.yml"
