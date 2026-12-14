@@ -39,7 +39,7 @@ git-ignored. Then the script:
    `patch/Favs.java`, `patch/FavsProvider.java`, `patch/Updater.java`, `patch/Dialogs.java` and
    `patch/Menus.java`; the page script is `patch/favs.js`
    (`assets/dinboxfix/favs.js` in the APK).
-4. Sets versionCode 2060124 and versionName 2.6.1-fix12.
+4. Sets versionCode 2060125 and versionName 2.6.1-fix12 (2060124 was the first fix12 build; films failed).
 5. Rebuilds with apktool.
 6. Zipaligns and signs with v1, v2 and v3 signatures.
 

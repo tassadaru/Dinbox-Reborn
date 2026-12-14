@@ -301,11 +301,11 @@ public final class M3Player implements fp1 {
                     Log.i(TAG, "track " + (type == C.TRACK_TYPE_AUDIO ? "audio" : type == C.TRACK_TYPE_VIDEO ? "video" : type == C.TRACK_TYPE_TEXT ? "text" : "type " + type)
                             + ": " + f.sampleMimeType + (type == C.TRACK_TYPE_AUDIO ? ", " + f.channelCount + " ch, " + f.sampleRate + " Hz" : "")
                             + (type == C.TRACK_TYPE_VIDEO ? ", " + f.width + "x" + f.height + ", " + f.frameRate + " fps" : "")
-                            + ", lang=" + f.language + (g.isTrackSupported(t) ? "" : " (not playable here)") + (g.isTrackSelected(t) ? "  <- playing" : ""));
+                            + ", lang=" + f.language + (!g.isTrackSupported(t, true) ? " (not playable here)" : g.isTrackSupported(t, false) ? "" : " (beyond the declared decoder limits, trying anyway)") + (g.isTrackSelected(t) ? "  <- playing" : ""));
                 }
                 if (type == C.TRACK_TYPE_AUDIO || type == C.TRACK_TYPE_VIDEO) {
                     groups[type]++;
-                    for (int t = 0; t < g.length; t++) if (g.isTrackSupported(t)) { usable[type]++; break; }
+                    for (int t = 0; t < g.length; t++) if (g.isTrackSupported(t, true)) { usable[type]++; break; }
                 }
             }
             if (groups[C.TRACK_TYPE_VIDEO] > 0 && usable[C.TRACK_TYPE_VIDEO] == 0 && ExoPlay.m3Unplayable("no playable video track")) return;
@@ -358,7 +358,7 @@ public final class M3Player implements fp1 {
             int idx = list.size();
             list.add(g);
             for (int t = 0; t < g.length; t++) {
-                if (!g.isTrackSupported(t)) continue;
+                if (!g.isTrackSupported(t, true)) continue;
                 String label = label(g.getTrackFormat(t), type);
                 if (type == C.TRACK_TYPE_AUDIO) { aLabels.add(label); aIdx.add(idx); if (g.isSelected()) aSel = idx; }
                 else { tLabels.add(label); tIdx.add(idx); if (g.isSelected()) tSel = idx; }
@@ -427,7 +427,7 @@ public final class M3Player implements fp1 {
                 for (Tracks.Group g : x.getCurrentTracks().getGroups()) {
                     if (g.getType() != C.TRACK_TYPE_AUDIO) continue;
                     list.add(g);
-                    for (int t = 0; t < g.length; t++) if (g.isTrackSupported(t)) { candidates++; if (g.getTrackFormat(t).channelCount <= 0) unknown++; }
+                    for (int t = 0; t < g.length; t++) if (g.isTrackSupported(t, true)) { candidates++; if (g.getTrackFormat(t).channelCount <= 0) unknown++; }
                 }
                 if (candidates <= 1) return;
                 if ((cur == null || unknown > 0) && ++tries < 6) { main.postDelayed(this, 1000); return; }
@@ -448,9 +448,9 @@ public final class M3Player implements fp1 {
                         int[] key = {eff, (pass || chs <= caps.maxPcm) ? 1 : 0, pass ? 1 : 0, isCur ? 1 : 0};
                         String l = f.language == null ? "" : f.language.toLowerCase(Locale.ROOT);
                         if ("und".equals(l)) l = "";
-                        boolean ok = g.isTrackSupported(t) && (base.length() == 0 || l.length() == 0 || l.equals(base));
+                        boolean ok = g.isTrackSupported(t, true) && (base.length() == 0 || l.length() == 0 || l.equals(base));
                         Log.i(TAG, "audio track: " + f.sampleMimeType + ", " + f.channelCount + " ch, lang=" + f.language + (isCur ? "  <- playing" : "")
-                                + (g.isTrackSupported(t) ? " -> reaches the speakers as " + eff + " ch" + (pass ? " (passthrough)" : "") : " (not playable)"));
+                                + (g.isTrackSupported(t, true) ? " -> reaches the speakers as " + eff + " ch" + (pass ? " (passthrough)" : "") : " (not playable)"));
                         if (isCur) curGroup = g;
                         if (!ok) continue;
                         if (bestKey == null || greater(key, bestKey)) { bestKey = key; best = g; }

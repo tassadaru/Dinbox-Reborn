@@ -1,0 +1,10 @@
+-injars IN.jar
+-outjars OUT.jar
+-libraryjars aj/android-36/android.jar
+-target 7
+-dontshrink
+-dontoptimize
+-dontwarn
+-dontnote
+-ignorewarnings
+-dontobfuscate

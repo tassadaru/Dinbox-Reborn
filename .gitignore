@@ -5,7 +5,7 @@
 *.ab
 *original*.apk
 # Downloaded build tools / local outputs
-tools/
+/tools/
 installer/platform-tools/
 installer/logs/
 *.idsig

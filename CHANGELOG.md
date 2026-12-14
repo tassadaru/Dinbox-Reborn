@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix12 | 2060124 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
+| fix12 | 2060125 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
 | fix11 | 2060122 | **9482754** | 11 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
@@ -24,9 +24,18 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix12 (versionCode 2060124) - 14 Dec 2026 - latest release
+## 2.6.1-fix12 (versionCode 2060125) - 14 Dec 2026 - latest release
 Download: [Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) · Downloader code **4686929**
 Also contains everything from fix1 to fix11 (below).
+
+* **Films (VOD) play again (rebuilt 14 Dec, versionCode 2060124 → 2060125 so the in-app updater offers it):**
+  the first fix12 build failed on films and kept retrying. Two causes: (1) some films report a nonsense frame
+  rate (90000 fps), Media3 marks such a track "exceeds the decoder's declared limits", and `M3Player` counted that
+  as unplayable and switched to VLC; it now uses `isTrackSupported(i, true)` like its track selector (which already
+  allows exceeding capabilities); (2) libVLC 3.7.8's Java 11 classes use nest-based private access (inner classes
+  calling each other's private members), which ART refuses (`IllegalAccessError` in `AWindow`), so VLC could not
+  start; `patch/libvlc/tools/NestFix.java` (in `scripts/build-libvlc.sh`) opens those 18 fields and 30 methods to
+  the package, as Java 8 compilers did. Audit of the built APK: no cross-class private access left in libVLC or Media3.
 
 * **Media3 1.11.1 (current ExoPlayer) as the main player on Android 8+** (`dinboxfix.M3Player`, in
   `classes2.dex` = `patch/media3/classes2.dex`, rebuilt by `scripts/build-media3.sh` from the GitHub

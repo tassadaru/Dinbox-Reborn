@@ -573,7 +573,8 @@ stream and gives every further one its own sample queue (all languages in the me
 shutterListener, new rx0$d())` first: on Android 8+ it creates `dinboxfix.M3Player` by reflection; null →
 Dinbox's `w10` as before. `ExoPlay.keepPlayer()` replaces `instance-of w10` so the Media3 player is kept.
 
-**M3Player** (implements `fp1`): `setPlayer(null)` + `setKeepContentOnPlayerReset(true)` on Dinbox's
+**M3Player** (implements `fp1`; a track counts as playable with `isTrackSupported(i, true)`, i.e. also when it
+exceeds the decoder's declared limits, as the track selector allows: some films report 90000 fps): `setPlayer(null)` + `setKeepContentOnPlayerReset(true)` on Dinbox's
 PlayerView, Media3 renders into its `SurfaceView`; the `exo_shutter` view is shown at a new channel and hidden
 at the first frame (not during a reconnect). Track selector: exceed renderer capabilities, no tunnelling,
 non-seamless adaptiveness, mixed-MIME adaptiveness from Dinbox's resource; renderers with decoder fallback;
@@ -605,6 +606,10 @@ Dinbox 2.6.1 ships libVLC 3.0.15 (a slightly customised build). fix12 replaces i
   interfaces `zu1` implements are unchanged. Only `MediaPlayer(ILibVLC, String)` is gone →
   `dinboxfix.VlcCompat.newPlayer()` (+ `media()` before `setMedia`, deinterlace as media options).
   `org/videolan/R$id|layout|color|string` (`patch/libvlc/R/`) give libVLC's resource names Dinbox's existing ids.
+* Java 11 nest access: libVLC's inner classes use each other's private members directly (allowed by the JVM since
+  Java 11, refused by ART with `IllegalAccessError`). `patch/libvlc/tools/NestFix.java` (run by
+  `scripts/build-libvlc.sh` after ProGuard) makes every private member used from another class package-private
+  and turns `invokespecial` calls to such methods into `invokevirtual`; 18 fields and 30 methods in 3.7.8.
 * libVLC 4.0 (`4.0.0-eap*`) is an early-access preview with a new track API (`getTracks`/`selectTrack`,
   no `TrackDescription`, no `getCurrentVideoTrack`); it is not in fix12. The work for it is on branch `vlc4`:
   adapter `dinboxfix.Vlc4` (libVLC 3 track calls → libVLC 4 track API, string track IDs ↔ stable numbers,

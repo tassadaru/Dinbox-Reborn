@@ -1,4 +1,4 @@
-**Dinbox Reborn 2.6.1-fix12: ExoPlayer nou (Media3), imaginea rămâne pe ecran când transmisia se oprește, fără sacadări** · versionCode 2060124 · 14 dec. 2026 · stare: cea mai nouă
+**Dinbox Reborn 2.6.1-fix12: ExoPlayer nou (Media3), imaginea rămâne pe ecran când transmisia se oprește, fără sacadări** · versionCode 2060125 · 14 dec. 2026 · stare: cea mai nouă
 
 ## Cod Downloader / Downloader code: **4686929**
 
@@ -11,6 +11,7 @@
 Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **4686929** și apasă **Go**, apoi **Install**.
 
 ### Nou în fix12
+* **Filmele (VOD) merg din nou.** Prima versiune fix12 nu putea reda filmele și reîncerca la nesfârșit; această reconstruire (numărul de versiune 2060125) o repară, iar aplicația o oferă ca actualizare.
 * **Player nou: ExoPlayer de ultimă generație (Media3 1.11.1)** în loc de ExoPlayer 2.14.1 din 2021, pe Android 8 și mai nou (Fire OS 7/8, boxe Android TV): cinci ani de îmbunătățiri pentru live HLS, decodare, sunet și refacerea după erori. Toate reparațiile anterioare rămân (toate pistele audio, cel mai bun sunet pentru boxe, formatul imaginii, rata cadrelor, numărătoarea la flux gol, trecerea la VLC). Dispozitivele mai vechi păstrează vechiul ExoPlayer.
 * **VLC nou: libVLC 3.7.8 (VLC 3.0.25)**, pachetul oficial VideoLAN, în loc de VLC 3.0.15: zece versiuni de reparații pentru decodare, sunet și transmisii live. VLC rămâne rezerva pentru canalele pe care ExoPlayer nu le poate reda. Aplicația are acum doar versiunile ARM folosite de toate Fire TV și boxele Android TV, deci e mai mică (53 MB în loc de 85 MB).
 * **Imaginea rămâne pe ecran.** Când un canal care rula se oprește (furnizorul întrerupe transmisia pentru câteva clipe, legătura cade sau imaginea se blochează mai mult de 6 secunde), ultima imagine rămâne în loc de un ecran negru.
@@ -43,7 +44,7 @@ Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Dow
 * Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
 * Activează pe televizor setările *Match frame rate* și *Surround sound*: vezi [tabelul de setări](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#setari).
 
-SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `4a72ade28ba782078fd72ddd01c22b5f88d309ff4982144709895ff251a06f5d`
+SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `93373a0d6511ae689aa5bd2b78f307d01298a4b193f73aedc8f8728eab322fb5`
 
 Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#istoric)
 
@@ -58,6 +59,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4686929** and press **Go**, then **Install**.
 
 ### New in fix12
+* **Films (VOD) play again.** The first fix12 build could not play films and kept retrying; this rebuild (version number 2060125) fixes it, and the app offers it as an update.
 * **New player: the current ExoPlayer (Media3 1.11.1)** instead of the 2021 ExoPlayer 2.14.1, on Android 8 and newer (Fire OS 7/8, Android TV boxes): five years of improvements to live HLS, decoding, sound and error recovery. Every earlier fix stays (all audio tracks, best sound for your speakers, aspect ratio, frame rate, empty-stream countdown, switch to VLC). Older devices keep the old ExoPlayer.
 * **New VLC: libVLC 3.7.8 (VLC 3.0.25)**, VideoLAN's official package, instead of VLC 3.0.15: ten releases of fixes for decoding, sound and live streams. VLC stays the fallback for channels ExoPlayer can't play. The app now carries only the ARM versions used by every Fire TV and Android TV box, so it is smaller (53 MB instead of 85 MB).
 * **The picture stays on screen.** When a channel that was playing stops (the provider briefly interrupts the broadcast, the connection drops, or the picture is stuck for more than 6 seconds), the last picture stays instead of a black screen.
@@ -90,8 +92,8 @@ On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app
 * Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.
 * Turn on your TV's *Match frame rate* and *Surround sound* settings: see the [settings table](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound).
 
-SHA-256 of `Dinbox-2.6.1-fix12.apk`: `4a72ade28ba782078fd72ddd01c22b5f88d309ff4982144709895ff251a06f5d`
+SHA-256 of `Dinbox-2.6.1-fix12.apk`: `93373a0d6511ae689aa5bd2b78f307d01298a4b193f73aedc8f8728eab322fb5`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
 
-<!-- dinbox-reborn-update versionCode=2060124 sha256=4a72ade28ba782078fd72ddd01c22b5f88d309ff4982144709895ff251a06f5d -->
+<!-- dinbox-reborn-update versionCode=2060125 sha256=93373a0d6511ae689aa5bd2b78f307d01298a4b193f73aedc8f8728eab322fb5 -->
