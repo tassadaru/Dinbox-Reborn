@@ -31,7 +31,7 @@ Already have Dinbox Reborn? Just install the new version the same way: it goes o
 
 | Version | Downloader code | Download (click to save the APK) | What's in it |
 |---|---|---|---|
-| **2.6.1-fix12: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | When the stream stops, the picture stays on screen instead of going black, with a clear message in the middle (Romanian and English) that also shows the retries; asks the provider for a fresh link at once and retries every 3 seconds for up to a minute; plus everything from fix11 |
+| **2.6.1-fix12: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | New ExoPlayer (Media3 1.11.1) on Android 8+; exact frame rate, no stutter; when the stream stops, the picture stays on screen instead of going black, with a clear message in the middle (Romanian and English) that also shows the retries; asks the provider for a fresh link at once and retries every 3 seconds for up to a minute; plus everything from fix11 |
 | 2.6.1-fix11: stable | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites kept on the TV (the TV decides, your provider account follows) and follow channels when the provider changes its list; hold OK to add/remove on any list; your own order (list, name, date, custom); instant lists; favourites backup from a PC; empty-stream countdown; version on the start screen; automatic update from GitHub; plus everything from fix10 |
 | 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio that works with both players (Fit, Zoom, Fill, 16:9, 4:3), Fit by default and remembered; no access to media files; plus everything from fix9: all audio tracks in the menu, VLC for channels ExoPlayer can't play, best audio track, frame-rate matching, Dolby passthrough |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Aspect-ratio options don't work properly (fixed in fix10) |
@@ -95,7 +95,14 @@ The exact menu names vary a little between models. *Stereo* / *Never* for surrou
 Newest first. Each version contains everything from the versions below it.
 
 <a name="fix12"></a>
-### fix12 (latest): the picture stays on screen when the stream stops
+### fix12 (latest): new ExoPlayer (Media3), the picture stays on screen when the stream stops
+
+* **New player: the current ExoPlayer (Media3 1.11.1)** instead of the 2021 ExoPlayer 2.14.1, on
+  Android 8 and newer (Fire OS 7/8, Android TV boxes). Five years of improvements to live HLS, decoding,
+  sound and error recovery. Every earlier fix stays: all audio tracks, the best sound for your speakers,
+  aspect ratio, frame rate, the empty-stream countdown, and the switch to VLC for channels ExoPlayer
+  can't play. Older devices (or if Media3 doesn't start) keep the old ExoPlayer. VLC stays the version
+  inside the app.
 
 * **No more black screen.** When a channel that was playing stops (the provider briefly interrupts
   the broadcast, the connection drops, or the picture is stuck for more than 6 seconds), the last

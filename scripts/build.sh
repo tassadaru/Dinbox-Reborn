@@ -55,6 +55,13 @@ patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0011-local-favourites.
 patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0012-self-update.diff"
 patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0013-frozen-stream-reconnect.diff"
 
+echo "== 3b/6 Media3 player (patch/media3/classes2.dex -> smali_classes2)"
+mkdir -p "$WORK/m3" && cp "$ROOT/patch/media3/classes2.dex" "$WORK/m3/classes.dex"
+(cd "$WORK/m3" && rm -f m3.apk && zip -q m3.apk classes.dex)
+java -jar "$APKTOOL" d -r -f -o "$WORK/m3/out" "$WORK/m3/m3.apk" >/dev/null
+rm -rf "$WORK/src/smali_classes2" && mv "$WORK/m3/out/smali" "$WORK/src/smali_classes2"
+grep -rl "Ldfxroot/" "$WORK/src/smali_classes2" | xargs -r sed -i 's#Ldfxroot/#L#g'
+
 echo "== 4/6 set version $VERSION_NAME ($VERSION_CODE)"
 sed -i "s/^  versionCode: .*/  versionCode: $VERSION_CODE/; s/^  versionName: .*/  versionName: $VERSION_NAME/" "$WORK/src/apktool.yml"
 

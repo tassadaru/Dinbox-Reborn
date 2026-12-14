@@ -1,0 +1,98 @@
+diff --git a/libraries/common/src/main/java/androidx/media3/common/C.java b/libraries/common/src/main/java/androidx/media3/common/C.java
+index afd01e9..f222245 100644
+--- a/libraries/common/src/main/java/androidx/media3/common/C.java
++++ b/libraries/common/src/main/java/androidx/media3/common/C.java
+@@ -114,7 +114,7 @@ public final class C {
+    */
+   @UnstableApi
+   public static final int SUGGESTED_MAX_IPC_SIZE =
+-      SDK_INT >= 30 ? IBinder.getSuggestedMaxIpcSizeBytes() : 64 * 1024;
++      64 * 1024; // Dinbox Reborn: constant, so the dex also loads on Android 5-6
+ 
+   /**
+    * Types of crypto implementation. May be one of {@link #CRYPTO_TYPE_NONE}, {@link
+diff --git a/libraries/datasource/src/main/java/androidx/media3/datasource/DefaultHttpDataSource.java b/libraries/datasource/src/main/java/androidx/media3/datasource/DefaultHttpDataSource.java
+index 7f84d27..07d241d 100644
+--- a/libraries/datasource/src/main/java/androidx/media3/datasource/DefaultHttpDataSource.java
++++ b/libraries/datasource/src/main/java/androidx/media3/datasource/DefaultHttpDataSource.java
+@@ -809,7 +809,7 @@ public class DefaultHttpDataSource extends BaseDataSource implements HttpDataSou
+   @SuppressWarnings("deprecation") // Using deprecated method on API<36
+   private static long getCurrentThreadId() {
+     Thread thread = Thread.currentThread();
+-    return SDK_INT < 36 ? thread.getId() : thread.threadId();
++    return thread.getId();
+   }
+ 
+   private static class NullFilteringHeadersMap extends ForwardingMap<String, List<String>> {
+diff --git a/libraries/datasource/src/main/java/androidx/media3/datasource/HttpUtil.java b/libraries/datasource/src/main/java/androidx/media3/datasource/HttpUtil.java
+index 737fe47..23c5794 100644
+--- a/libraries/datasource/src/main/java/androidx/media3/datasource/HttpUtil.java
++++ b/libraries/datasource/src/main/java/androidx/media3/datasource/HttpUtil.java
+@@ -187,6 +187,6 @@ public final class HttpUtil {
+         }
+       }
+     }
+-    return cookies.toString().stripTrailing();
++    String s = cookies.toString(); int e = s.length(); while (e > 0 && Character.isWhitespace(s.charAt(e - 1))) e--; return s.substring(0, e);
+   }
+ }
+diff --git a/libraries/exoplayer_hls/src/main/java/androidx/media3/exoplayer/hls/HlsSampleStreamWrapper.java b/libraries/exoplayer_hls/src/main/java/androidx/media3/exoplayer/hls/HlsSampleStreamWrapper.java
+index b374781..87240d0 100644
+--- a/libraries/exoplayer_hls/src/main/java/androidx/media3/exoplayer/hls/HlsSampleStreamWrapper.java
++++ b/libraries/exoplayer_hls/src/main/java/androidx/media3/exoplayer/hls/HlsSampleStreamWrapper.java
+@@ -131,6 +131,8 @@ import org.checkerframework.checker.nullness.qual.RequiresNonNull;
+   public static final int SAMPLE_QUEUE_INDEX_NO_MAPPING_FATAL = -2;
+   public static final int SAMPLE_QUEUE_INDEX_NO_MAPPING_NON_FATAL = -3;
+ 
++  private int dinboxFirstAudioId = -1;
++
+   private static final Set<Integer> MAPPABLE_TYPES =
+       Collections.unmodifiableSet(
+           new HashSet<>(
+@@ -1196,7 +1198,14 @@ import org.checkerframework.checker.nullness.qual.RequiresNonNull;
+   @Override
+   public TrackOutput track(int id, int type) {
+     @Nullable TrackOutput trackOutput = null;
+-    if (MAPPABLE_TYPES.contains(type)) {
++    // Dinbox Reborn: the first audio stream keeps the type-mapped queue (variant switching works as
++    // before); every further audio stream (per-PID IDs from TsExtractor) gets its own queue and track.
++    boolean extraAudio = false;
++    if (type == C.TRACK_TYPE_AUDIO && id >= 0x10000) {
++      if (dinboxFirstAudioId == -1) dinboxFirstAudioId = id;
++      extraAudio = id != dinboxFirstAudioId;
++    }
++    if (MAPPABLE_TYPES.contains(type) && !extraAudio) {
+       // Track types in MAPPABLE_TYPES are handled manually to ignore IDs.
+       trackOutput = getMappedTrackOutput(id, type);
+     } else /* non-mappable type track */ {
+diff --git a/libraries/extractor/src/main/java/androidx/media3/extractor/ts/TsExtractor.java b/libraries/extractor/src/main/java/androidx/media3/extractor/ts/TsExtractor.java
+index 4f27e9b..55cae29 100644
+--- a/libraries/extractor/src/main/java/androidx/media3/extractor/ts/TsExtractor.java
++++ b/libraries/extractor/src/main/java/androidx/media3/extractor/ts/TsExtractor.java
+@@ -680,6 +680,15 @@ public final class TsExtractor implements Extractor {
+   }
+ 
+   /** Parses Program Map Table. */
++  private static boolean isAudioStreamType(int t) {
++    switch (t) {
++      case 3: case 4: case 15: case 17: case 129: case 135: case 130: case 138: case 172:
++        return true;
++      default:
++        return false;
++    }
++  }
++
+   private class PmtReader implements SectionPayloadReader {
+ 
+     private static final int TS_PMT_DESC_REGISTRATION = 0x05;
+@@ -790,7 +799,9 @@ public final class TsExtractor implements Extractor {
+         }
+         remainingEntriesLength -= esInfoLength + 5;
+ 
+-        int trackId = mode == MODE_HLS ? streamType : elementaryPid;
++        // Dinbox Reborn: in HLS mode every audio stream gets its own ID (per PID), so that all audio
++        // languages of a channel reach the player instead of only the lowest PID of each type.
++        int trackId = mode == MODE_HLS ? (isAudioStreamType(streamType) ? 0x10000 + elementaryPid : streamType) : elementaryPid;
+         if (trackIds.get(trackId)) {
+           continue;
+         }

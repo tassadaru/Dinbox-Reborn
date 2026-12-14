@@ -553,3 +553,39 @@ median); `FrameRate.snapExact` maps it within 0.03 % to 23.976/24/25/29.97/30/50
 then falls back to the stream info (`Format.frameRate`) and the frame-count measurement as before. The
 listener is removed afterwards and the previous one kept. Log: `frame rate X fps from the frame timestamps`.
 
+## 17. fix12: Media3 1.11.1 as the main player (`dinboxfix.M3Player`, `patch/media3/`)
+
+**Why.** Dinbox ships ExoPlayer 2.14.1 (June 2021), obfuscated inside the app, so it can't be swapped in place.
+Media3 (the current ExoPlayer) is added next to it as `classes2.dex`; the old one stays for older devices.
+
+**Build** (`scripts/build-media3.sh`, output `patch/media3/classes2.dex`; `scripts/build.sh` step 3b turns it
+into `smali_classes2`): GitHub sources of androidx/media 1.11.1 + Guava 33.3.1 (Google's Maven isn't
+reachable from the build environment), `javac --release 8 -implicit:class` from `patch/M3Player.java`
+(about 2 700 classes), ProGuard 7.6.1 `-target 7` (lambdas, default/static interface methods; ART has no
+LambdaMetafactory), `tools/Strip.java` (drops class-retention annotations; `Comparator.comparing`,
+`Function.identity`, `Collector.of` → `dinboxfix.J8`), dx `--min-sdk-version=21` → dex 035, about 3.7 MB.
+Source changes (`media3-1.11.1-dinbox.diff`): TsExtractor in HLS mode gives each audio PID its own track ID
+(stream types 3, 4, 15, 17, 129, 130, 135, 138, 172), HlsSampleStreamWrapper maps only the first audio
+stream and gives every further one its own sample queue (all languages in the menu, as fix9 did for
+2.14); `C.SUGGESTED_MAX_IPC_SIZE` constant; `String.stripTrailing`/`Thread.threadId` replaced.
+
+**Hook.** `rx0.B("exoplayer")` calls `ExoPlay.newExo(playerView, stateListener, hwAccel, mixedMime,
+shutterListener, new rx0$d())` first: on Android 8+ it creates `dinboxfix.M3Player` by reflection; null →
+Dinbox's `w10` as before. `ExoPlay.keepPlayer()` replaces `instance-of w10` so the Media3 player is kept.
+
+**M3Player** (implements `fp1`): `setPlayer(null)` + `setKeepContentOnPlayerReset(true)` on Dinbox's
+PlayerView, Media3 renders into its `SurfaceView`; the `exo_shutter` view is shown at a new channel and hidden
+at the first frame (not during a reconnect). Track selector: exceed renderer capabilities, no tunnelling,
+non-seamless adaptiveness, mixed-MIME adaptiveness from Dinbox's resource; renderers with decoder fallback;
+`VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF`. Links: `file:///` progressive, `.m3u8` HLS (chunkless), other
+progressive TS (`setTsExtractorFlags(9)`); HTTP via DefaultHttpDataSource (cross-protocol redirects, no
+user agent, as Dinbox). Events → Dinbox state codes (1, 2, 3, 5; 3/4 for paused/playing), audio and
+subtitle lists with ExoPlayer's track-name strings from Dinbox's resources, `f(i)`/`j(i)` as
+TrackSelectionOverride. Video size → `AspectRatioFrameLayout.setAspectRatio` (→ `Aspect.ratio`). Errors:
+"could not identify any tags" → empty-stream countdown; HTTP status → `ExoPlay.Reconnect` (code); 3xxx–5xxx
+(parsing, decoding, audio) or no playable audio/video track → VLC; `BEHIND_LIVE_WINDOW` → seek to live and
+prepare; otherwise Reconnect, then the portal. Exact frame rate: Media3 `VideoFrameMetadataListener`, same
+steady-run method as `ExoPlay.Pts`, fallback to `Format.frameRate` after 8 s → `FrameRate.apply`. Audio:
+same scoring as ExoPlayer 2.14 path (`ExoPlay.Caps`) unless a track was picked in the menu.
+Logs: `player: Media3 (ExoPlayer 1.11.1)`, `Media3 state N`, `Media3 error CODE (NAME)`.
+

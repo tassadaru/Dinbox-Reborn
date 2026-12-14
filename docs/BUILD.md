@@ -30,7 +30,9 @@ git-ignored. Then the script:
    `0003-vlc-framerate.diff`, `0004-framerate-detection.diff`, `0005-audio-passthrough.diff`,
    `0006-surround-track.diff`, `0007-audiotrack-displaymode.diff`, `0008-exoplayer-main-vlc-fallback.diff`,
    `0009-hls-audio-tracks-vlc-fallback-fix.diff`, `0010-aspect-ratio-no-storage.diff`,
-   `0011-local-favourites.diff`, `0012-self-update.diff` and `0013-frozen-stream-reconnect.diff`. The Java sources of the added classes are `patch/FrameRate.java`,
+   `0011-local-favourites.diff`, `0012-self-update.diff` and `0013-frozen-stream-reconnect.diff`, then
+   adds `patch/media3/classes2.dex` (Media3 + `dinboxfix.M3Player`, rebuilt by `scripts/build-media3.sh`)
+   as `smali_classes2`. The Java sources of the added classes are `patch/FrameRate.java`,
    `patch/AudioTracks.java`, `patch/ExoPlay.java`, `patch/HlsTracks.java`, `patch/Aspect.java`,
    `patch/Favs.java`, `patch/FavsProvider.java`, `patch/Updater.java`, `patch/Dialogs.java` and
    `patch/Menus.java`; the page script is `patch/favs.js`

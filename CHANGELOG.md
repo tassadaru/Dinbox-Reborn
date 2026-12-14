@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix12 | 2060124 | *soon* | 13 Dec 2026 | **latest** | ExoPlayer, VLC fallback |
+| fix12 | 2060124 | *soon* | 14 Dec 2026 | **latest** (Media3 1.11.1 on Android 8+) | ExoPlayer, VLC fallback |
 | fix11 | 2060122 | **9482754** | 11 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
@@ -24,10 +24,25 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix12 (versionCode 2060124) - 13 Dec 2026 - latest release
+## 2.6.1-fix12 (versionCode 2060124) - 14 Dec 2026 - latest release
 Download: [Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) · Downloader code *soon*
 Also contains everything from fix1 to fix11 (below).
 
+* **Media3 1.11.1 (current ExoPlayer) as the main player on Android 8+** (`dinboxfix.M3Player`, in
+  `classes2.dex` = `patch/media3/classes2.dex`, rebuilt by `scripts/build-media3.sh` from the GitHub
+  sources of androidx/media 1.11.1 and Guava 33.3.1; lambdas backported with ProGuard 7.6.1, a few Java 8
+  static interface calls redirected to `dinboxfix.J8`, dexed for Android 5+). `rx0.B("exoplayer")` asks
+  `ExoPlay.newExo()`; on Android < 8 or any start failure Dinbox's ExoPlayer 2.14.1 (`w10`) is used as before.
+  M3Player implements Dinbox's player interface (`fp1`): renders into Dinbox's PlayerView surface, state
+  codes, audio/subtitle menus, seek/pause, error reports; HLS links with chunkless preparation, TS links
+  with flags 9. All fixes are kept: `media3-1.11.1-dinbox.diff` gives every HLS audio language its own
+  track (as fix9 did for 2.14), Aspect via `AspectRatioFrameLayout.setAspectRatio`, best audio for the
+  output (`ExoPlay.Caps`), exact frame rate from Media3's `VideoFrameMetadataListener`, Media3's own
+  frame-rate hint off, frozen picture/fresh link (`ExoPlay.Reconnect`), empty-stream countdown and VLC
+  fallback (`ExoPlay.m3Error`, errors 3xxx–5xxx or no playable audio/video), "behind live window" jumps
+  back to live. Subtitles are drawn in a simple text line. VLC (libVLC 3.0.15) is unchanged: newer libVLC
+  builds are only published on Maven Central. Tested 14 Dec on two Fire TV Sticks 4K (Fire OS 8): live
+  HLS 1080p25 with two audio languages, 50 Hz, aspect, audio menu.
 * **Frozen picture instead of a black screen** (`patch/0013-frozen-stream-reconnect.diff`, class
   `dinboxfix.ExoPlay$Reconnect`). When a channel that has played stops - an HTTP status from the
   provider's stream server (seen: 402 on every stream of the account at once), a network error, or

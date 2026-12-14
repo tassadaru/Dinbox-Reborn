@@ -144,6 +144,63 @@ public final class ExoPlay {
         }
     }
 
+    // ---------------------------------------------------------------- Media3 player (fix12)
+
+    /** M3Player: playback state 1-4 (main thread). */
+    static void m3State(Object m3, int state) {
+        Log.i(TAG, "Media3 state " + state + " (1 idle, 2 buffering, 3 ready, 4 ended)");
+        Reconnect.state(m3, state);
+        if (state == 3) Empty.playing();
+    }
+
+    /**
+     * M3Player: an error. kind 0 = the provider sent an empty playlist, 1 = a format/decoder problem
+     * (VLC takes over), 2 = network or provider (freeze, message, fresh link). True = handled here.
+     */
+    static boolean m3Error(Object m3, int kind, int httpCode, String why) {
+        try {
+            Log.w(TAG, "Media3 error (" + (kind == 0 ? "empty stream" : kind == 1 ? "format" : "stream") + "): " + why);
+            if (kind == 0) return Empty.failed();
+            if (kind == 1) {
+                if (Reconnect.active) Reconnect.cancel("format problem");
+                return toVlc(why);
+            }
+            return Reconnect.failedCode(m3, httpCode);
+        } catch (Throwable t) {
+            Log.w(TAG, "Media3 error handling failed", t);
+            return false;
+        }
+    }
+
+    /** M3Player: a track list that has audio or video nothing can play -> VLC. */
+    static boolean m3Unplayable(String why) { return toVlc(why); }
+
+    /** M3Player: the exact frame rate from the frame timestamps. */
+    static void m3FrameRate(SurfaceView view, float exact) {
+        float fps = FrameRate.snapExact(exact);
+        Log.i(TAG, "frame rate " + exact + " fps from the frame timestamps (Media3)" + (fps > 0f ? " -> " + fps : " - not a standard rate"));
+        if (fps > 0f) FrameRate.apply(view, fps);
+    }
+
+    /** rx0.B("exoplayer"): keep the current player object (old ExoPlayer or Media3) instead of recreating it. */
+    public static boolean keepPlayer(Object p) {
+        return p instanceof w10 || (p != null && "dinboxfix.M3Player".equals(p.getClass().getName()));
+    }
+
+    /** rx0.B("exoplayer"): Media3 player on Android 8+, else (or if it fails) Dinbox's ExoPlayer 2.14. */
+    public static Object newExo(PlayerView pv, Object stateListener, int hw, boolean mixedMime, Object shutterListener, Object mediaNotSupported) {
+        if (Build.VERSION.SDK_INT >= 26 && !"0".equals(System.getProperty("dinboxfix.media3"))) {
+            try {
+                Object m = Class.forName("dinboxfix.M3Player").getConstructors()[0].newInstance(pv, stateListener, hw, mixedMime, shutterListener, mediaNotSupported);
+                Log.i(TAG, "player: Media3 (ExoPlayer 1.11.1)");
+                return m;
+            } catch (Throwable t) {
+                Log.w(TAG, "Media3 player could not start - using ExoPlayer 2.14", t);
+            }
+        }
+        return null;
+    }
+
     // ---------------------------------------------------------------- empty stream (fix11)
 
     /** The provider answered with an HLS playlist that has no tags at all (just "#EXTM3U"): nothing to play. */
@@ -273,14 +330,14 @@ public final class ExoPlay {
         static long t0, lastTry;
         static String url;          // the link that was playing
         static String token;        // answer we wait for from favs.js
-        static w10 player;
+        static Object player;   // w10 (ExoPlayer 2.14) or M3Player (Media3): both keep the PlayerView in field 'a'
         static final Reconnect TICK = new Reconnect(0), STALL_NOTE = new Reconnect(1), STALL = new Reconnect(2), NOANSWER = new Reconnect(3);
         static final int PROVIDER = 1, CONNECTION = 2, STUCK = 3;
         private final int what;
         private Reconnect(int what) { this.what = what; }
 
         /** ExoPlayer state change (main thread). */
-        static void state(w10 w, int st) {
+        static void state(Object w, int st) {
             int prev = lastState;
             lastState = st;
             player = w;
@@ -304,9 +361,11 @@ public final class ExoPlay {
         static String stallUrl;
 
         /** A stream error that is not a format problem. True = handled here (no report to the portal). */
-        static boolean failed(w10 w, e00 e) {
+        static boolean failed(w10 w, e00 e) { return failedCode(w, httpCode(e)); }
+
+        /** A stream error with this HTTP status (0 = network / other). True = handled here. */
+        static boolean failedCode(Object w, int c) {
             player = w;
-            int c = httpCode(e);
             if (active) {
                 if (c > 0) code = c;
                 Log.i(TAG, "reconnect: try " + tries + " failed (" + (c > 0 ? "HTTP " + c : "connection") + "), next in "
@@ -373,7 +432,7 @@ public final class ExoPlay {
             }
         };
 
-        static View surfaceOf(w10 w) {
+        static View surfaceOf(Object w) {
             try {
                 Object pv = field(w, "a");
                 if (pv instanceof PlayerView) return ((PlayerView) pv).getVideoSurfaceView();
@@ -386,7 +445,7 @@ public final class ExoPlay {
         static final Runnable HIDE_STILL = new Runnable() { @Override public void run() { hideStill(); } };
 
         /** Copies what the video surface shows now (async, at most 0.4 s), then runs next. */
-        static void snapshot(w10 w, final Runnable next) {
+        static void snapshot(Object w, final Runnable next) {
             final View v = surfaceOf(w);
             if (v == null || v.getWidth() <= 0 || v.getHeight() <= 0) { next.run(); return; }
             try {
@@ -577,7 +636,7 @@ public final class ExoPlay {
             sawReady = false;
             lastGood = null;
             Object n = field(r, "n");
-            if (n instanceof w10) keepPicture((w10) n, false);   // a new channel starts from black, as before
+            if (n != null) keepPicture(n, false);   // a new channel starts from black, as before
         }
 
         static void stopped() {
@@ -589,7 +648,7 @@ public final class ExoPlay {
             MAIN.removeCallbacks(FRAME);
         }
 
-        static void keepPicture(w10 w, boolean on) {
+        static void keepPicture(Object w, boolean on) {
             try {
                 Object pv = field(w, "a");
                 if (pv instanceof PlayerView) ((PlayerView) pv).setKeepContentOnPlayerReset(on);
