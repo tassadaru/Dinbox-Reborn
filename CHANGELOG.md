@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix12 | 2060127 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
+| fix12 | 2060128 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
 | fix11 | 2060122 | **9482754** | 11 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
@@ -24,10 +24,20 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix12 (versionCode 2060127) - 15 Dec 2026 - latest release
+## 2.6.1-fix12 (versionCode 2060128) - 15 Dec 2026 - latest release
 Download: [Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) · Downloader code **4686929**
 Also contains everything from fix1 to fix11 (below).
 
+* **Smooth 4K on Fire TV smart TVs (build 2060128, 15 Dec):** 4K channels (HEVC 3840x2160, 50 fps) stuttered
+  badly on a Toshiba Fire TV (AFTBOXE1, Fire OS 7, MediaTek/MStar video chip). The frozen-picture copy
+  (`ExoPlay.Reconnect.FRAME`, `PixelCopy` every 2 s) goes through the TV's video chip there and held 4K video for about
+  a second (`vsyncbridge: render interval large than 200 ms`, frames flipped ~1 s late); Media3 then found its frames
+  more than 0.5 s late, dropped to the next keyframe and flushed the decoder about 1 s after every copy. HD was not
+  affected. New `dinboxfix.FrameCopy` (`patch/FrameCopy.java`) decides when to copy: no regular copies while the
+  video (Media3 `Player.getVideoSize`) is above 1920x1088; regular copies every 2 s only while each takes at most
+  300 ms (one slower copy stops them until the app restarts); one copy when a playing channel starts buffering
+  (state 3 → 2), so the frozen picture still works. Log: `frame copy: ...`. On the Toshiba, the same 4K channel
+  played with no decoder flushes and no held frames (before: one every 2 s).
 * **Highest quality (build 2060127, 15 Dec):** films looked much worse on Media3. The provider's HLS playlists state
   `FRAME-RATE=90000` (the 90 kHz clock); Media3 then rates every variant as exceeding the decoder's capabilities,
   which breaks quality selection. `HlsPlaylistParser` (in `media3-1.11.1-dinbox.diff`) now ignores frame rates

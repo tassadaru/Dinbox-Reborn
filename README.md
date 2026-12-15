@@ -141,6 +141,11 @@ De la cea mai nouă la cea mai veche. Fiecare versiune conține tot ce au cele d
   mesajul îți propune alt canal. Schimbarea canalului oprește reîncercările.
 * **Filmele (VOD) merg.** Prima variantă de fix12 (numărul de versiune 2060124) nu putea reda
   filmele; varianta 2060125 o repară, iar aplicația o oferă singură ca actualizare.
+* **4K fluid (varianta 2060128).** Canalele 4K nu mai sacadează pe televizoarele Fire TV (văzut pe un
+  Toshiba). Ca să păstreze ultima imagine pentru o întrerupere, Dinbox copia imaginea la fiecare 2
+  secunde; pe aceste televizoare copia oprea imaginea 4K cam o secundă. Acum imaginea 4K nu mai e
+  copiată cât rulează, ci doar când se oprește, așa că imaginea înghețată merge în continuare. HD-ul
+  nu era afectat.
 * **Cea mai bună calitate (varianta 2060127).** Canalele și filmele pornesc direct la cea mai bună
   calitate pe care o poate reda dispozitivul (înainte, ExoPlayer pornea uneori de jos). Valorile
   imposibile de cadre pe secundă trimise de unii furnizori (de exemplu 90000) sunt ignorate.
@@ -150,7 +155,7 @@ De la cea mai nouă la cea mai veche. Fiecare versiune conține tot ce au cele d
 * Aplicația e mai mică (53 MB în loc de 85 MB): conține doar variantele pentru procesoarele ARM,
   folosite de toate Fire TV-urile și boxele Android TV.
 * Testată pe Fire TV Stick 4K (Fire OS 8): canale live și 4K, filme, ambele limbi audio, formatul
-  imaginii, 50 Hz; sacadările au dispărut la testare.
+  imaginii, 50 Hz; sacadările au dispărut la testare. 4K verificat pe un televizor Toshiba Fire TV (Fire OS 7).
 
 <a name="favorite"></a>
 ### fix11: favorite pe televizor, OK ținut apăsat, ordinea ta
@@ -182,7 +187,7 @@ De la cea mai nouă la cea mai veche. Fiecare versiune conține tot ce au cele d
 * **Canal care trimite un flux gol:** în loc de *Connection error* fără sfârșit, o numărătoare
   reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e disponibil acum.
 * **Versiunea apare pe ecranul de start**, sub ID-ul de utilizator, de exemplu
-  *Dinbox Reborn 2.6.1-fix12 (2060127)*.
+  *Dinbox Reborn 2.6.1-fix12 (2060128)*.
 * **La pornire**, Dinbox: 1. verifică dacă e o versiune nouă pe GitHub; 2. încarcă lista de canale și
   vede ce s-a schimbat; 3. reîmprospătează favoritele. Dacă favoritele tale au fost afectate, un mesaj
   scurt îți spune.

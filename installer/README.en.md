@@ -311,7 +311,7 @@ Dinbox.
 
 * Dinbox opens and plays channels and films.
 * **The version** shows on the start screen, under the user ID: **Dinbox Reborn 2.6.1-fix12
-  (2060127)**. You can also see it in Fire TV **Settings > Applications > Manage Installed
+  (2060128)**. You can also see it in Fire TV **Settings > Applications > Manage Installed
   Applications > Dinbox** or Google TV / Android TV **Settings > Apps > Dinbox**.
 * No more slowdowns or freezes after long viewing.
 * **Motion is smooth:** when a channel starts, the TV switches to the right rate by itself (for

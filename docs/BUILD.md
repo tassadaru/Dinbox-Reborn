@@ -36,11 +36,11 @@ git-ignored. Then the script:
    downloaded from Maven Central to `tools/` and SHA-256-checked; Java part `patch/libvlc/libvlc-3.7.8.dex`,
    rebuilt by `scripts/build-libvlc.sh`). The Java sources of the added classes are `patch/FrameRate.java`,
    `patch/AudioTracks.java`, `patch/ExoPlay.java`, `patch/HlsTracks.java`, `patch/Aspect.java`,
-   `patch/Favs.java`, `patch/FavsProvider.java`, `patch/Updater.java`, `patch/Dialogs.java` and
-   `patch/Menus.java`; the page script is `patch/favs.js`
+   `patch/Favs.java`, `patch/FavsProvider.java`, `patch/Updater.java`, `patch/Dialogs.java`,
+   `patch/Menus.java` and `patch/FrameCopy.java`; the page script is `patch/favs.js`
    (`assets/dinboxfix/favs.js` in the APK).
-4. Sets versionCode 2060127 and versionName 2.6.1-fix12 (2060124: first fix12 build, films failed; 2060125: films fixed;
-   2060126: best-resolution mode; 2060127: highest quality).
+4. Sets versionCode 2060128 and versionName 2.6.1-fix12 (2060124: first fix12 build, films failed; 2060125: films fixed;
+   2060126: best-resolution mode; 2060127: highest quality; 2060128: smooth 4K, no regular frame copies above 1080p).
 5. Rebuilds with apktool.
 6. Zipaligns and signs with v1, v2 and v3 signatures.
 

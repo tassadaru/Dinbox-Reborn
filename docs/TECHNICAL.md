@@ -509,8 +509,15 @@ on one TV the first new link got another 402 and the portal waited 10 s more. Bl
    signal" message (cleared at state 3).
 3. **Frozen picture.** Tested 14 Dec: on Fire TV the video is already black when `onError` arrives
    (ExoPlayer releases the decoder before notifying), so `setKeepContentOnPlayerReset(true)` alone is not
-   enough. While a channel plays (state 3), `FRAME` copies the video `SurfaceView` every 2 s with
-   `PixelCopy` (API 24+, at most 960 px wide, two reused bitmaps: about 4 MB). When a cycle starts, the
+   enough. `FRAME` keeps a small copy of the video `SurfaceView` with `PixelCopy` (API 24+, at most 960 px
+   wide, two reused bitmaps: about 4 MB); since build 2060128 `dinboxfix.FrameCopy` decides when:
+   every 2 s while a channel plays (state 3) only if the video (Media3 `Player.getVideoSize`, read from
+   `M3Player.x`) is at most 1920x1088 and each copy takes at most 300 ms (one slower copy stops the regular
+   copies until the app restarts), plus one copy when a playing channel starts buffering (state 3 → 2,
+   unless the last copy is under 2.5 s old). Reason: on a Toshiba Fire TV (AFTBOXE1, MediaTek/MStar) the
+   copy goes through the TV's video chip and held 4K video for about a second; Media3 then dropped to the
+   next keyframe and flushed the decoder after every copy (a big stutter every 2 s). HD was not affected.
+   Log: `frame copy: ...`. When a cycle starts, the
    last copy (if under 10 s old and not all black) is shown in an `ImageView` added right above the
    video surface in its parent, scaled to it; without one, a copy is attempted then (at most 0.4 s
    before the first try). The copy is removed 0.6 s after the stream plays again, at once on a channel

@@ -1880,8 +1880,8 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$2$1.smali p13/smali/dinboxfix/Ex
 +.end method
 diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$2.smali p13/smali/dinboxfix/ExoPlay$Reconnect$2.smali
 --- p12/smali/dinboxfix/ExoPlay$Reconnect$2.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p13/smali/dinboxfix/ExoPlay$Reconnect$2.smali	2026-12-14 21:47:59.006639797 +0000
-@@ -0,0 +1,253 @@
++++ p13/smali/dinboxfix/ExoPlay$Reconnect$2.smali	2026-12-15 07:00:30.000000000 +0000
+@@ -0,0 +1,41 @@
 +.class Ldinboxfix/ExoPlay$Reconnect$2;
 +.super Ljava/lang/Object;
 +.source "ExoPlay.java"
@@ -1915,225 +1915,13 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$2.smali p13/smali/dinboxfix/ExoP
 +
 +# virtual methods
 +.method public run()V
-+    .locals 5
++    .locals 0
 +
 +    .prologue
 +    .line 406
-+    sget v0, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
++    invoke-static {p0}, Ldinboxfix/FrameCopy;->tick(Ljava/lang/Runnable;)V
 +
-+    const/4 v1, 0x3
-+
-+    if-ne v0, v1, :cond_0
-+
-+    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
-+
-+    if-nez v0, :cond_0
-+
-+    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Ljava/lang/Object;
-+
-+    if-nez v0, :cond_1
-+
-+    .line 432
-+    :cond_0
-+    :goto_0
 +    return-void
-+
-+    .line 407
-+    :cond_1
-+    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
-+
-+    move-result-object v0
-+
-+    const-wide/16 v2, 0x7d0
-+
-+    invoke-virtual {v0, p0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
-+
-+    .line 408
-+    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
-+
-+    if-nez v0, :cond_0
-+
-+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
-+
-+    const/16 v1, 0x18
-+
-+    if-lt v0, v1, :cond_0
-+
-+    .line 409
-+    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Ljava/lang/Object;
-+
-+    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->surfaceOf(Ljava/lang/Object;)Landroid/view/View;
-+
-+    move-result-object v0
-+
-+    .line 410
-+    instance-of v1, v0, Landroid/view/SurfaceView;
-+
-+    if-eqz v1, :cond_0
-+
-+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
-+
-+    move-result v1
-+
-+    if-lez v1, :cond_0
-+
-+    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
-+
-+    move-result v1
-+
-+    if-lez v1, :cond_0
-+
-+    .line 412
-+    const/high16 v1, 0x3f800000    # 1.0f
-+
-+    const/high16 v2, 0x44700000    # 960.0f
-+
-+    :try_start_0
-+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
-+
-+    move-result v3
-+
-+    int-to-float v3, v3
-+
-+    div-float/2addr v2, v3
-+
-+    invoke-static {v1, v2}, Ljava/lang/Math;->min(FF)F
-+
-+    move-result v1
-+
-+    .line 413
-+    const/4 v2, 0x1
-+
-+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
-+
-+    move-result v3
-+
-+    int-to-float v3, v3
-+
-+    mul-float/2addr v3, v1
-+
-+    float-to-int v3, v3
-+
-+    invoke-static {v2, v3}, Ljava/lang/Math;->max(II)I
-+
-+    move-result v2
-+
-+    const/4 v3, 0x1
-+
-+    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
-+
-+    move-result v4
-+
-+    int-to-float v4, v4
-+
-+    mul-float/2addr v1, v4
-+
-+    float-to-int v1, v1
-+
-+    invoke-static {v3, v1}, Ljava/lang/Math;->max(II)I
-+
-+    move-result v3
-+
-+    .line 414
-+    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
-+
-+    sget-object v4, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
-+
-+    if-ne v1, v4, :cond_4
-+
-+    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->bufB:Landroid/graphics/Bitmap;
-+
-+    .line 415
-+    :goto_1
-+    if-eqz v1, :cond_2
-+
-+    invoke-virtual {v1}, Landroid/graphics/Bitmap;->getWidth()I
-+
-+    move-result v4
-+
-+    if-ne v4, v2, :cond_2
-+
-+    invoke-virtual {v1}, Landroid/graphics/Bitmap;->getHeight()I
-+
-+    move-result v4
-+
-+    if-eq v4, v3, :cond_3
-+
-+    .line 416
-+    :cond_2
-+    sget-object v1, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
-+
-+    invoke-static {v2, v3, v1}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
-+
-+    move-result-object v1
-+
-+    .line 417
-+    sget-object v2, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
-+
-+    sget-object v3, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
-+
-+    if-ne v2, v3, :cond_5
-+
-+    sput-object v1, Ldinboxfix/ExoPlay$Reconnect;->bufB:Landroid/graphics/Bitmap;
-+
-+    .line 420
-+    :cond_3
-+    :goto_2
-+    const/4 v2, 0x1
-+
-+    sput-boolean v2, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
-+
-+    .line 421
-+    check-cast v0, Landroid/view/SurfaceView;
-+
-+    new-instance v2, Ldinboxfix/ExoPlay$Reconnect$2$1;
-+
-+    invoke-direct {v2, p0, v1}, Ldinboxfix/ExoPlay$Reconnect$2$1;-><init>(Ldinboxfix/ExoPlay$Reconnect$2;Landroid/graphics/Bitmap;)V
-+
-+    .line 427
-+    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
-+
-+    move-result-object v3
-+
-+    .line 421
-+    invoke-static {v0, v1, v2, v3}, Landroid/view/PixelCopy;->request(Landroid/view/SurfaceView;Landroid/graphics/Bitmap;Landroid/view/PixelCopy$OnPixelCopyFinishedListener;Landroid/os/Handler;)V
-+    :try_end_0
-+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
-+
-+    goto/16 :goto_0
-+
-+    .line 428
-+    :catch_0
-+    move-exception v0
-+
-+    .line 429
-+    const/4 v1, 0x0
-+
-+    sput-boolean v1, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
-+
-+    .line 430
-+    const-string v1, "DinboxFix"
-+
-+    const-string v2, "reconnect: frame copy failed"
-+
-+    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
-+
-+    goto/16 :goto_0
-+
-+    .line 414
-+    :cond_4
-+    :try_start_1
-+    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
-+
-+    goto :goto_1
-+
-+    .line 417
-+    :cond_5
-+    sput-object v1, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
-+    :try_end_1
-+    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
-+
-+    goto :goto_2
 +.end method
 diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$3.smali p13/smali/dinboxfix/ExoPlay$Reconnect$3.smali
 --- p12/smali/dinboxfix/ExoPlay$Reconnect$3.smali	1970-01-01 00:00:00.000000000 +0000
@@ -2596,8 +2384,8 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect$6.smali p13/smali/dinboxfix/ExoP
 +.end method
 diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPlay$Reconnect.smali
 --- p12/smali/dinboxfix/ExoPlay$Reconnect.smali	1970-01-01 00:00:00.000000000 +0000
-+++ p13/smali/dinboxfix/ExoPlay$Reconnect.smali	2026-12-14 21:47:59.006802110 +0000
-@@ -0,0 +1,2544 @@
++++ p13/smali/dinboxfix/ExoPlay$Reconnect.smali	2026-12-15 07:00:30.000000000 +0000
+@@ -0,0 +1,2551 @@
 +.class final Ldinboxfix/ExoPlay$Reconnect;
 +.super Ljava/lang/Object;
 +.source "ExoPlay.java"
@@ -3082,6 +2870,8 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    const/4 v0, 0x0
 +
 +    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    invoke-static {}, Ldinboxfix/FrameCopy;->reset()V
 +
 +    .line 638
 +    const-string v0, "n"
@@ -4787,6 +4577,9 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +
 +    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 +
++    .line 358
++    invoke-static {}, Ldinboxfix/FrameCopy;->stalled()V
++
 +    goto :goto_0
 +.end method
 +
@@ -4895,6 +4688,8 @@ diff -ruN p12/smali/dinboxfix/ExoPlay$Reconnect.smali p13/smali/dinboxfix/ExoPla
 +    const/4 v0, 0x0
 +
 +    sput-object v0, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    invoke-static {}, Ldinboxfix/FrameCopy;->reset()V
 +
 +    .line 648
 +    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
@@ -8695,6 +8490,947 @@ diff -ruN p12/smali/dinboxfix/Favs.smali p13/smali/dinboxfix/Favs.smali
      :cond_1
      new-instance v1, Ldinboxfix/Favs$2;
  
+diff -ruN p12/smali/dinboxfix/FrameCopy$Done.smali p13/smali/dinboxfix/FrameCopy$Done.smali
+--- p12/smali/dinboxfix/FrameCopy$Done.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/FrameCopy$Done.smali	2026-12-15 07:00:30.000000000 +0000
+@@ -0,0 +1,368 @@
++.class final Ldinboxfix/FrameCopy$Done;
++.super Ljava/lang/Object;
++.source "FrameCopy.java"
++
++# interfaces
++.implements Landroid/view/PixelCopy$OnPixelCopyFinishedListener;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Ldinboxfix/FrameCopy;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x18
++    name = "Done"
++.end annotation
++
++
++# instance fields
++.field final c:I
++
++.field final dst:Landroid/graphics/Bitmap;
++
++.field final stall:Z
++
++.field final t:J
++
++.field final vs:[I
++
++
++# direct methods
++.method constructor <init>(Landroid/graphics/Bitmap;Z[IIJ)V
++    .locals 1
++
++    .prologue
++    .line 93
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    .line 94
++    iput-object p1, p0, Ldinboxfix/FrameCopy$Done;->dst:Landroid/graphics/Bitmap;
++
++    iput-boolean p2, p0, Ldinboxfix/FrameCopy$Done;->stall:Z
++
++    iput-object p3, p0, Ldinboxfix/FrameCopy$Done;->vs:[I
++
++    iput p4, p0, Ldinboxfix/FrameCopy$Done;->c:I
++
++    iput-wide p5, p0, Ldinboxfix/FrameCopy$Done;->t:J
++
++    .line 95
++    return-void
++.end method
++
++
++# virtual methods
++.method public onPixelCopyFinished(I)V
++    .locals 9
++
++    .prologue
++    const/4 v8, 0x2
++
++    const/4 v7, 0x0
++
++    const/4 v6, 0x1
++
++    .line 99
++    sput-boolean v7, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
++
++    .line 100
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v0
++
++    iget-wide v2, p0, Ldinboxfix/FrameCopy$Done;->t:J
++
++    sub-long v2, v0, v2
++
++    .line 101
++    iget v4, p0, Ldinboxfix/FrameCopy$Done;->c:I
++
++    sget v5, Ldinboxfix/FrameCopy;->chan:I
++
++    if-eq v4, v5, :cond_1
++
++    .line 118
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 102
++    :cond_1
++    sget v4, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
++
++    .line 103
++    if-nez p1, :cond_3
++
++    const/4 v5, 0x3
++
++    if-eq v4, v5, :cond_2
++
++    iget-boolean v5, p0, Ldinboxfix/FrameCopy$Done;->stall:Z
++
++    if-eqz v5, :cond_3
++
++    if-ne v4, v8, :cond_3
++
++    :cond_2
++    sget-boolean v4, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v4, :cond_3
++
++    sget-object v4, Ldinboxfix/ExoPlay$Reconnect;->still:Landroid/widget/ImageView;
++
++    if-nez v4, :cond_3
++
++    .line 104
++    iget-object v4, p0, Ldinboxfix/FrameCopy$Done;->dst:Landroid/graphics/Bitmap;
++
++    sput-object v4, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    .line 105
++    sput-wide v0, Ldinboxfix/ExoPlay$Reconnect;->lastGoodAt:J
++
++    .line 107
++    :cond_3
++    iget-object v0, p0, Ldinboxfix/FrameCopy$Done;->vs:[I
++
++    if-eqz v0, :cond_4
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "video "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    iget-object v1, p0, Ldinboxfix/FrameCopy$Done;->vs:[I
++
++    aget v1, v1, v7
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, "x"
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    iget-object v1, p0, Ldinboxfix/FrameCopy$Done;->vs:[I
++
++    aget v1, v1, v6
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 108
++    :goto_1
++    iget-boolean v1, p0, Ldinboxfix/FrameCopy$Done;->stall:Z
++
++    if-eqz v1, :cond_6
++
++    .line 109
++    const-string v1, "DinboxFix"
++
++    new-instance v4, Ljava/lang/StringBuilder;
++
++    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v5, "frame copy when the picture stalled: "
++
++    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v4
++
++    invoke-virtual {v4, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v3, " ms ("
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, ")"
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    if-nez p1, :cond_5
++
++    const-string v0, ""
++
++    :goto_2
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto :goto_0
++
++    .line 107
++    :cond_4
++    const-string v0, "video size not known"
++
++    goto :goto_1
++
++    .line 109
++    :cond_5
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, " - failed ("
++
++    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v3, ")"
++
++    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    goto :goto_2
++
++    .line 110
++    :cond_6
++    const-wide/16 v4, 0x12c
++
++    cmp-long v1, v2, v4
++
++    if-lez v1, :cond_7
++
++    .line 111
++    sput-boolean v6, Ldinboxfix/FrameCopy;->slowTv:Z
++
++    .line 112
++    const-string v1, "DinboxFix"
++
++    new-instance v4, Ljava/lang/StringBuilder;
++
++    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v5, "frame copy: "
++
++    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v4
++
++    invoke-virtual {v4, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v3, " ms ("
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, ") - too slow on this device, no more regular copies until Dinbox restarts; a copy is made only if the picture stalls"
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto/16 :goto_0
++
++    .line 114
++    :cond_7
++    sget-boolean v1, Ldinboxfix/FrameCopy;->timed:Z
++
++    if-nez v1, :cond_0
++
++    .line 115
++    sput-boolean v6, Ldinboxfix/FrameCopy;->timed:Z
++
++    .line 116
++    const-string v1, "DinboxFix"
++
++    new-instance v4, Ljava/lang/StringBuilder;
++
++    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v5, "frame copy: "
++
++    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v4
++
++    invoke-virtual {v4, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v3, " ms ("
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, "), every "
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, " s while the channel plays"
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto/16 :goto_0
++.end method
+diff -ruN p12/smali/dinboxfix/FrameCopy.smali p13/smali/dinboxfix/FrameCopy.smali
+--- p12/smali/dinboxfix/FrameCopy.smali	1970-01-01 00:00:00.000000000 +0000
++++ p13/smali/dinboxfix/FrameCopy.smali	2026-12-15 07:00:30.000000000 +0000
+@@ -0,0 +1,565 @@
++.class final Ldinboxfix/FrameCopy;
++.super Ljava/lang/Object;
++.source "FrameCopy.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/MemberClasses;
++    value = {
++        Ldinboxfix/FrameCopy$Done;
++    }
++.end annotation
++
++
++# static fields
++.field static final EVERY_MS:I = 0x7d0
++
++.field static final FRESH_MS:I = 0x9c4
++
++.field static final MAX_H:I = 0x440
++
++.field static final MAX_W:I = 0x780
++
++.field static final SLOW_MS:I = 0x12c
++
++.field static final TAG:Ljava/lang/String; = "DinboxFix"
++
++.field static chan:I
++
++.field static noted:Z
++
++.field static slowTv:Z
++
++.field static timed:Z
++
++
++# direct methods
++.method private constructor <init>()V
++    .locals 0
++
++    .prologue
++    .line 33
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method static copy(Z[I)V
++    .locals 8
++
++    .prologue
++    .line 67
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
++
++    if-nez v0, :cond_0
++
++    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
++
++    const/16 v1, 0x18
++
++    if-ge v0, v1, :cond_1
++
++    .line 84
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 68
++    :cond_1
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Ljava/lang/Object;
++
++    invoke-static {v0}, Ldinboxfix/ExoPlay$Reconnect;->surfaceOf(Ljava/lang/Object;)Landroid/view/View;
++
++    move-result-object v0
++
++    .line 69
++    instance-of v1, v0, Landroid/view/SurfaceView;
++
++    if-eqz v1, :cond_0
++
++    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
++
++    move-result v1
++
++    if-lez v1, :cond_0
++
++    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
++
++    move-result v1
++
++    if-lez v1, :cond_0
++
++    .line 71
++    const/high16 v1, 0x3f800000    # 1.0f
++
++    const/high16 v2, 0x44700000    # 960.0f
++
++    :try_start_0
++    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
++
++    move-result v3
++
++    int-to-float v3, v3
++
++    div-float/2addr v2, v3
++
++    invoke-static {v1, v2}, Ljava/lang/Math;->min(FF)F
++
++    move-result v1
++
++    .line 72
++    const/4 v2, 0x1
++
++    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
++
++    move-result v3
++
++    int-to-float v3, v3
++
++    mul-float/2addr v3, v1
++
++    float-to-int v3, v3
++
++    invoke-static {v2, v3}, Ljava/lang/Math;->max(II)I
++
++    move-result v3
++
++    const/4 v2, 0x1
++
++    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
++
++    move-result v4
++
++    int-to-float v4, v4
++
++    mul-float/2addr v1, v4
++
++    float-to-int v1, v1
++
++    invoke-static {v2, v1}, Ljava/lang/Math;->max(II)I
++
++    move-result v1
++
++    .line 73
++    sget-object v2, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    sget-object v4, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
++
++    if-ne v2, v4, :cond_4
++
++    sget-object v2, Ldinboxfix/ExoPlay$Reconnect;->bufB:Landroid/graphics/Bitmap;
++
++    .line 74
++    :goto_1
++    if-eqz v2, :cond_2
++
++    invoke-virtual {v2}, Landroid/graphics/Bitmap;->getWidth()I
++
++    move-result v4
++
++    if-ne v4, v3, :cond_2
++
++    invoke-virtual {v2}, Landroid/graphics/Bitmap;->getHeight()I
++
++    move-result v4
++
++    if-eq v4, v1, :cond_3
++
++    .line 75
++    :cond_2
++    sget-object v2, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
++
++    invoke-static {v3, v1, v2}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
++
++    move-result-object v2
++
++    .line 76
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    sget-object v3, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
++
++    if-ne v1, v3, :cond_5
++
++    sput-object v2, Ldinboxfix/ExoPlay$Reconnect;->bufB:Landroid/graphics/Bitmap;
++
++    .line 78
++    :cond_3
++    :goto_2
++    const/4 v1, 0x1
++
++    sput-boolean v1, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
++
++    .line 79
++    check-cast v0, Landroid/view/SurfaceView;
++
++    new-instance v1, Ldinboxfix/FrameCopy$Done;
++
++    sget v5, Ldinboxfix/FrameCopy;->chan:I
++
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v6
++
++    move v3, p0
++
++    move-object v4, p1
++
++    invoke-direct/range {v1 .. v7}, Ldinboxfix/FrameCopy$Done;-><init>(Landroid/graphics/Bitmap;Z[IIJ)V
++
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v3
++
++    invoke-static {v0, v2, v1, v3}, Landroid/view/PixelCopy;->request(Landroid/view/SurfaceView;Landroid/graphics/Bitmap;Landroid/view/PixelCopy$OnPixelCopyFinishedListener;Landroid/os/Handler;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    .line 80
++    :catch_0
++    move-exception v0
++
++    .line 81
++    const/4 v1, 0x0
++
++    sput-boolean v1, Ldinboxfix/ExoPlay$Reconnect;->copying:Z
++
++    .line 82
++    const-string v1, "DinboxFix"
++
++    const-string v2, "frame copy failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto/16 :goto_0
++
++    .line 73
++    :cond_4
++    :try_start_1
++    sget-object v2, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
++
++    goto :goto_1
++
++    .line 76
++    :cond_5
++    sput-object v2, Ldinboxfix/ExoPlay$Reconnect;->bufA:Landroid/graphics/Bitmap;
++    :try_end_1
++    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
++
++    goto :goto_2
++.end method
++
++.method static reset()V
++    .locals 2
++
++    .prologue
++    const/4 v1, 0x0
++
++    .line 61
++    sget v0, Ldinboxfix/FrameCopy;->chan:I
++
++    add-int/lit8 v0, v0, 0x1
++
++    sput v0, Ldinboxfix/FrameCopy;->chan:I
++
++    .line 62
++    sput-boolean v1, Ldinboxfix/FrameCopy;->noted:Z
++
++    .line 63
++    sput-boolean v1, Ldinboxfix/FrameCopy;->timed:Z
++
++    .line 64
++    return-void
++.end method
++
++.method static stalled()V
++    .locals 4
++
++    .prologue
++    .line 54
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Ljava/lang/Object;
++
++    if-nez v0, :cond_1
++
++    .line 57
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 55
++    :cond_1
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->lastGood:Landroid/graphics/Bitmap;
++
++    if-eqz v0, :cond_2
++
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v0
++
++    sget-wide v2, Ldinboxfix/ExoPlay$Reconnect;->lastGoodAt:J
++
++    sub-long/2addr v0, v2
++
++    const-wide/16 v2, 0x9c4
++
++    cmp-long v0, v0, v2
++
++    if-ltz v0, :cond_0
++
++    .line 56
++    :cond_2
++    const/4 v0, 0x1
++
++    sget-object v1, Ldinboxfix/ExoPlay$Reconnect;->player:Ljava/lang/Object;
++
++    invoke-static {v1}, Ldinboxfix/FrameCopy;->videoSize(Ljava/lang/Object;)[I
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Ldinboxfix/FrameCopy;->copy(Z[I)V
++
++    goto :goto_0
++.end method
++
++.method static tick(Ljava/lang/Runnable;)V
++    .locals 6
++
++    .prologue
++    const/4 v5, 0x1
++
++    const/4 v4, 0x0
++
++    .line 37
++    sget v0, Ldinboxfix/ExoPlay$Reconnect;->lastState:I
++
++    const/4 v1, 0x3
++
++    if-ne v0, v1, :cond_0
++
++    sget-boolean v0, Ldinboxfix/ExoPlay$Reconnect;->active:Z
++
++    if-nez v0, :cond_0
++
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Ljava/lang/Object;
++
++    if-nez v0, :cond_1
++
++    .line 50
++    :cond_0
++    :goto_0
++    return-void
++
++    .line 38
++    :cond_1
++    sget-boolean v0, Ldinboxfix/FrameCopy;->slowTv:Z
++
++    if-nez v0, :cond_0
++
++    .line 39
++    sget-object v0, Ldinboxfix/ExoPlay$Reconnect;->player:Ljava/lang/Object;
++
++    invoke-static {v0}, Ldinboxfix/FrameCopy;->videoSize(Ljava/lang/Object;)[I
++
++    move-result-object v0
++
++    .line 40
++    if-eqz v0, :cond_3
++
++    aget v1, v0, v4
++
++    const/16 v2, 0x780
++
++    if-gt v1, v2, :cond_2
++
++    aget v1, v0, v5
++
++    const/16 v2, 0x440
++
++    if-le v1, v2, :cond_3
++
++    .line 41
++    :cond_2
++    sget-boolean v1, Ldinboxfix/FrameCopy;->noted:Z
++
++    if-nez v1, :cond_0
++
++    .line 42
++    sput-boolean v5, Ldinboxfix/FrameCopy;->noted:Z
++
++    .line 43
++    const-string v1, "DinboxFix"
++
++    new-instance v2, Ljava/lang/StringBuilder;
++
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "frame copy: none while this channel plays (video "
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    aget v3, v0, v4
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v3, "x"
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    aget v0, v0, v5
++
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, ", above 1080p: on some TVs a copy pauses 4K video); a copy is made only if the picture stalls"
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto :goto_0
++
++    .line 48
++    :cond_3
++    invoke-static {}, Ldinboxfix/ExoPlay;->access$200()Landroid/os/Handler;
++
++    move-result-object v1
++
++    const-wide/16 v2, 0x7d0
++
++    invoke-virtual {v1, p0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    .line 49
++    invoke-static {v4, v0}, Ldinboxfix/FrameCopy;->copy(Z[I)V
++
++    goto :goto_0
++.end method
++
++.method static videoSize(Ljava/lang/Object;)[I
++    .locals 5
++
++    .prologue
++    const/4 v1, 0x0
++
++    .line 124
++    :try_start_0
++    const-string v0, "x"
++
++    invoke-static {p0, v0}, Ldinboxfix/ExoPlay;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 125
++    if-nez v0, :cond_0
++
++    .line 130
++    :goto_0
++    return-object v1
++
++    .line 126
++    :cond_0
++    const-string v2, "androidx.media3.common.Player"
++
++    invoke-static {v2}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v2
++
++    const-string v3, "getVideoSize"
++
++    const/4 v4, 0x0
++
++    new-array v4, v4, [Ljava/lang/Class;
++
++    invoke-virtual {v2, v3, v4}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v2
++
++    const/4 v3, 0x0
++
++    new-array v3, v3, [Ljava/lang/Object;
++
++    invoke-virtual {v2, v0, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 127
++    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v2
++
++    const-string v3, "width"
++
++    invoke-virtual {v2, v3}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v0}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++
++    move-result v2
++
++    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v3
++
++    const-string v4, "height"
++
++    invoke-virtual {v3, v4}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v3
++
++    invoke-virtual {v3, v0}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++
++    move-result v3
++
++    .line 128
++    if-lez v2, :cond_1
++
++    if-lez v3, :cond_1
++
++    const/4 v0, 0x2
++
++    new-array v0, v0, [I
++
++    const/4 v4, 0x0
++
++    aput v2, v0, v4
++
++    const/4 v2, 0x1
++
++    aput v3, v0, v2
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    :goto_1
++    move-object v1, v0
++
++    goto :goto_0
++
++    :cond_1
++    move-object v0, v1
++
++    goto :goto_1
++
++    .line 129
++    :catch_0
++    move-exception v0
++
++    goto :goto_0
++.end method
 diff -ruN p12/smali/dinboxfix/FrameRate$1.smali p13/smali/dinboxfix/FrameRate$1.smali
 --- p12/smali/dinboxfix/FrameRate$1.smali	1970-01-01 00:00:00.000000000 +0000
 +++ p13/smali/dinboxfix/FrameRate$1.smali	2026-12-15 00:07:05.632934680 +0000

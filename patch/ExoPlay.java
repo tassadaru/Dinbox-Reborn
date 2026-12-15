@@ -355,6 +355,7 @@ public final class ExoPlay {
                 stallUrl = lastUrl;
                 MAIN.postDelayed(STALL_NOTE, WAIT_NOTE_MS);
                 MAIN.postDelayed(STALL, STALL_MS);
+                FrameCopy.stalled();                    // build 2060128: copy the paused picture now
             }
         }
         static boolean stallNote;
@@ -396,40 +397,17 @@ public final class ExoPlay {
             }
         }
 
-        // a small copy of the playing picture every 2 s, kept for the moment the stream fails
+        // a small copy of the playing picture, kept for the moment the stream fails. When to copy is decided by
+        // FrameCopy (build 2060128): every 2 s only for video up to 1080p and only while each copy is quick, plus
+        // one copy when a playing channel starts buffering. A copy every 2 s of 4K video made it stutter badly on
+        // a Toshiba Fire TV (the copy goes through the TV's video chip and holds the picture for about a second).
+        // (The released smali still carries the old copy listener ExoPlay$Reconnect$2$1, now unused.)
         static Bitmap bufA, bufB, lastGood;
         static long lastGoodAt;
         static boolean copying;
         static final Runnable FRAME = new Runnable() {
             @Override
-            public void run() {
-                if (lastState != 3 || active || player == null) return;   // only while a channel plays
-                MAIN.postDelayed(this, 2000);
-                if (copying || Build.VERSION.SDK_INT < 24) return;
-                final View v = surfaceOf(player);
-                if (!(v instanceof SurfaceView) || v.getWidth() <= 0 || v.getHeight() <= 0) return;
-                try {
-                    float k = Math.min(1f, 960f / v.getWidth());
-                    int bw = Math.max(1, (int) (v.getWidth() * k)), bh = Math.max(1, (int) (v.getHeight() * k));
-                    Bitmap b = lastGood == bufA ? bufB : bufA;
-                    if (b == null || b.getWidth() != bw || b.getHeight() != bh) {
-                        b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
-                        if (lastGood == bufA) bufB = b; else bufA = b;
-                    }
-                    final Bitmap dst = b;
-                    copying = true;
-                    PixelCopy.request((SurfaceView) v, dst, new PixelCopy.OnPixelCopyFinishedListener() {
-                        @Override
-                        public void onPixelCopyFinished(int r) {
-                            copying = false;
-                            if (r == 0 && lastState == 3 && !active && still == null) { lastGood = dst; lastGoodAt = SystemClock.elapsedRealtime(); }
-                        }
-                    }, MAIN);
-                } catch (Throwable t) {
-                    copying = false;
-                    Log.w(TAG, "reconnect: frame copy failed", t);
-                }
-            }
+            public void run() { FrameCopy.tick(this); }
         };
 
         static View surfaceOf(Object w) {
@@ -635,6 +613,7 @@ public final class ExoPlay {
             if (active || stallNote) cancel("another channel");
             sawReady = false;
             lastGood = null;
+            FrameCopy.reset();
             Object n = field(r, "n");
             if (n != null) keepPicture(n, false);   // a new channel starts from black, as before
         }
@@ -645,6 +624,7 @@ public final class ExoPlay {
             if (active || stallNote) cancel("playback stopped");
             sawReady = false;
             lastGood = null;
+            FrameCopy.reset();
             MAIN.removeCallbacks(FRAME);
         }
 

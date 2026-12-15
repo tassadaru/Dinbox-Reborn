@@ -9,7 +9,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 
 ## v2.6.1-fix12
 
-**Dinbox Reborn 2.6.1-fix12: Playere noi, cea mai bună calitate, fără sacadări, fără ecran negru** · versionCode 2060127 · 15 dec. 2026 · stare: cea mai nouă
+**Dinbox Reborn 2.6.1-fix12: Playere noi, cea mai bună calitate, fără sacadări, fără ecran negru** · versionCode 2060128 · 15 dec. 2026 · stare: cea mai nouă
 
 ## Cod Downloader / Downloader code: **4686929**
 
@@ -22,6 +22,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **4686929** și apasă **Go**, apoi **Install**.
 
 ### Nou în fix12
+* **4K fluid.** Canalele 4K nu mai sacadează pe televizoarele Fire TV (văzut pe un Toshiba). Ca să păstreze ultima imagine pentru o întrerupere, Dinbox copia imaginea la fiecare 2 secunde; pe aceste televizoare copia oprea imaginea 4K cam o secundă. Acum imaginea 4K nu mai e copiată cât rulează, ci doar când se oprește, așa că imaginea înghețată merge în continuare. HD-ul nu era afectat.
 * **Cea mai bună calitate.** Canalele și filmele pornesc direct la cea mai bună calitate pe care o poate reda dispozitivul; înainte, playerul putea porni de jos și filmele arătau mult mai slab. Valorile greșite de cadre pe secundă trimise de unii furnizori (de exemplu 90000) sunt ignorate. Și VLC alege mereu cea mai bună calitate.
 * **Cea mai bună rezoluție.** Dintre modurile de afișare cu rata exactă a canalului, Dinbox alege rezoluția cea mai bună (de exemplu 4K în loc de 1080p).
 * **Fără sacadări.** Dinbox măsoară rata reală a fiecărui canal și film și trece televizorul pe rata exactă: deosebește 23,976 de 24, 29,97 de 30 și 59,94 de 60. Așa dispar sacadările de pe Nvidia Shield, Xiaomi Mi Box S, Google TV Streamer și alte boxe Android TV. Nu trebuie să setezi nimic pe televizor. Pe Fire TV, filmele (23,976 / 24 Hz) au nevoie și de setarea Fire OS *Match Original Frame Rate*; fără ea rulează la 59,94 Hz.
@@ -56,7 +57,7 @@ Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Dow
 * Se instalează peste orice Dinbox Reborn mai vechi și păstrează autentificarea. Dacă vii de la Dinbox oficial: dezinstalează-l întâi (te autentifici din nou). Revenirea la o versiune mai veche: dezinstalează întâi.
 * Rata de reîmprospătare o potrivește Dinbox singur. Pentru sunet surround, activează *Surround sound* pe televizor: vezi [setările](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#setari).
 
-SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `b5bfa0d83edeaf10f1d5eee5e383d3046798a7cd943a3f2b0ea421fd55085db7`
+SHA-256 pentru `Dinbox-2.6.1-fix12.apk`: `a76cd263fade863ca5b7ff3a27d57d4446fe8276f3d01d9239d471f1a5e5f8c2`
 
 Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.md#istoric)
 
@@ -71,6 +72,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4686929** and press **Go**, then **Install**.
 
 ### New in fix12
+* **Smooth 4K.** 4K channels no longer stutter on Fire TV smart TVs (seen on a Toshiba). To keep the last picture for an outage, Dinbox copied the picture every 2 seconds; on these TVs that copy paused 4K video for about a second. Now 4K is not copied while it plays, only when the picture stops, so the frozen picture still works. HD was not affected.
 * **Best quality.** Channels and films start straight at the highest quality your device can play; before, the player could start low and films looked much worse. Wrong frame rates some providers send (e.g. 90000) are ignored. VLC also always takes the best quality.
 * **Best resolution.** Among the display modes with the channel's exact rate, Dinbox picks the best resolution (for example 4K rather than 1080p).
 * **No stutter.** Dinbox measures each channel's and film's real frame rate and switches the TV to the exact rate: it tells 23.976 from 24, 29.97 from 30 and 59.94 from 60. That fixes the stutter on Nvidia Shield, Xiaomi Mi Box S, Google TV Streamer and other Android TV boxes. Nothing to set on the TV. On Fire TV, films (23.976 / 24 Hz) also need Fire OS's own *Match Original Frame Rate* setting; without it they play at 59.94 Hz.
@@ -105,11 +107,11 @@ On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app
 * Installs on top of any older Dinbox Reborn and keeps the login. Coming from the official Dinbox: uninstall it first (you log in again). Going back to an older version: uninstall first.
 * Dinbox matches the refresh rate by itself. For surround sound, turn on your TV's *Surround sound* setting: see the [settings](https://github.com/tassadaru/Dinbox-Reborn/blob/main/README.en.md#settings-on-your-tv-for-the-best-picture-and-sound).
 
-SHA-256 of `Dinbox-2.6.1-fix12.apk`: `b5bfa0d83edeaf10f1d5eee5e383d3046798a7cd943a3f2b0ea421fd55085db7`
+SHA-256 of `Dinbox-2.6.1-fix12.apk`: `a76cd263fade863ca5b7ff3a27d57d4446fe8276f3d01d9239d471f1a5e5f8c2`
 
 Full history: [CHANGELOG](https://github.com/tassadaru/Dinbox-Reborn/blob/main/CHANGELOG.md)
 
-<!-- dinbox-reborn-update versionCode=2060127 sha256=b5bfa0d83edeaf10f1d5eee5e383d3046798a7cd943a3f2b0ea421fd55085db7 -->
+<!-- dinbox-reborn-update versionCode=2060128 sha256=a76cd263fade863ca5b7ff3a27d57d4446fe8276f3d01d9239d471f1a5e5f8c2 -->
 
 ---
 

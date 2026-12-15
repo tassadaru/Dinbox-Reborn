@@ -138,6 +138,10 @@ Newest first. Each version contains everything in the ones below it.
   a minute, the message suggests another channel. Changing the channel stops the retries.
 * **Films (VOD) play.** The first fix12 build (version number 2060124) couldn't play films; the
   2060125 build fixes it, and the app offers it as an update by itself.
+* **Smooth 4K (build 2060128).** 4K channels no longer stutter on Fire TV smart TVs (seen on a
+  Toshiba). To keep the last picture for an outage, Dinbox copied the picture every 2 seconds; on
+  these TVs that copy paused 4K video for about a second. Now 4K is not copied while it plays, only
+  when the picture stops, so the frozen picture still works. HD was not affected.
 * **The best quality (build 2060127).** Channels and films start straight at the best quality the
   device can play (before, ExoPlayer sometimes started low). Impossible frame rates some providers send
   (e.g. 90000) are ignored.
@@ -147,7 +151,7 @@ Newest first. Each version contains everything in the ones below it.
 * The app is smaller (53 MB instead of 85 MB): it only carries the versions for ARM processors, used
   by every Fire TV and Android TV box.
 * Tested on a Fire TV Stick 4K (Fire OS 8): live and 4K channels, films, both audio languages,
-  aspect ratio, 50 Hz; the stutter was gone in testing.
+  aspect ratio, 50 Hz; the stutter was gone in testing. 4K checked on a Toshiba Fire TV (Fire OS 7).
 
 <a name="favourites"></a>
 ### fix11: favourites on the TV, hold OK, your own order
@@ -179,7 +183,7 @@ Newest first. Each version contains everything in the ones below it.
 * **A channel that sends an empty stream:** instead of an endless *Connection error*, a countdown
   retries every 10 seconds, 6 times, then says that channel isn't available right now.
 * **The version shows on the start screen**, under the user ID, for example
-  *Dinbox Reborn 2.6.1-fix12 (2060127)*.
+  *Dinbox Reborn 2.6.1-fix12 (2060128)*.
 * **On start**, Dinbox: 1. checks GitHub for a new version; 2. loads the channel list and sees what
   changed; 3. refreshes the favourites. If your favourites were affected, a short message tells you.
 * **Automatic updates from GitHub.** On start (and every 12 hours while the app is open), Dinbox
