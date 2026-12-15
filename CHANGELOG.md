@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix12 | 2060126 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
+| fix12 | 2060127 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
 | fix11 | 2060122 | **9482754** | 11 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
@@ -24,10 +24,17 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix12 (versionCode 2060126) - 15 Dec 2026 - latest release
+## 2.6.1-fix12 (versionCode 2060127) - 15 Dec 2026 - latest release
 Download: [Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) · Downloader code **4686929**
 Also contains everything from fix1 to fix11 (below).
 
+* **Highest quality (build 2060127, 15 Dec):** films looked much worse on Media3. The provider's HLS playlists state
+  `FRAME-RATE=90000` (the 90 kHz clock); Media3 then rates every variant as exceeding the decoder's capabilities,
+  which breaks quality selection. `HlsPlaylistParser` (in `media3-1.11.1-dinbox.diff`) now ignores frame rates
+  outside 0–240 fps, and `M3Player` sets `setForceHighestSupportedBitrate(true)`: always the best variant the
+  device can decode, no low start. VLC gets `:adaptive-logic=highest` for every channel and film
+  (`VlcCompat.media`). The track log shows each video variant's bitrate. Also confirmed on the tested Fire TV:
+  Fire OS refuses the hidden film mode (`film mode: not accepted ... back to the previous mode`).
 * **Best-resolution display mode, guarded film-mode attempt (build 2060126, 15 Dec):** `FrameRate.apply` no longer
   limits the search to the current resolution: among the modes with the exact rate it takes the highest
   resolution, then the smoother multiple (50 Hz over 25 Hz), then the current resolution. When no visible mode

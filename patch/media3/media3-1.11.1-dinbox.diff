@@ -65,6 +65,22 @@ index b374781..87240d0 100644
        // Track types in MAPPABLE_TYPES are handled manually to ignore IDs.
        trackOutput = getMappedTrackOutput(id, type);
      } else /* non-mappable type track */ {
+diff --git a/libraries/exoplayer_hls/src/main/java/androidx/media3/exoplayer/hls/playlist/HlsPlaylistParser.java b/libraries/exoplayer_hls/src/main/java/androidx/media3/exoplayer/hls/playlist/HlsPlaylistParser.java
+index b88fd30..2ef9574 100644
+--- a/libraries/exoplayer_hls/src/main/java/androidx/media3/exoplayer/hls/playlist/HlsPlaylistParser.java
++++ b/libraries/exoplayer_hls/src/main/java/androidx/media3/exoplayer/hls/playlist/HlsPlaylistParser.java
+@@ -572,6 +572,11 @@ public final class HlsPlaylistParser implements ParsingLoadable.Parser<HlsPlayli
+             parseOptionalStringAttr(line, REGEX_FRAME_RATE, variableDefinitions, matcherCache);
+         if (frameRateString != null) {
+           frameRate = Float.parseFloat(frameRateString);
++          // Dinbox Reborn: some providers write the 90 kHz clock (FRAME-RATE=90000) here; an impossible
++          // rate makes every variant "exceed the decoder's capabilities" and breaks quality selection.
++          if (!(frameRate > 0f && frameRate <= 240f)) {
++            frameRate = Format.NO_VALUE;
++          }
+         }
+         float selectionPriority = Format.NO_VALUE;
+         String selectionPriorityString =
 diff --git a/libraries/extractor/src/main/java/androidx/media3/extractor/ts/TsExtractor.java b/libraries/extractor/src/main/java/androidx/media3/extractor/ts/TsExtractor.java
 index 4f27e9b..55cae29 100644
 --- a/libraries/extractor/src/main/java/androidx/media3/extractor/ts/TsExtractor.java

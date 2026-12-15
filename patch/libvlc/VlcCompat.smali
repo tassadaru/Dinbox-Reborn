@@ -5,7 +5,8 @@
 # Dinbox Reborn: Dinbox's own libVLC 3.0.15 build had MediaPlayer(ILibVLC, String deinterlaceMode); the official
 # libVLC package only has MediaPlayer(ILibVLC). zu1 now calls newPlayer(); the mode ("mean" when Dinbox's
 # deinterlace setting is on, else null) is given to every channel as the media options
-# ":deinterlace=1 :deinterlace-mode=<mode>" (media(), called right before MediaPlayer.setMedia).
+# ":deinterlace=1 :deinterlace-mode=<mode>" (media(), called right before MediaPlayer.setMedia), plus
+# ":adaptive-logic=highest" for every channel and film (highest quality, 15 Dec).
 
 .field public static mode:Ljava/lang/String;
 
@@ -29,6 +30,9 @@
 .method public static media(Lorg/videolan/libvlc/Media;)V
     .registers 4
     if-eqz p0, :done
+    # always the highest-quality variant of an HLS/DASH stream (user, 15 Dec), like Media3's forceHighestSupportedBitrate
+    const-string v1, ":adaptive-logic=highest"
+    invoke-virtual {p0, v1}, Lorg/videolan/libvlc/Media;->addOption(Ljava/lang/String;)V
     sget-object v0, Ldinboxfix/VlcCompat;->mode:Ljava/lang/String;
     if-eqz v0, :done
     const-string v1, ":deinterlace=1"

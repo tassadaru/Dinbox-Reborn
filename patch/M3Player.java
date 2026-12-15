@@ -115,6 +115,9 @@ public final class M3Player implements fp1 {
         ts = new DefaultTrackSelector(ctx);
         ts.setParameters(ts.buildUponParameters()
                 .setExceedRendererCapabilitiesIfNecessary(true)
+                // Always the best picture and sound the device can decode (user, 15 Dec: "all streams at
+                // their highest quality"), instead of starting low and adapting to a bandwidth estimate.
+                .setForceHighestSupportedBitrate(true)
                 .setTunnelingEnabled(false)
                 .setAllowVideoNonSeamlessAdaptiveness(true)
                 .setAllowVideoMixedMimeTypeAdaptiveness(mixedMime));
@@ -300,7 +303,7 @@ public final class M3Player implements fp1 {
                     Format f = g.getTrackFormat(t);
                     Log.i(TAG, "track " + (type == C.TRACK_TYPE_AUDIO ? "audio" : type == C.TRACK_TYPE_VIDEO ? "video" : type == C.TRACK_TYPE_TEXT ? "text" : "type " + type)
                             + ": " + f.sampleMimeType + (type == C.TRACK_TYPE_AUDIO ? ", " + f.channelCount + " ch, " + f.sampleRate + " Hz" : "")
-                            + (type == C.TRACK_TYPE_VIDEO ? ", " + f.width + "x" + f.height + ", " + f.frameRate + " fps" : "")
+                            + (type == C.TRACK_TYPE_VIDEO ? ", " + f.width + "x" + f.height + ", " + f.frameRate + " fps, " + (f.bitrate > 0 ? f.bitrate / 1000 + " kb/s" : "? kb/s") : "")
                             + ", lang=" + f.language + (!g.isTrackSupported(t, true) ? " (not playable here)" : g.isTrackSupported(t, false) ? "" : " (beyond the declared decoder limits, trying anyway)") + (g.isTrackSelected(t) ? "  <- playing" : ""));
                 }
                 if (type == C.TRACK_TYPE_AUDIO || type == C.TRACK_TYPE_VIDEO) {

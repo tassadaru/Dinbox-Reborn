@@ -141,6 +141,9 @@ De la cea mai nouă la cea mai veche. Fiecare versiune conține tot ce au cele d
   mesajul îți propune alt canal. Schimbarea canalului oprește reîncercările.
 * **Filmele (VOD) merg.** Prima variantă de fix12 (numărul de versiune 2060124) nu putea reda
   filmele; varianta 2060125 o repară, iar aplicația o oferă singură ca actualizare.
+* **Cea mai bună calitate (varianta 2060127).** Canalele și filmele pornesc direct la cea mai bună
+  calitate pe care o poate reda dispozitivul (înainte, ExoPlayer pornea uneori de jos). Valorile
+  imposibile de cadre pe secundă trimise de unii furnizori (de exemplu 90000) sunt ignorate.
 * **Cea mai bună rezoluție (varianta 2060126).** Dintre modurile cu rata exactă, Dinbox alege acum
   rezoluția cea mai bună (de exemplu 4K în loc de 1080p). Pe televizorul de test încearcă și modul de
   film ascuns de Fire OS; dacă televizorul nu îl acceptă, revine imediat la modul de dinainte.
@@ -179,7 +182,7 @@ De la cea mai nouă la cea mai veche. Fiecare versiune conține tot ce au cele d
 * **Canal care trimite un flux gol:** în loc de *Connection error* fără sfârșit, o numărătoare
   reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e disponibil acum.
 * **Versiunea apare pe ecranul de start**, sub ID-ul de utilizator, de exemplu
-  *Dinbox Reborn 2.6.1-fix12 (2060126)*.
+  *Dinbox Reborn 2.6.1-fix12 (2060127)*.
 * **La pornire**, Dinbox: 1. verifică dacă e o versiune nouă pe GitHub; 2. încarcă lista de canale și
   vede ce s-a schimbat; 3. reîmprospătează favoritele. Dacă favoritele tale au fost afectate, un mesaj
   scurt îți spune.
