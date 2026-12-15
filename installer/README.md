@@ -332,7 +332,7 @@ IP-ul și răspunde **y**; apoi deschide Dinbox.
 
 * Dinbox se deschide și redă canalele și filmele.
 * **Versiunea:** apare pe ecranul de start, sub ID-ul de utilizator: **Dinbox Reborn 2.6.1-fix12
-  (2060125)**. O vezi și în Fire TV **Settings > Applications > Manage Installed Applications >
+  (2060126)**. O vezi și în Fire TV **Settings > Applications > Manage Installed Applications >
   Dinbox** sau în Google TV / Android TV **Settings > Apps > Dinbox**.
 * Nu mai apar încetiniri sau blocări după vizionări lungi.
 * **Mișcarea e fluidă:** când pornește un canal, televizorul trece singur pe rata potrivită (de

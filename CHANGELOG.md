@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix12 | 2060125 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
+| fix12 | 2060126 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
 | fix11 | 2060122 | **9482754** | 11 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
@@ -24,10 +24,18 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix12 (versionCode 2060125) - 14 Dec 2026 - latest release
+## 2.6.1-fix12 (versionCode 2060126) - 15 Dec 2026 - latest release
 Download: [Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) · Downloader code **4686929**
 Also contains everything from fix1 to fix11 (below).
 
+* **Best-resolution display mode, guarded film-mode attempt (build 2060126, 15 Dec):** `FrameRate.apply` no longer
+  limits the search to the current resolution: among the modes with the exact rate it takes the highest
+  resolution, then the smoother multiple (50 Hz over 25 Hz), then the current resolution. When no visible mode
+  matches, it logs the modes the app sees. Fire OS hides the film modes (23.976/24/25/29.97 Hz) from
+  `getSupportedModes()` while "Match Original Frame Rate" is off; `tryHiddenFilmMode` requests the 4K film mode
+  by number **only** when the visible mode table is exactly the tested TV's (ids 1,2,3,5,6,7,12,17), checks
+  the TV's mode 5 s later and restores the previous mode (and stops trying for the session) if it isn't the
+  exact rate. Log: `film mode: ...`.
 * **Films (VOD) play again (rebuilt 14 Dec, versionCode 2060124 → 2060125 so the in-app updater offers it):**
   the first fix12 build failed on films and kept retrying. Two causes: (1) some films report a nonsense frame
   rate (90000 fps), Media3 marks such a track "exceeds the decoder's declared limits", and `M3Player` counted that

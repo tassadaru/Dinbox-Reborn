@@ -137,7 +137,10 @@ Newest first. Each version contains everything in the ones below it.
   seconds, for up to a minute. When it works: *The broadcast is back*. If it still doesn't work after
   a minute, the message suggests another channel. Changing the channel stops the retries.
 * **Films (VOD) play.** The first fix12 build (version number 2060124) couldn't play films; the
-  current build (2060125) fixes it, and the app offers it as an update by itself.
+  2060125 build fixes it, and the app offers it as an update by itself.
+* **The best resolution (build 2060126).** Among the modes with the exact rate, Dinbox now picks the
+  best resolution (for example 4K rather than 1080p). On the test TV it also tries the film mode Fire OS
+  hides; if the TV doesn't accept it, it goes straight back to the previous mode.
 * The app is smaller (53 MB instead of 85 MB): it only carries the versions for ARM processors, used
   by every Fire TV and Android TV box.
 * Tested on a Fire TV Stick 4K (Fire OS 8): live and 4K channels, films, both audio languages,
@@ -173,7 +176,7 @@ Newest first. Each version contains everything in the ones below it.
 * **A channel that sends an empty stream:** instead of an endless *Connection error*, a countdown
   retries every 10 seconds, 6 times, then says that channel isn't available right now.
 * **The version shows on the start screen**, under the user ID, for example
-  *Dinbox Reborn 2.6.1-fix12 (2060125)*.
+  *Dinbox Reborn 2.6.1-fix12 (2060126)*.
 * **On start**, Dinbox: 1. checks GitHub for a new version; 2. loads the channel list and sees what
   changed; 3. refreshes the favourites. If your favourites were affected, a short message tells you.
 * **Automatic updates from GitHub.** On start (and every 12 hours while the app is open), Dinbox
