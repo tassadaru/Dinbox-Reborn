@@ -1,0 +1,72 @@
+DINBOX REBORN 2.6.1-fix13 - VERSIUNE DE TEST (2060161)
+Te rog nu o da mai departe: nu este o versiune publicată.
+
+INSTALARE
+- Se instalează peste fix12 sau peste versiunea de test anterioară (test11). Autentificarea și favoritele rămân.
+- Pentru a reveni la fix12 trebuie să dezinstalezi și să te autentifici din nou.
+
+CE E NOU FAȚĂ DE TEST11
+1. Întreruperile furnizorului rămân ascunse. La fiecare 2 ore furnizorul oprește transmisia pentru 25-55 de secunde. Dinbox adună acum o rezervă de aproximativ 65 de secunde și redă din ea până revine transmisia.
+   - Rezerva începe de la aproximativ 20 de secunde și crește încet. Este plină după aproximativ 75 de minute pe același canal.
+   - Cât timp crește, canalul rulează cu 1% mai lent. Nu ar trebui să observi.
+   - La schimbarea canalului se ia de la început.
+2. Reparat: imaginea se putea bloca de tot după o întrerupere, pe canalele cu mai multe limbi audio.
+3. Dacă imaginea stă pe loc 5 secunde deși există rezervă, canalul repornește singur.
+
+A RĂMAS DIN TEST11
+- Când un canal HD nu mai merge, Dinbox trece pe varianta SD și revine singur pe HD când acesta merge din nou.
+- Ultima imagine rămâne pe ecran la schimbarea canalului, în loc de ecran negru.
+- Canale adăugate în categorii (de exemplu AMC, Diva, Film Cafe).
+
+CE TE ROG SĂ URMĂREȘTI
+- Lasă un canal HD pornit cel puțin 3 ore. Se oprește imaginea sau apare un mesaj?
+- La o întrerupere, imaginea trebuie să continue, cu un salt de câteva secunde (până la aproximativ 30) în program. Asta e normal.
+- Este sunetul normal și sincron cu imaginea în prima oră? Se simte ceva la muzică?
+- Încearcă un canal cu mai multe limbi: rămâne limba aleasă după o întrerupere?
+- Încearcă un canal 4K dacă ai. Aici nu am testat deloc.
+- Merge bine schimbarea canalelor, filmele și înregistrările?
+
+ȘTIM DEJA
+- După o oră, transmisia rulează cu aproximativ 70 de secunde în urma emisiei reale. La meciuri, vecinii pot striga gol înainte.
+- În primele aproximativ 45 de minute pe un canal, o întrerupere lungă poate încă opri imaginea câteva secunde.
+
+DACĂ APARE O PROBLEMĂ, TRIMITE
+Canalul, ora exactă, ce ai văzut, de cât timp era pornit canalul și modelul de TV sau stick. O poză ajută.
+
+
+==================================================================
+
+DINBOX REBORN 2.6.1-fix13 - TEST VERSION (2060161)
+Please don't pass it on: this is not a published version.
+
+INSTALLING
+- Installs over fix12 or the previous test version (test11). Your login and favourites stay.
+- To go back to fix12 you have to uninstall and log in again.
+
+NEW SINCE TEST11
+1. The provider's interruptions stay hidden. Every 2 hours the provider stops the stream for 25-55 seconds. Dinbox now collects a reserve of about 65 seconds and plays from it until the stream returns.
+   - The reserve starts at about 20 seconds and grows slowly. It is full after about 75 minutes on the same channel.
+   - While it grows, the channel plays 1% slower. You shouldn't notice.
+   - Changing channel starts it again.
+2. Fixed: the picture could freeze for good after an interruption, on channels with several sound languages.
+3. If the picture stands still for 5 seconds although there is a reserve, the channel restarts by itself.
+
+STILL THERE FROM TEST11
+- When an HD channel stops working, Dinbox switches to its SD version and returns to HD by itself when that works again.
+- The last picture stays on screen when you change channel, instead of black.
+- Channels added to categories (for example AMC, Diva, Film Cafe).
+
+WHAT TO LOOK OUT FOR
+- Leave an HD channel on for at least 3 hours. Does the picture stop, or does a message appear?
+- During an interruption the picture should carry on, with a jump of some seconds (up to about 30) in the programme. That is normal.
+- Is the sound normal and in sync with the picture during the first hour? Anything odd with music?
+- Try a channel with several languages: does your chosen language stay after an interruption?
+- Try a 4K channel if you have one. We haven't tested those at all.
+- Do changing channels, films and recordings work well?
+
+ALREADY KNOWN
+- After an hour the channel runs about 70 seconds behind the real broadcast. During a match, your neighbours may cheer first.
+- In the first 45 minutes or so on a channel, a long interruption can still stop the picture for a few seconds.
+
+IF SOMETHING GOES WRONG, SEND
+The channel, the exact time, what you saw, how long the channel had been on, and your TV or stick model. A photo helps.
