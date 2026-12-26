@@ -70,7 +70,7 @@ V={
         "**Fit is the default** everywhere, including the small preview window; your choice is kept across channels, VODs and restarts.",
         "**No access to photos and media:** the app no longer asks, and updating removes the access where it was allowed. A device that answered Allow before may get a new device ID and have to log in again.",
         "Tested on a Fire TV Stick 4K: live and VOD, with ExoPlayer and VLC."]),
-11:dict(title="Favourites on the TV, hold OK to add or remove, your own order", date="11 Dec 2026", code=2060122, status="previous version (stable); tested on Fire OS 8",
+11:dict(title="Favourites on the TV, hold OK to add or remove, your own order", date="11 Dec 2026", code=2060122, status="tested on Fire OS 8",
    short="**Favourites stay on the TV** (the TV decides, your provider account follows), **hold OK** to add/remove on any list, **your own order** (list, name, date, custom), instant lists, favourites backup from a PC, empty-stream countdown, version on the start screen, **automatic update from GitHub**, fixed start-up order (update check, channel list check, favourites).",
    new=["**Favourites are kept on the TV**; your current favourites are copied once at the first start. Stored in the app's private storage (a few KB each, with a small logo or poster); no media permission.",
         "**The TV decides, the provider follows:** after the one-time copy, favourites live on the TV; what you add or remove is sent to your provider account at once, and if the provider's list differs (another device, the official app, a reset), it is overwritten from the TV at the next start. The provider never changes the TV's favourites. Order, name/logo history and greyed placeholders stay on the TV.",
@@ -85,7 +85,7 @@ V={
         "**Start-up order:** 1. update check, 2. the provider's channel list, checked against the last start (new, gone, renamed, broken entries), 3. favourites refreshed; a short message if favourites were followed or became unavailable.",
         "**Automatic update from GitHub:** first thing at start (and every 12 h while it stays on) it checks for a newer Dinbox Reborn release. If there is one, the start screen offers **Update / Later / Skip**. Update downloads the APK straight from GitHub, checks its SHA-256 against the release, and Fire TV shows its install screen (press **Install**); login, settings and favourites stay. Once, allow *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox* (Fire TV closes Dinbox when you do; open it again and the update carries on, without downloading again). Only one plain request goes to GitHub; the provider portal's own updater (official Dinbox) is switched off.",
         "Tested on a Fire TV Stick 4K (Fire OS 8); the hold-OK menus and moving favourites also on a Xiaomi Mi Box S and a Google TV Streamer. Please report anything odd; fix10 stays available."]),
-12:dict(title="New players, best quality, no stutter, no black screen", date="15 Dec 2026", code=2060128, status="latest",
+12:dict(title="New players, best quality, no stutter, no black screen", date="15 Dec 2026", code=2060128, status="previous version",
    short="**New players** (ExoPlayer Media3 1.11.1 on Android 8+, VLC 3.0.25 as fallback), **best quality** and **best resolution**, **no stutter** (exact rate: 23.976 is not 24), films play, and **no black screen** when the broadcast stops (the picture stays, a clear message, a fresh link at once)",
    new=["**Smooth 4K.** 4K channels no longer stutter on Fire TV smart TVs (seen on a Toshiba). To keep the last picture for an outage, Dinbox copied the picture every 2 seconds; on these TVs that copy paused 4K video for about a second. Now 4K is not copied while it plays, only when the picture stops, so the frozen picture still works. HD was not affected.",
         "**Best quality.** Channels and films start straight at the highest quality your device can play; before, the player could start low and films looked much worse. Wrong frame rates some providers send (e.g. 90000) are ignored. VLC also always takes the best quality.",
@@ -98,7 +98,40 @@ V={
         "**Back faster.** Dinbox asks the provider for a fresh link for the channel at once, then every 3 seconds for up to a minute. When it works: *The broadcast is back*. After a minute, the message suggests another channel. Changing the channel stops the retries.",
         "**Smaller app:** 53 MB instead of 85 MB (only the ARM versions, used by every Fire TV and Android TV box).",
         "Updates itself from the app (anyone on an earlier fix12 build is offered this one); your login, settings and favourites stay.",
-        "Please report anything odd; fix11 stays available."])
+        "Please report anything odd; fix11 stays available."]),
+13:dict(title="The provider's interruptions stay hidden", date="26 Dec 2026", code=2060170, status="latest",
+   short="**The provider's interruptions stay hidden** (the SD version stands in for the HD channel without a stop; a reserve of up to 65 seconds on the other channels), no more picture frozen for good, the last picture really stays, less black screen, 7 more channels in the categories",
+   new=["#### Interruptions you don't see",
+        "**The SD version stands in.** When the provider refuses an HD channel, Dinbox carries on at once with the same channel in SD, inside the same picture: no message, no black screen, no stop. The HD channel is left alone for 35 seconds, then Dinbox goes back to it by itself. All you may notice is a softer picture for a minute or so. It works on every HD channel that also exists in SD in your list (*Antena 1 HD* and *Antena 1*, for example).",
+        "**A missing answer is asked for again.** If the SD version's address doesn't arrive, Dinbox asks up to 6 times, 1.5 seconds apart, while the picture plays on from the reserve.",
+        "**Channels without an SD version collect a reserve** while you watch, by playing very slightly slower: 65 seconds, enough for most interruptions. Sound keeps its normal pitch.\n\n  | Channel | Reserve | How fast | Full after |\n  |---|---|---|---|\n  | HD with an SD version (also sport) | about 20 s, from the start | normal speed | at once |\n  | 4K | 65 s | 3% slower | about 25 minutes |\n  | Sport without an SD version | 32 s; 62 s when an interruption may be near | 3% slower | about 7 minutes (32 s) |\n  | Everything else | 65 s | 1% slower | about 75 minutes |\n",
+        "**Sport stays close to the real thing.** Sports channels without an SD version keep a small reserve and only build the big one in the half hour before an interruption is possible. Then they catch up again, 3% faster.",
+        "**Short network drops too.** While there are seconds in reserve, Dinbox fetches a fresh link behind the playing picture. The frozen picture with the message from fix12 now appears only when the reserve has run out.",
+        "**HD down for longer?** If an HD channel stops completely for more than 12 seconds, Dinbox tells you, changes to the SD channel, keeps checking HD in the background and brings you back after 3 good checks. Any channel change of yours ends it.",
+        "**A picture that stands still** for 5 seconds although there is a reserve makes the channel restart by itself.",
+        "#### Picture",
+        "**Fixed: the picture could freeze for good** on channels with several sound languages, after an interruption or a change in the stream. This was a bug of ours in fix12.",
+        "**Fixed: the last picture was hidden behind a black screen.** In fix12 Dinbox's own black cover was in front of the kept picture, so you often saw black with a message. Now you see the picture.",
+        "**Less black when you change channel.** On HD and SD channels the last picture stays until the new channel's first one is ready. The new channel is also asked for 0.3 seconds sooner.",
+        "**Fewer black flashes after starting.** The TV is set to the refresh rate used last while Dinbox is still loading, and each channel's rate is remembered, so the switch comes before the picture instead of 4 seconds into it.",
+        "**No squeezed picture** for a moment when the SD version takes over and gives back.",
+        "#### Channels and account",
+        "**7 channels that were in no category** now have one: *AMC*, *Diva*, *Film Cafe*, *Film Cafe HD*, *FILMBOX+love&crime* (Filme și seriale), *DW HD ENG* (Știri), *Maria TV* (Religie). If the provider puts them somewhere itself, its choice wins.",
+        "**\"The authorization key has expired\"**: Dinbox presses *Refresh* for you, once. We haven't seen this message on a TV yet, so this part is untested in real life.",
+        "#### How it was tested (Fire TV Stick 4K, Fire OS 8)",
+        "**One night, 12 hours on one HD channel, 6 real interruptions:** 5 completely hidden. The 6th froze the picture for 11 seconds because the SD version's address came too late; that is why it is now asked for up to 6 times.",
+        "**Staged 60-second interruptions** on 3 HD channels, also with the first two answers lost: the picture never stopped.",
+        "**15 minutes of abuse:** 139 random channel presses in 95 seconds, 37 changes between 4K channels in 100 seconds, home screen and back, menus, starts cut short: no crash, no freeze, memory back to normal afterwards.",
+        "4K at 50 frames per second: about 1 frame in 1,000 dropped. A 4K recording with skipping works.",
+        "#### Good to know",
+        "**A little further behind the real broadcast.** HD channels with an SD version are about 25 seconds behind (about 18 in fix12). With a full reserve, other channels are about 70 seconds behind, and sport without an SD version about 38.",
+        "**4K channels have no SD version.** An interruption in the first 25 minutes or so still stops the picture for up to a minute; the message explains it and the channel comes back by itself.",
+        "**A channel opened during an interruption** shows the error screen until it is over, then starts by itself.",
+        "**Second sound language:** the SD version may not have it, so the picture can stop for a few seconds.",
+        "**If the provider's servers are down altogether**, the picture stops when the reserve is used up.",
+        "**Films (VOD) could not be tested:** on the release day the provider's film servers answered \"404 not found\" for every film we tried. fix13 waits longer for them than before (10 seconds instead of 8).",
+        "These changes need Android 8 or newer (Fire OS 7 or 8). Older devices keep working as in fix12.",
+        "Updates itself from the app; login, settings and favourites stay."])
 }
 # Romanian texts for the same releases (each release page shows English, then Română).
 RO={
@@ -155,7 +188,7 @@ RO={
         "**Fit este implicit** peste tot, inclusiv în fereastra mică de previzualizare; alegerea ta se păstrează între canale, VOD-uri și reporniri.",
         "**Fără acces la fotografii și fișiere media:** aplicația nu îl mai cere, iar actualizarea îl elimină acolo unde fusese permis. Un dispozitiv la care s-a răspuns Allow poate primi un alt ID și poate fi nevoie să te autentifici din nou.",
         "Testat pe un Fire TV Stick 4K: live și VOD, cu ExoPlayer și VLC."]),
-11:dict(title="Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta", date="11 dec. 2026", status="versiunea anterioară (stabilă); testată pe Fire OS 8",
+11:dict(title="Favorite pe televizor, OK ținut apăsat pentru a adăuga sau elimina, ordinea ta", date="11 dec. 2026", status="testată pe Fire OS 8",
    short="**Favoritele rămân pe televizor** (televizorul decide, contul de la furnizor urmează), **OK ținut apăsat** adaugă/elimină în orice listă, **ordinea ta** (listă, nume, dată, personalizată), liste actualizate imediat, copie de siguranță a favoritelor de pe PC, numărătoare la flux gol, versiunea pe ecranul de start, **actualizare automată de pe GitHub**, ordine fixă la pornire (actualizări, verificarea listei de canale, favorite).",
    new=["**Favoritele sunt păstrate pe televizor**; favoritele actuale sunt copiate o singură dată, la prima pornire. Sunt salvate în spațiul privat al aplicației (câțiva KB fiecare, cu o siglă sau un poster mic); fără acces la fișierele media.",
         "**Televizorul decide, furnizorul urmează:** după copierea unică, favoritele trăiesc pe televizor; ce adaugi sau elimini este trimis imediat în contul de la furnizor, iar dacă lista furnizorului diferă (alt dispozitiv, aplicația oficială, o resetare), este rescrisă de pe televizor la pornirea următoare. Furnizorul nu schimbă niciodată favoritele de pe televizor. Ordinea, istoricul numelor/siglelor și intrările gri rămân pe televizor.",
@@ -170,7 +203,7 @@ RO={
         "**Ordinea la pornire:** 1. verificarea actualizărilor, 2. lista de canale a furnizorului, comparată cu pornirea anterioară (canale noi, dispărute, redenumite, intrări stricate), 3. reîmprospătarea favoritelor; un mesaj scurt dacă favorite au fost urmărite sau au devenit indisponibile.",
         "**Actualizare automată de pe GitHub:** primul lucru la pornire (și la fiecare 12 ore cât aplicația rămâne deschisă) verifică dacă există o versiune Dinbox Reborn mai nouă. Dacă există, ecranul de start oferă **Actualizează / Mai târziu / Sari peste**. Actualizează descarcă APK-ul direct de pe GitHub, verifică SHA-256 față de versiunea publicată, iar Fire TV arată ecranul de instalare (apasă **Install**); autentificarea, setările și favoritele rămân. O singură dată, permite *Settings > My Fire TV > Developer Options > Install unknown apps > Dinbox* (Fire TV închide Dinbox atunci; deschide-l din nou și actualizarea continuă, fără o nouă descărcare). Se trimite o singură cerere simplă către GitHub; actualizarea proprie a portalului furnizorului (Dinbox oficial) este oprită.",
         "Testată pe un Fire TV Stick 4K (Fire OS 8); meniurile OK ținut apăsat și mutarea favoritelor și pe Xiaomi Mi Box S și Google TV Streamer. Te rog semnalează orice problemă; fix10 rămâne disponibilă."]),
-12:dict(title="Playere noi, cea mai bună calitate, fără sacadări, fără ecran negru", date="15 dec. 2026", status="cea mai nouă",
+12:dict(title="Playere noi, cea mai bună calitate, fără sacadări, fără ecran negru", date="15 dec. 2026", status="versiunea anterioară",
    short="**Playere noi** (ExoPlayer Media3 1.11.1 pe Android 8+, VLC 3.0.25 ca rezervă), **cea mai bună calitate** și **cea mai bună rezoluție**, **fără sacadări** (rata exactă: 23,976 nu e 24), filmele merg și **fără ecran negru** când transmisia se oprește (imaginea rămâne, un mesaj clar, link nou imediat)",
    new=["**4K fluid.** Canalele 4K nu mai sacadează pe televizoarele Fire TV (văzut pe un Toshiba). Ca să păstreze ultima imagine pentru o întrerupere, Dinbox copia imaginea la fiecare 2 secunde; pe aceste televizoare copia oprea imaginea 4K cam o secundă. Acum imaginea 4K nu mai e copiată cât rulează, ci doar când se oprește, așa că imaginea înghețată merge în continuare. HD-ul nu era afectat.",
         "**Cea mai bună calitate.** Canalele și filmele pornesc direct la cea mai bună calitate pe care o poate reda dispozitivul; înainte, playerul putea porni de jos și filmele arătau mult mai slab. Valorile greșite de cadre pe secundă trimise de unii furnizori (de exemplu 90000) sunt ignorate. Și VLC alege mereu cea mai bună calitate.",
@@ -183,7 +216,40 @@ RO={
         "**Revine mai repede.** Dinbox cere imediat furnizorului un link nou pentru canal, apoi la fiecare 3 secunde, cel mult un minut. Când merge: *Transmisia a revenit*. După un minut, mesajul îți propune alt canal. Schimbarea canalului oprește reîncercările.",
         "**Aplicație mai mică:** 53 MB în loc de 85 MB (doar variantele ARM, folosite de toate Fire TV-urile și boxele Android TV).",
         "Se actualizează singură din aplicație (cine are o variantă fix12 mai veche o primește pe aceasta); autentificarea, setările și favoritele rămân.",
-        "Te rog semnalează orice problemă; fix11 rămâne disponibilă."])
+        "Te rog semnalează orice problemă; fix11 rămâne disponibilă."]),
+13:dict(title="Întreruperile furnizorului rămân ascunse", date="26 dec. 2026", status="cea mai nouă",
+   short="**Întreruperile furnizorului rămân ascunse** (varianta SD ține locul canalului HD fără oprire; rezervă de până la 65 de secunde pe celelalte canale), imaginea nu se mai blochează de tot, ultima imagine chiar rămâne, mai puțin ecran negru, încă 7 canale în categorii",
+   new=["#### Întreruperi pe care nu le vezi",
+        "**Varianta SD ține locul.** Când furnizorul refuză un canal HD, Dinbox continuă imediat cu același canal în SD, în aceeași imagine: fără mesaj, fără ecran negru, fără oprire. Canalul HD e lăsat în pace 35 de secunde, apoi Dinbox revine singur pe el. Observi cel mult o imagine mai puțin clară, timp de aproximativ un minut. Funcționează pe toate canalele HD care există și în SD în lista ta (de exemplu *Antena 1 HD* și *Antena 1*).",
+        "**Un răspuns pierdut e cerut din nou.** Dacă adresa variantei SD nu vine, Dinbox o cere de până la 6 ori, la 1,5 secunde distanță, în timp ce imaginea rulează din rezervă.",
+        "**Canalele fără variantă SD adună o rezervă** cât te uiți, rulând foarte puțin mai lent: 65 de secunde, suficient pentru majoritatea întreruperilor. Sunetul își păstrează tonul normal.\n\n  | Canal | Rezervă | Cât de repede | Plină după |\n  |---|---|---|---|\n  | HD cu variantă SD (și sport) | aproximativ 20 s, de la pornire | viteză normală | imediat |\n  | 4K | 65 s | cu 3% mai lent | aproximativ 25 de minute |\n  | Sport fără variantă SD | 32 s; 62 s când e posibilă o întrerupere | cu 3% mai lent | aproximativ 7 minute (32 s) |\n  | Restul | 65 s | cu 1% mai lent | aproximativ 75 de minute |\n",
+        "**Sportul rămâne aproape de emisia reală.** Canalele de sport fără variantă SD țin o rezervă mică și o măresc doar în jumătatea de oră dinaintea unei întreruperi posibile. Apoi recuperează, rulând cu 3% mai repede.",
+        "**Și căderile scurte de rețea.** Cât timp există secunde în rezervă, Dinbox cere un link nou în spatele imaginii care rulează. Imaginea înghețată cu mesajul din fix12 apare acum doar când rezerva s-a terminat.",
+        "**HD-ul nu revine mai mult timp?** Dacă un canal HD se oprește de tot mai mult de 12 secunde, Dinbox te anunță, trece pe canalul SD, verifică HD-ul în fundal și te aduce înapoi după 3 verificări reușite. Dacă schimbi tu canalul, se oprește.",
+        "**O imagine care stă pe loc** 5 secunde, deși există rezervă, face canalul să repornească singur.",
+        "#### Imagine",
+        "**Reparat: imaginea se putea bloca de tot** pe canalele cu mai multe limbi audio, după o întrerupere sau o schimbare în transmisie. Era o greșeală de-a noastră din fix12.",
+        "**Reparat: ultima imagine era ascunsă de un ecran negru.** În fix12, ecranul negru al aplicației stătea în fața imaginii păstrate, așa că vedeai adesea negru și un mesaj. Acum vezi imaginea.",
+        "**Mai puțin negru la schimbarea canalului.** Pe canalele HD și SD, ultima imagine rămâne până e gata prima imagine a canalului nou. Canalul nou e și cerut cu 0,3 secunde mai repede.",
+        "**Mai puține ecrane negre după pornire.** Televizorul trece pe rata de reîmprospătare folosită ultima dată încă din timpul încărcării, iar rata fiecărui canal e ținută minte, așa că schimbarea vine înaintea imaginii, nu după 4 secunde.",
+        "**Fără imagine turtită** pentru o clipă când varianta SD ține locul și când revine HD-ul.",
+        "#### Canale și cont",
+        "**7 canale care nu erau în nicio categorie** au acum una: *AMC*, *Diva*, *Film Cafe*, *Film Cafe HD*, *FILMBOX+love&crime* (Filme și seriale), *DW HD ENG* (Știri), *Maria TV* (Religie). Dacă furnizorul le pune singur undeva, alegerea lui are prioritate.",
+        "**„A expirat cheia de autorizare”**: Dinbox apasă singur pe *Reîmprospătare*, o singură dată. Încă nu am văzut mesajul pe un televizor, deci partea asta nu e testată pe viu.",
+        "#### Cum a fost testată (Fire TV Stick 4K, Fire OS 8)",
+        "**O noapte, 12 ore pe un canal HD, 6 întreruperi reale:** 5 complet ascunse. La a 6-a imaginea a stat 11 secunde, pentru că adresa variantei SD a venit prea târziu; de aceea e cerută acum de până la 6 ori.",
+        "**Întreruperi simulate de 60 de secunde** pe 3 canale HD, și cu primele două răspunsuri pierdute: imaginea nu s-a oprit deloc.",
+        "**15 minute de chinuit aplicația:** 139 de schimbări de canal la întâmplare în 95 de secunde, 37 de schimbări între canalele 4K în 100 de secunde, ecranul principal și înapoi, meniuri, porniri întrerupte: nicio cădere, niciun blocaj, iar memoria a revenit la normal.",
+        "4K la 50 de cadre pe secundă: aproximativ 1 cadru pierdut din 1.000. O înregistrare 4K, cu derulare, merge.",
+        "#### De știut",
+        "**Puțin mai în urma emisiei reale.** Canalele HD cu variantă SD sunt cu aproximativ 25 de secunde în urmă (în fix12, cu aproximativ 18). Cu rezerva plină, celelalte canale sunt cu aproximativ 70 de secunde în urmă, iar sportul fără variantă SD cu aproximativ 38.",
+        "**Canalele 4K nu au variantă SD.** O întrerupere în primele aproximativ 25 de minute oprește în continuare imaginea până la un minut; mesajul explică ce se întâmplă, iar canalul revine singur.",
+        "**Un canal deschis chiar în timpul unei întreruperi** arată ecranul de eroare până se termină, apoi pornește singur.",
+        "**A doua limbă audio:** varianta SD poate să nu o aibă, așa că imaginea se poate opri câteva secunde.",
+        "**Dacă serverele furnizorului cad complet**, imaginea se oprește când se termină rezerva.",
+        "**Filmele (VOD) nu au putut fi testate:** în ziua lansării, serverele de filme ale furnizorului răspundeau „404” la fiecare film încercat. fix13 așteaptă mai mult după ele decât înainte (10 secunde în loc de 8).",
+        "Schimbările acestea au nevoie de Android 8 sau mai nou (Fire OS 7 sau 8). Dispozitivele mai vechi merg ca în fix12.",
+        "Se actualizează singură din aplicație; autentificarea, setările și favoritele rămân."])
 }
 LATEST=max(k for k in V if k in sums)
 # House rules: every published release needs an English (V) and a Romanian (RO) text; Romanian is the default.
@@ -195,6 +261,8 @@ if missing:
 for n in sorted(sums):
     if n not in CODES:
         print("NOTE: fix%d has no Downloader code yet. Direct link to make one at go.aftvnews.com: %s" % (n, link(n)))
+def points(l):   # "#### ..." = a heading between the points
+    return ["\n"+b+"\n" if b.startswith('#### ') else "* "+b for b in l]
 def body(n, sfx=''):
     v=V[n]; r=RO[n]; out=[]
     code=CODES.get(n)
@@ -211,7 +279,7 @@ def body(n, sfx=''):
     if code:
         out.append("Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **%d** și apasă **Go**, apoi **Install**.\n"%code)
     out.append("### Nou în %s"%NAME[n])
-    out+=["* "+b for b in r['new']]
+    out+=points(r['new'])
     if prev:
         out.append("\n### Include și (tot ce au versiunile anterioare)")
         out+=["* %s: %s"%(NAME.get(k,"fix%d"%k),RO[k]['short']) for k in prev]
@@ -236,7 +304,7 @@ def body(n, sfx=''):
     if code:
         out.append("On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **%d** and press **Go**, then **Install**.\n"%code)
     out.append("### New in %s"%NAME[n])
-    out+=["* "+b for b in v['new']]
+    out+=points(v['new'])
     if prev:
         out.append("\n### Also included (everything from the earlier versions)")
         out+=["* %s: %s"%(NAME.get(k,"fix%d"%k),V[k]['short']) for k in prev]

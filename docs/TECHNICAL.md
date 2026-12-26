@@ -623,3 +623,29 @@ Dinbox 2.6.1 ships libVLC 3.0.15 (a slightly customised build). fix12 replaces i
   -1 = off), `scripts/vlc4-rewrite.py` (build step 3d) and a 4.0.0-eap29 test build. VLC stays the fallback
   player; it moves to libVLC 4 once VideoLAN publishes a stable 4.0.
 
+## 19. fix13: hidden interruptions (`patch/0014-hidden-interruptions.diff`)
+
+Sources: `patch/Fix13.java`, `patch/ListBridge.java`, `patch/Load.java`, `patch/Sessions.java`, the "fix13" block in `patch/favs.js`.
+The patch is applied after build step 3b, because most of it lives in `smali_classes2` next to Media3. The small hooks in existing classes
+(`M3Player`, `M3Player$Listener`, `ExoPlay$Reconnect`, `FrameRate`, `Favs`, `rx0`, Media3's `HlsSampleStreamWrapper`) are in the patch only; `patch/M3Player.java`
+and `media3-1.11.1-dinbox.diff` still match `patch/media3/classes2.dex`, which is unchanged since fix12.
+
+* **`Fix13.hls`** builds the media source for every HLS address. `Link` = the channel that plays; `Src` = a `DataSource` that sees every list request. Lists of a live channel that has
+  played are read whole and pass through `ListBridge.apply`; pieces go straight through. Two HTTP settings: 5 s / 6 s for a running live channel, 8 s / 10 s for everything else.
+* **Refusal** (`Src.open`): one fresh link from the page (`DfxFavs.freshLink`, answered through `DfxFav.freshUrl`); if its list is refused too, `DfxFavs.twinLink` gives the SD twin's link. `stoodIn` serves the
+  twin's list, asks HD again every `REST_MS` and hands the player back. `Patience` (`LoadErrorHandlingPolicy`) keeps Media3 asking once a second instead of failing.
+* **`ListBridge`** keeps its own window of 6 pieces. State: last piece handed on (number, end in programme time) and its source. A new source starts at the first piece that is less than half
+  over at the player's end time; without usable times, at its newest 3 pieces. Every seam gets `EXT-X-DISCONTINUITY`; marks that leave the window are counted in `EXT-X-DISCONTINUITY-SEQUENCE`.
+* **`HlsSampleStreamWrapper.dinboxAudio`**: after a discontinuity Media3 makes a new extractor. An audio stream first looks for the queue that already has its ID, then takes the next audio queue nobody feeds yet; extra ones are
+  discarded. Before, the first audio stream seen took the type-mapped queue, which could be another language's.
+* **Reserve** (`Fix13.reserve`, once a second): lowest `getTotalBufferedDuration` of the last 8 s against the goal (`full()`); speed through `setPlaybackParameters`. 0.97 for sport and pictures above 1088 lines, 0.99 for the rest, 1.03 for sport on the way back.
+  `Load` (a `DefaultLoadControl`) allows 90 s for live windows. Growth ends when 5 minutes bring less than 1 s, or the memory is full.
+* **`Sessions`**: every opening of a channel is a possible session start; the next possible end is start + 2 h. A real refusal clears the list. Used for sport only.
+* **Watcher** (favs.js `hdDown`, `qualityTick`): real channel changes through the portal's player screen, so number, name and guide always match what plays.
+* **Last picture**: `Fix13.over` puts an `ImageView` above every video view and below the page, exactly over the video. Used for the frozen picture and for channel changes (removed 80 ms after the new first frame, at the latest after 8 s).
+* **Display mode**: the last mode is requested when the page attaches (`Fix13.start`), and a known channel's rate when its link opens.
+* **Preferences** (`dinbox_fix13`): last mode, frame rate per channel (hashed address without its token), possible session starts. No links, names or account data.
+
+Log (`adb logcat -s DinboxFix`): `silent: ...` (refusals and seams), `reserve: ...`, `stuck: ...`, `quality: ...`, `switch: ...`. Links are never logged.
+
+Tests: `node tests/fix13-sim.js`; `javac -d /tmp/t patch/ListBridge.java patch/Sessions.java tests/ListBridgeTest.java tests/SessionsTest.java`, then `java -cp /tmp/t dinboxfix.ListBridgeTest` and `java -cp /tmp/t dinboxfix.SessionsTest`.

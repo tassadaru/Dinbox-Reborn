@@ -11,8 +11,9 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix12 | 2060128 | **4686929** | 14 Dec 2026 | **latest** (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
-| fix11 | 2060122 | **9482754** | 11 Dec 2026 | previous version (stable); tested on Fire OS 8 | ExoPlayer, VLC fallback |
+| fix13 | 2060170 | *soon* | 26 Dec 2026 | **latest** (the SD version stands in, reserves) | ExoPlayer, VLC fallback |
+| fix12 | 2060128 | **4686929** | 15 Dec 2026 | previous version (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
+| fix11 | 2060122 | **9482754** | 11 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
 | fix8 | 2060108 | **7533711** | 1 Dec 2026 | superseded (VLC fallback never triggered) | ExoPlayer |
@@ -24,7 +25,61 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix12 (versionCode 2060128) - 15 Dec 2026 - latest release
+## 2.6.1-fix13 (versionCode 2060170) - 26 Dec 2026 - latest release
+Download: [Dinbox-2.6.1-fix13.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) · Downloader code: *soon*
+Also contains everything from fix1 to fix12 (below). In plain words: [README](README.en.md#fix13). Code: `patch/0014-hidden-interruptions.diff`,
+`patch/Fix13.java`, `ListBridge.java`, `Load.java`, `Sessions.java`, `favs.js`; explained in [TECHNICAL §19](docs/TECHNICAL.md).
+
+### What the provider does (measured 24-26 Dec)
+* The stream list of a channel answers HTTP 402 about 2 hours after a session of that channel began, for 25 to 78
+  seconds; it then works again with a new link. As far as we can tell it hits **the channel**, not the account: the same channel in SD answers at once (every time so far).
+* Asking all the time seems to make a refusal longer: after 35 s of silence HD answered at the first question in all
+  the cuts seen at night, while constant asking met refusals of 55 s and more.
+* The live list holds 4 pieces of 6 s. A piece answers 404 as soon as it leaves the list, so at most 20-24 s can be in reserve at the start.
+* HD and SD lists share one clock (`EXT-X-PROGRAM-DATE-TIME`), 1.7 s apart in piece boundaries.
+
+### Added
+* **SD stand-in inside the same player** (`Fix13.Src`, `Fix13.Link`, `ListBridge`). On an HTTP error of the list: one fresh HD link; if refused too, the page gives
+  the SD twin's link (`DfxFavs.twinLink`, twin = same name without "HD", exactly one match, not PIN-locked) and its pieces are handed to the running player.
+  HD rests for 35 s (`REST_MS`), then is asked once every 35 s (70 s after the 4th time); after 3 refusals a RO/EN note says why the picture is softer.
+* **Up to 6 requests for the SD link**, 1.5 s apart, with HD left alone meanwhile (a lost answer cost 11 s of frozen picture in one real cut).
+* **`ListBridge`: one endless list for the player.** The provider's list is passed on untouched until something breaks it (pieces gone after a refusal, a jump in its
+  times, another source). Then the player gets our own list: numbers go on without a hole, `EXT-X-DISCONTINUITY` at every seam, sources joined by programme time. Keys, maps and byte ranges are kept.
+* **`Load`: up to 90 s of live reserve** (Media3 stops at 50 s), at most 150 MB or 40% of the app's memory. Films and recordings as before.
+* **Reserve building.** Channels without an SD twin play slower until the lowest reserve of the last 8 s reaches the goal: 65 s at 0.99; 4K (more than 1088 lines) 65 s at 0.97;
+  sport 32 s at 0.97, 62 s in the 30 minutes before a possible session end (`Sessions` keeps every opening as a possible start), and back at 1.03. It stops at what fits in memory.
+  Sport = the provider's sports categories, or the name.
+* **Silent recovery** from list errors and short network drops: a fresh link is fetched while the picture plays from the reserve. After a 402 without a twin the provider is asked only every 30 s (`QUIET_MS`).
+* **HD to SD channel change with a watcher** when HD stays down (12 s frozen, 15 s never started, or an empty stream): a real channel change through the portal, HD checked every 30 s (fresh link, list moving on, a piece downloads),
+  back after 3 good checks; longer waits if HD fails again soon.
+* **Guard for a picture that stands still**: 5 s without movement with more than 4 s in reserve restarts the channel.
+* **Last picture on channel change** (up to 1080p), **display mode at app start** and **each channel's frame rate remembered**.
+* **Categories** for AMC, Diva, Film Cafe, Film Cafe HD, FILMBOX+love&crime, DW HD ENG and Maria TV, on this TV only; the provider's own assignment wins.
+* **Expired authorization key**: *Refresh* pressed once, never twice within 2 minutes. Not seen on a TV yet.
+
+### Fixed
+* **The picture froze for good after a `DISCONTINUITY`** on channels with 2 or more audio tracks. The bug was in our own Media3 change (one queue per audio track, fix9/fix12): the new extractor put
+  audio track 1 into track 2's queue, so the chosen track got nothing. `HlsSampleStreamWrapper.dinboxAudio` now keeps one queue per audio ID.
+* **fix12's kept picture was covered** by Dinbox's own black `shutter_view`; it now lies above it.
+* **Picture squeezed for 0.15 s** at HD/SD seams: the new shape is applied 0.3 s later, with the picture it belongs to.
+* **A jump in the provider's times** after an outage stopped the picture; it is bridged now.
+* The portal's wait before opening a channel: 0.5 s → 0.2 s.
+* Timeout for anything that hasn't started playing yet (films, recordings, a first opening): 10 s (8 s before).
+
+### Tested (Fire TV Stick 4K, Fire OS 8)
+* 12 h overnight on one HD channel: 6 real cuts, 5 completely hidden, one 11 s freeze (the lost SD answer, fixed since). 25.8-26.5 s behind live, memory 111-121 MB, 396 of 581,000 frames dropped.
+* Staged 60 s refusals on three HD channels: no buffering, lowest reserve about 10 s, HD back after 72-81 s; also with the first two SD answers lost.
+* 4K HEVC 50 fps: 11 of 11,900 frames dropped, 57 °C; a staged refusal 40 s after opening froze for 46 s (known limit).
+* Torture run of 16 minutes (random zapping, 4K zapping, home and back, menus, cut-short starts, a refusal in the middle of it): no crash, no freeze, highest memory 200 MB, 140 MB afterwards.
+* `tests/`: fix13 page logic 30, favourites 25, remote 32, sync 12, fresh link 6, `ListBridge` 34, `Sessions` 15, all passed.
+
+### Known limits
+* 4K channels have no SD twin: a cut before the reserve is full still shows (up to a minute, with the message).
+* A channel opened during a refusal gets no stand-in; it starts when the refusal ends.
+* The SD twin may lack the second audio language; the guard then restarts the channel.
+* Not tested: films (the provider's film servers answered 404 for all 8 titles tried on 26 Dec), Dolby channels, the VLC fallback, and other devices than the one above.
+
+## 2.6.1-fix12 (versionCode 2060128) - 15 Dec 2026
 Download: [Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) · Downloader code **4686929**
 Also contains everything from fix1 to fix11 (below).
 

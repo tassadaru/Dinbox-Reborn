@@ -659,6 +659,224 @@
         });
     }
 
+    // ================================================================== fix13
+    // ------------------------------------------------------------------ HD <-> SD on live TV
+    // An HD channel that stays down is replaced by its SD twin with the portal's own channel change; HD is checked in
+    // the background and brought back after three good checks. Any channel change by the user ends it.
+    var Q = { on: false, hd: 0, sd: 0, good: 0, fails: 0, backAt: 0, at: 0, next: 0, back: null }, chanReq = null, checkCb = {}, checkNo = 0, qBusy = false;
+    function f13(a, b) { try { return J.f13 ? J.f13(a, b || '') : ''; } catch (e) { return ''; } }
+    function plain(s) { return String(s || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
+    function realChans() { return ((LAST && LAST.chans) || []).filter(function (c) { return +c.id < FAKE; }); }
+    function chanById(id) { return realChans().filter(function (c) { return +c.id === +id; })[0] || null; }
+    function usable(c) { return !!c && !truthy(c.is_parent_control) && !(('has_subscription' in c) && !truthy(c.has_subscription)); }
+    function sdTwin(id) {
+        var c = chanById(id), n = c && plain(c.name);
+        if (!usable(c) || !/ HD$/.test(n)) return null;
+        var root = n.replace(/ HD$/, ''), all = realChans();
+        var hds = all.filter(function (x) { return plain(x.name) === n; });
+        var sds = all.filter(function (x) { return plain(x.name) === root || plain(x.name) === root + ' SD'; });
+        return hds.length === 1 && sds.length === 1 && usable(sds[0]) ? sds[0] : null;
+    }
+    function liveCid() {
+        try { return App.player.getMode() === App.player.MODE_LIVETV && App.player.isActive() ? +App.player.getPlayingItemId() : 0; } catch (e) { return 0; }
+    }
+    function onPlayer() {
+        try { return App.display.getCurrentScreenName() === 'player' && !App.display.getCurrentPopupScreenName(); } catch (e) { return false; }
+    }
+    function askLink(cid, cb) {
+        if (!chanReq || !R) { cb(''); return; }
+        var p = {}, done = false; for (var k in chanReq.p) if (chanReq.p.hasOwnProperty(k)) p[k] = chanReq.p[k];
+        p.cid = cid; delete p.exclude_service_id;
+        var t = setTimeout(function () { if (!done) { done = true; cb(''); } }, 6000);
+        passThrough(chanReq.u, p, function (d) {
+            if (done) return; done = true; clearTimeout(t);
+            cb(d && !+d.error && typeof d.uri === 'string' && /^https?:/i.test(d.uri) ? d.uri : '');
+        });
+    }
+    function checkChannel(cid, cb) {
+        askLink(cid, function (u) {
+            if (!u) { cb('no link'); return; }
+            var t = 'q' + (++checkNo); checkCb[t] = cb;
+            setTimeout(function () { if (checkCb[t]) { delete checkCb[t]; cb('no answer'); } }, 15000);
+            if (!f13('test', JSON.stringify({ t: t, u: u, k: 'c' + cid }))) { delete checkCb[t]; cb('no check'); }
+        });
+    }
+    // the portal's own channel change; stays in the list the user came from when the channel is in it
+    function tune(id, saved) {
+        var ps = App.playerScreen, list = saved ? saved.list : ps.getChannelList(), idx = -1;
+        for (var i = 0; list && i < list.length; i++) if (list[i] && +list[i].id === +id) { idx = i; break; }
+        if (idx < 0) { ps.playChannelWithCategoryReset(id); return; }
+        if (saved) { ps.setCategory(saved.cat); ps.setChannelList(list); }
+        ps.setChannel(list[idx]); ps.setChannelIndex(idx);
+        ps.playChannel(false);
+    }
+    function hdDown(why) {
+        var id = liveCid(), sd = sdTwin(id), c = chanById(id);
+        if (!id || qBusy || !onPlayer()) return;
+        if (!sd) { if (hdDown.said !== id) { hdDown.said = id; log('quality: ' + (c ? c.name : id) + ' is down (' + why + '), no SD twin'); } return; }
+        qBusy = true;
+        log('quality: ' + c.name + ' is down (' + why + '), checking ' + sd.name);
+        checkChannel(+sd.id, function (r) {
+            qBusy = false;
+            if (r !== 'ok') { log('quality: ' + sd.name + ' is not playing either (' + r + ') - staying, normal reconnect'); return; }
+            if (liveCid() !== id || !onPlayer()) return;
+            if (f13('down') === '0') { log('quality: ' + c.name + ' came back meanwhile'); return; }
+            var again = Q.backAt && Q.hd === id && now() - Q.backAt < 6e5;
+            var ps = App.playerScreen;
+            Q = { on: true, hd: id, sd: +sd.id, good: 0, fails: again ? Q.fails + 1 : 0, backAt: 0, at: now(), next: 0, back: { cat: ps.getCategory(), list: ps.getChannelList() } };
+            Q.wait = Math.min(6e5, 3e4 * Math.pow(2, Q.fails));
+            Q.next = now() + Q.wait;
+            log('switch: ' + c.name + ' -> ' + sd.name + ', first HD check in ' + Q.wait / 1000 + ' s');
+            tune(+sd.id);
+            setTimeout(function () { if (!Q.on) return; centerNote(c.name + ' nu este disponibil.\nAm trecut pe ' + sd.name + ' și revin automat când HD funcționează.\n\n'
+                + c.name + ' is not available.\nSwitched to ' + sd.name + '; HD comes back by itself when it works.', 7000, true); }, 1200);
+        });
+    }
+    // the player asks for the SD twin's link: it stands in, unseen, while the HD channel is refused
+    function twinLink(token) {
+        var sd = sdTwin(liveCid());
+        function answer(x) { try { J.freshUrl(token, x || ''); } catch (e) { } }
+        if (!sd) answer(''); else askLink(+sd.id, answer);
+    }
+    function stoodIn() {
+        var c = chanById(liveCid()); if (!c || !onPlayer()) return;
+        centerNote(c.name + ' nu r\u0103spunde. Vezi varianta SD p\u00e2n\u0103 revine.\n\n' + c.name + ' does not answer. You are watching the SD version until it is back.', 6000, true);
+    }
+    function endWatch(why) { if (Q.on) { Q.on = false; log('quality: watching for HD ended (' + why + ')'); } }
+    function qualityTick() {
+        if (!Q.on || now() - Q.at < 10000) return;
+        var cid = liveCid();
+        if (cid && cid !== Q.sd) { endWatch('another channel'); return; }
+        if (!cid) { Q.off = Q.off || now(); if (now() - Q.off > 6e4) endWatch('live TV was left'); return; }
+        Q.off = 0;
+        if (qBusy || now() < Q.next) return;
+        qBusy = true;
+        var hd = chanById(Q.hd), sd = chanById(Q.sd), q = Q;
+        checkChannel(Q.hd, function (r) {
+            qBusy = false;
+            if (Q !== q || !Q.on || liveCid() !== Q.sd) return;
+            if (r !== 'ok') { if (Q.good || Q.lastR !== r) log('quality: ' + hd.name + ' check: ' + r); Q.lastR = r; Q.good = 0; Q.next = now() + 3e4; return; }
+            Q.good++; Q.lastR = r;
+            log('quality: ' + hd.name + ' check ' + Q.good + ' of 3: ok');
+            if (Q.good < 3) { Q.next = now() + 1e4; return; }
+            if (!onPlayer()) { Q.next = now() + 5000; Q.good = 2; return; }      // a menu or a message is open: later
+            Q.on = false; Q.backAt = now();
+            log('switch: ' + sd.name + ' -> ' + hd.name + ' (HD is back)');
+            tune(Q.hd, Q.back);
+            setTimeout(function () { centerNote(hd.name + ' a revenit.\n\n' + hd.name + ' is back.', 4000, true); }, 1200);
+        });
+    }
+
+    // ------------------------------------------------------------------ channels missing from every category
+    // Known channels (id + name) that the provider put in no category at all are added to one, on this TV only.
+    // The provider's own choice always wins: the gaps are worked out again from its complete lists.
+    var GAPS = {}, FILMS = 'Filme și seriale';
+    var HOME = { 117: ['DW HD ENG', 'Știri'], 86: ['AMC', FILMS], 185: ['AMC HD', FILMS], 87: ['AXN', FILMS], 95: ['Cinemaraton', FILMS], 96: ['Cinemax', FILMS],
+        97: ['Cinemax 2', FILMS], 99: ['Diva', FILMS], 102: ['Film Now', FILMS], 247: ['FILMBOX+comedy', FILMS], 580: ['FILMBOX+love&crime', FILMS],
+        104: ['Film Cafe', FILMS], 579: ['Film Cafe HD', FILMS], 110: ['DIZI', FILMS], 112: ['Warner TV', FILMS], 113: ['Viasat Kino', FILMS],
+        876: ['Viasat Kino HD', FILMS], 284: ['Pro Cinema', FILMS], 315: ['Prima Comedy', FILMS], 872: ['Food Network HD', 'Lifestyle'], 285: ['Maria TV', 'Religie'] };
+    function flat(s) { s = plain(s); try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { } return s; }
+    // sports channels stay closer to live (smaller reserve): the provider's sports categories, or the name
+    var SPORT = {}, sportCid = null, SPORTY = /SPORT|PRO ARENA|\bDAZN\b|SETANTA|\bUFC\b|\bNBA\b|\bNFL\b|\bNHL\b|FIGHT|FOTBAL|FOOTBALL|MOTOGP|\bGOLF\b|TENNIS/;
+    function isSport(id) { var c = chanById(id); return !!SPORT[+id] || !!(c && SPORTY.test(flat(c.name))); }
+    function sportTick() {
+        var id = liveCid(); if (!id) { sportCid = null; return; }
+        var k = id + (isSport(id) ? '+' : '-'); if (k === sportCid) return;
+        sportCid = k; f13('sport', k.slice(-1) === '+' ? '1' : '0'); f13('twin', sdTwin(id) ? '1' : '0');
+    }
+    var catReq = null;                                 // the portal's own request for a category's channels
+    function scanGaps() {
+        var cats; try { cats = App.data.getProgramCategoryList(); } catch (e) { }
+        if (!catReq || !LAST || !cats) return false;
+        cats = cats.filter(function (c) { return c && !isNaN(parseInt(c.id, 10)) && +c.id > 0; });
+        if (!cats.length) return false;
+        var seen = {}, i = 0;
+        (function next() {
+            if (i >= cats.length) {
+                var g = {}, names = [];
+                realChans().forEach(function (c) {
+                    var h = HOME[+c.id];
+                    if (!h || seen[+c.id] || !usable(c) || flat(c.name) !== flat(h[0])) return;
+                    var to = cats.filter(function (x) { return flat(x.name) === flat(h[1]); });
+                    if (to.length !== 1) return;
+                    (g[to[0].id] = g[to[0].id] || []).push(+c.id); names.push(c.name);
+                });
+                GAPS = g;
+                for (var k in g) fillGaps(k);
+                log('categories: ' + (names.length ? 'in no category, added on this TV: ' + names.join(', ') : 'no known channel is missing'));
+                return;
+            }
+            var c = cats[i++], done = false;
+            var t = setTimeout(function () { if (!done) { done = true; log('categories: no answer for ' + c.name + ', nothing changed'); } }, 15000);
+            catReq.call(App.data, { category_id: c.id }, function (err) {
+                if (done) return; done = true; clearTimeout(t);
+                var l = App.data.getProgramCategoryChannelList(c.id);
+                if (+err !== 0 || !Array.isArray(l)) { log('categories: incomplete answer for ' + c.name + ' (' + err + '), nothing changed'); return; }   // a gap can't be proven
+                l.forEach(function (r) { if (r && !r.__f13) seen[+r.id] = 1; });
+                if (/SPORT/.test(flat(c.name))) l.forEach(function (r) { if (r) SPORT[+r.id] = 1; });
+                fillGaps(c.id);                    // this list is on screen again: keep what we added before
+                setTimeout(next, 1200);
+            }, false, true);                      // like the portal: hearts from this TV's favourites
+        })();
+        return true;
+    }
+    function fillGaps(cat) {
+        var ids = GAPS[cat], l = ids && App.data.getProgramCategoryChannelList(cat), all = ids && App.data.getProgramCategoryChannelList('all');
+        if (!Array.isArray(l) || !Array.isArray(all)) return;
+        ids.forEach(function (id) {
+            if (l.some(function (r) { return r && +r.id === id; })) return;
+            var o = all.filter(function (r) { return r && +r.id === id; })[0];
+            if (!o) return;
+            var r = Object.create(Object.getPrototypeOf(o)); for (var k in o) if (o.hasOwnProperty(k)) r[k] = o[k];
+            r.__f13 = 1;
+            var at = 0; while (at < l.length && !(+l[at].number > +r.number)) at++;
+            l.splice(at, 0, r);
+        });
+    }
+    function hookCategories() {
+        var f = App.data.requestProgramCategoryChannelList;
+        if (typeof f !== 'function' || f.__f13) return;
+        catReq = f;
+        App.data.requestProgramCategoryChannelList = function (o, cb) {
+            var a = [].slice.call(arguments), id = o && o.category_id;
+            if (id && typeof cb === 'function') a[1] = function () { try { fillGaps(id); } catch (e) { log('categories error ' + e); } return cb.apply(this, arguments); };
+            return f.apply(this, a);
+        };
+        App.data.requestProgramCategoryChannelList.__f13 = 1;
+    }
+
+    // ------------------------------------------------------------------ "The authorization key has expired" -> Refresh
+    var EXPIRED = 'The authorization key has expired and needs to be refreshed.', authAt = 0;
+    function authTick() {
+        try {
+            if (App.display.getCurrentPopupScreenName() !== 'popup') return;
+            var ps = App.popupScreen, msg = plain(ps.popupMessageElement && ps.popupMessageElement.textContent);
+            if (!msg || (msg !== plain(EXPIRED) && msg !== plain(App.lang.get(EXPIRED)))) return;
+            if (now() - authAt < 12e4) { if (!authTick.said) { authTick.said = true; log('authorization: asked again within 2 minutes - left to the user'); } return; }
+            authAt = now(); authTick.said = false;
+            var box = ps.getSelfObject(), li = [].slice.call(box.querySelectorAll('li')).filter(function (e) { return e.getClientRects().length; });
+            var want = [plain('Refresh'), plain(App.lang.get('Refresh'))], at = -1;
+            li.forEach(function (e, i) { if (want.indexOf(plain(e.textContent)) >= 0) at = i; });
+            if (at >= 0) ps.setListMenuSelectedItem(at);
+            log('authorization: the key expired - pressing Refresh' + (at < 0 ? ' (the only button)' : ''));
+            ps.key_enter();
+        } catch (e) { }
+    }
+
+    // ------------------------------------------------------------------ hooks of fix13
+    function start13() {
+        try { hookCategories(); } catch (e) { log('fix13 categories hook ' + e); }
+        try {                                              // a channel change keeps the last picture, leaving doesn't
+            var st = App.player.stop;
+            if (!st.__f13) { App.player.stop = function (reset) { if (reset === true) f13('keep'); return st.apply(this, arguments); }; App.player.stop.__f13 = 1; }
+        } catch (e) { log('fix13 stop hook ' + e); }
+        setInterval(function () { try { sportTick(); } catch (e) { } }, 1000);
+        setInterval(function () { try { qualityTick(); } catch (e) { log('quality error ' + e); } authTick(); }, 1000);
+        var n = 0, iv = setInterval(function () { if (++n > 2 && !Q.on && scanGaps()) clearInterval(iv); }, 15000);
+        setInterval(function () { if (!Q.on) scanGaps(); }, 6 * 36e5);
+        log('fix13: HD/SD watcher, categories and automatic Refresh are active');
+    }
+
     // ------------------------------------------------------------------ the portal's request function
     var R = null, bypass = 0;
     function passThrough(u, p, cb) { bypass++; try { R.call(App.data, u, p, cb); } finally { bypass--; } }
@@ -1130,6 +1348,7 @@
                 if (!bypass && !gateOpen && /channel\/list\/?$/.test(pathOf(u)) && !(params && params.search)) {
                     held.push(args); log('startup: channel list waits for the update check'); return;
                 }
+                try { if (!bypass && /channel\/url\/?$/.test(pathOf(u)) && params && +params.cid) chanReq = { u: u, p: params }; } catch (e) { }
                 try { w = wrap(u, params, cb); } catch (e) { log('request hook error ' + e); }
                 if (w && w.done) return;
                 if (w && w.forward) args[1] = w.forward;
@@ -1147,6 +1366,7 @@
             };
             W.__dfxFav = 1;
             App.data.request = W;
+            start13();
             log('favourites active: ' + S.ch.length + ' channels, ' + S.vod.length + ' films stored; ' + J.stats());
             if (!S.imported.vod) setTimeout(startFilmImport, 4000);
             return true;
@@ -1189,6 +1409,12 @@
         note: function (msg, ms) { try { centerNote(String(msg), +ms, true); } catch (e) { } },
         // fix12: the player asks for a fresh link for a stream that stopped; answer through DfxFav.freshUrl(token, link)
         freshLink: function (old, token) { try { freshLink(String(old), String(token)); } catch (e) { log('fresh link failed ' + e); try { J.freshUrl(String(token), ''); } catch (x) { } } },
+        // fix13: an HD channel stays down (Java) / result of a stream check
+        twinLink: function (old, token) { try { twinLink(String(token)); } catch (e) { log('twin link failed ' + e); try { J.freshUrl(String(token), ''); } catch (x) { } } },
+        stoodIn: function () { try { stoodIn(); } catch (e) { } },
+        hdDown: function (why) { try { hdDown(String(why)); } catch (e) { qBusy = false; log('quality error ' + e); } },
+        checked: function (t, r) { var cb = checkCb[t]; delete checkCb[t]; try { if (cb) cb(String(r)); } catch (e) { qBusy = false; log('quality error ' + e); } },
+        _q: function () { return { Q: Q, twin: sdTwin, gaps: GAPS, scan: scanGaps, fill: fillGaps }; },
         hideNote: function () { try { hideNote(); } catch (e) { } },
         // option windows (Java): the chosen line
         onChoice: function (key, i) {

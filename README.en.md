@@ -22,7 +22,8 @@ your favourites stay on the TV, and the app updates itself.
    ```
    https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk
    ```
-5. Open Dinbox and log in. Done.
+5. Open Dinbox and log in. Done. The code installs fix12; when it starts, the app offers you the latest version,
+   **fix13**, by itself (press **Update**).
 
 Every step, with every button to press, for **Fire TV**, for **Google TV / Android TV / Nvidia
 Shield** and for **a Windows PC**, is in the
@@ -39,8 +40,9 @@ On the TV, the **Downloader code** is easiest. On a computer, click the link to 
 
 | Version | Downloader code | Download | In short |
 |---|---|---|---|
-| **2.6.1-fix12: latest** | **4686929** | [**⬇ Dinbox-2.6.1-fix12.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | New players (ExoPlayer Media3 1.11.1 and VLC 3.0.25); no stutter (the exact rate, e.g. 23.976 is not 24); films play; when the stream stops, the picture stays with a clear message and Dinbox asks for a fresh link at once; plus everything in fix11 |
-| 2.6.1-fix11: previous version | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites stay on the TV; hold OK to add or remove; your own order; countdown on an empty stream; version on the start screen; automatic updates from GitHub; plus everything in fix10 |
+| **2.6.1-fix13: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix13.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) | The provider's interruptions stay hidden: the SD version stands in for the HD channel with no message and no stop; a reserve of up to 65 seconds on the other channels; fixed the picture that could freeze for good; less black screen; plus everything in fix12 |
+| 2.6.1-fix12: previous version | **4686929** | [⬇ Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | New players (ExoPlayer Media3 1.11.1 and VLC 3.0.25); no stutter (the exact rate, e.g. 23.976 is not 24); films play; when the stream stops, the picture stays with a clear message and Dinbox asks for a fresh link at once; plus everything in fix11 |
+| 2.6.1-fix11 | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites stay on the TV; hold OK to add or remove; your own order; countdown on an empty stream; version on the start screen; automatic updates from GitHub; plus everything in fix10 |
 | 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio works (Fit, Zoom, Fill, 16:9, 4:3), Fit by default; no media access; plus everything in fix9 |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Every audio track in the menu, sound on Eurosport 4K; aspect ratio broken (fixed in fix10) |
 | 2.6.1-fix8 | **7533711** | [⬇ Dinbox-2.6.1-fix8.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix8/Dinbox-2.6.1-fix8.apk) | Superseded: the switch to VLC never happened, HLS channels showed one audio track |
@@ -51,8 +53,8 @@ On the TV, the **Downloader code** is easiest. On a computer, click the link to 
 | 2.6.1-fix3 | **6545975** | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: on live channels the TV stayed at 60 Hz |
 | 2.6.1-fix2: fallback | **4700553** | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | The basic fixes only: auto-reconnect, no memory leak |
 
-**Which one should I install?** The latest, **fix12**. If it gives you trouble, go back to
-**fix11** (the previous version) or **fix2** (the longest-tested fallback). To install an **older**
+**Which one should I install?** The latest, **fix13**. If it gives you trouble, go back to
+**fix12** (the previous version) or **fix2** (the longest-tested fallback). To install an **older**
 version, Android makes you uninstall Dinbox first and log in again. You can save your favourites
 from a PC first (see [Favourites](#favourites)).
 
@@ -108,14 +110,94 @@ sound setting as it is: Dinbox then plays stereo.
 | **Black screen** when the provider interrupts the broadcast for a moment | fix12 (the picture stays, with a message; fresh link at once) |
 | **Stutter** on Nvidia Shield, Xiaomi Mi Box S, Google TV Streamer (23.976 treated as 24, 29.97 as 30) | fix12 |
 | Old players (2021 ExoPlayer, VLC 3.0.15) | fix12 (ExoPlayer Media3 1.11.1, VLC 3.0.25) |
+| **The picture stops** every 2 hours, when the provider refuses the channel | fix13 (the SD version stands in, or a reserve) |
+| The picture **freezes for good** on channels with several sound languages | fix13 |
+| Black screen when changing channel and after starting | fix13 (much less) |
+| Channels that appear in no category (AMC, Diva, Film Cafe…) | fix13 |
 
 <a name="version-history"></a>
 ## Version history
 
 Newest first. Each version contains everything in the ones below it.
 
+<a name="fix13"></a>
+### fix13 (latest): the provider's interruptions stay hidden
+
+**In one sentence:** the provider cuts every channel off for up to a minute about 2 hours after you opened it, and
+on most HD channels you no longer notice.
+
+**Interruptions you don't see**
+
+* **The SD version stands in.** When the provider refuses an HD channel, Dinbox carries on at once with the same
+  channel in SD, inside the same picture: no message, no black screen, no stop. The HD channel is left alone for 35
+  seconds, then Dinbox goes back to it by itself. All you may notice is a softer picture for a minute or so. It works on
+  every HD channel that also exists in SD in your list (*Antena 1 HD* and *Antena 1*, for example).
+* **A missing answer is asked for again.** If the SD version's address doesn't arrive, Dinbox asks up to 6 times,
+  1.5 seconds apart, while the picture plays on from the reserve.
+* **Channels without an SD version collect a reserve** while you watch, by playing very slightly slower: 65
+  seconds, enough for most interruptions. Sound keeps its normal pitch.
+
+  | Channel | Reserve | How fast | Full after |
+  |---|---|---|---|
+  | HD with an SD version (also sport) | about 20 s, from the start | normal speed | at once |
+  | 4K | 65 s | 3% slower | about 25 minutes |
+  | Sport without an SD version | 32 s; 62 s when an interruption may be near | 3% slower | about 7 minutes (32 s) |
+  | Everything else | 65 s | 1% slower | about 75 minutes |
+
+* **Sport stays close to the real thing.** Sports channels without an SD version keep a small reserve and only build
+  the big one in the half hour before an interruption is possible. Then they catch up again, 3% faster.
+* **Short network drops too.** While there are seconds in reserve, Dinbox fetches a fresh link behind the playing
+  picture. The frozen picture with the message from fix12 now appears only when the reserve has run out.
+* **HD down for longer?** If an HD channel stops completely for more than 12 seconds, Dinbox tells you, changes to the SD channel,
+  keeps checking HD in the background and brings you back after 3 good checks. Any channel change of yours ends it.
+* **A picture that stands still** for 5 seconds although there is a reserve makes the channel restart by itself.
+
+**Picture**
+
+* **Fixed: the picture could freeze for good** on channels with several sound languages, after an interruption or a
+  change in the stream. This was a bug of ours in fix12.
+* **Fixed: the last picture was hidden behind a black screen.** In fix12 Dinbox's own black cover was in front of the kept picture, so
+  you often saw black with a message. Now you see the picture.
+* **Less black when you change channel.** On HD and SD channels the last picture stays until the new channel's first one is ready.
+  The new channel is also asked for 0.3 seconds sooner.
+* **Fewer black flashes after starting.** The TV is set to the refresh rate used last while Dinbox is still loading,
+  and each channel's rate is remembered, so the switch comes before the picture instead of 4 seconds into it.
+* **No squeezed picture** for a moment when the SD version takes over and gives back.
+
+**Channels and account**
+
+* **7 channels that were in no category** now have one: *AMC*, *Diva*, *Film Cafe*, *Film Cafe HD*,
+  *FILMBOX+love&crime* (Filme și seriale), *DW HD ENG* (Știri), *Maria TV* (Religie). If the provider puts them
+  somewhere itself, its choice wins.
+* **"The authorization key has expired"**: Dinbox presses *Refresh* for you, once. We haven't seen this message
+  on a TV yet, so this part is untested in real life.
+
+**How it was tested** (Fire TV Stick 4K, Fire OS 8)
+
+* **One night, 12 hours on one HD channel, 6 real interruptions:** 5 completely hidden. The 6th froze the picture for 11
+  seconds because the SD version's address came too late; that is why it is now asked for up to 6 times.
+* **Staged 60-second interruptions** on 3 HD channels, also with the first two answers lost: the picture never
+  stopped.
+* **15 minutes of abuse:** 139 random channel presses in 95 seconds, 37 changes between 4K channels in 100 seconds,
+  home screen and back, menus, starts cut short: no crash, no freeze, memory back to normal afterwards.
+* 4K at 50 frames per second: about 1 frame in 1,000 dropped. A 4K recording with skipping works.
+
+**Good to know**
+
+* **A little further behind the real broadcast.** HD channels with an SD version are about 25 seconds behind (about
+  18 in fix12). With a full reserve, other channels are about 70 seconds behind, and sport without an SD version about 38.
+* **4K channels have no SD version.** An interruption in the first 25 minutes or so still stops the picture for up
+  to a minute; the message explains it and the channel comes back by itself.
+* **A channel opened during an interruption** shows the error screen until it is over, then starts by itself.
+* **Second sound language:** the SD version may not have it, so the picture can stop for a few seconds.
+* **If the provider's servers are down altogether**, the picture stops when the reserve is used up.
+* **Films (VOD) could not be tested:** on the release day the provider's film servers answered "404 not found" for every film
+  we tried. fix13 waits longer for them than before (10 seconds instead of 8).
+* These changes need Android 8 or newer (Fire OS 7 or 8). Older devices keep working as in fix12.
+* Updates itself from the app; login, settings and favourites stay.
+
 <a name="fix12"></a>
-### fix12 (latest): new players, no stutter, the picture stays on screen
+### fix12: new players, no stutter, the picture stays on screen
 
 * **No stutter.** Dinbox measures the real rate of every channel or film from the frames' timestamps
   and switches the TV to the **exact** rate: it tells 23.976 from 24, 29.97 from 30 and 59.94 from
@@ -183,7 +265,7 @@ Newest first. Each version contains everything in the ones below it.
 * **A channel that sends an empty stream:** instead of an endless *Connection error*, a countdown
   retries every 10 seconds, 6 times, then says that channel isn't available right now.
 * **The version shows on the start screen**, under the user ID, for example
-  *Dinbox Reborn 2.6.1-fix12 (2060128)*.
+  *Dinbox Reborn 2.6.1-fix13 (2060170)*.
 * **On start**, Dinbox: 1. checks GitHub for a new version; 2. loads the channel list and sees what
   changed; 3. refreshes the favourites. If your favourites were affected, a short message tells you.
 * **Automatic updates from GitHub.** On start (and every 12 hours while the app is open), Dinbox
