@@ -1,0 +1,82 @@
+DINBOX REBORN 2.6.1-fix13 (test28) - CE E NOU FAȚĂ DE FIX12
+Versiune de test, nepublicată.
+
+ÎNTRERUPERI
+- Varianta SD ține locul canalului HD (NOU în test28). La fiecare 2 ore furnizorul refuză canalul HD pentru scurt timp. Dinbox continuă imediat cu varianta SD, fără mesaj și fără oprire, apoi revine singur pe HD. Observi doar o imagine mai puțin clară, timp de aproximativ un minut.
+- Mai puțină întârziere: canalele HD care au variantă SD, inclusiv sportul, rămân la aproximativ 25 de secunde în urma emisiei reale.
+- Canalele fără variantă SD adună o rezervă de până la 65 de secunde (32 la sport, mai mult în ultima oră dinaintea unei întreruperi). Rezerva crește încet, cu canalul rulând cu 1% mai lent.
+- Dacă un canal HD nu mai merge deloc, Dinbox te anunță, trece pe varianta SD și revine singur pe HD.
+- Dacă imaginea stă pe loc 5 secunde deși există rezervă, canalul repornește singur.
+
+IMAGINE
+- Reparat: imaginea se putea bloca de tot după o întrerupere, pe canalele cu mai multe limbi audio.
+- Reparat: când se oprea transmisia, ultima imagine era acoperită de un ecran negru. Acum se vede.
+- Mai puțin negru la schimbarea canalului: ultima imagine rămâne până apare canalul nou.
+- Televizorul trece mai devreme pe rata de cadre potrivită, deci mai puține ecrane negre după pornire.
+
+CANALE ȘI CONT
+- Canale care lipseau din toate categoriile au fost adăugate: AMC, Diva, Film Cafe, Film Cafe HD, FILMBOX+love&crime, DW HD ENG, Maria TV.
+- Când apare mesajul că a expirat cheia de autorizare, Dinbox apasă singur pe Reîmprospătare. (Încă nu l-am văzut apărând la un utilizator, deci nu este testat pe viu.)
+
+DE ȘTIUT
+- Canalele fără variantă SD ajung, după o oră, la aproximativ 70 de secunde în urma emisiei reale.
+- Dacă folosești a doua limbă audio, imaginea se poate opri câteva secunde la o întrerupere, pentru că varianta SD poate să nu aibă acea limbă.
+- Dacă serverele furnizorului cad complet, imaginea se poate opri după aproximativ 20 de secunde. Ultima imagine și mesajul rămân pe ecran până revine transmisia.
+- Canalele 4K nu au fost testate.
+- Se instalează peste fix12. Autentificarea și favoritele rămân. Pentru a reveni la fix12 trebuie să dezinstalezi și să te autentifici din nou.
+
+CE TE ROG SĂ URMĂREȘTI
+- Lasă un canal HD (de sport, dacă poți) pornit cel puțin 2 ore și jumătate. Se oprește imaginea? Observi trecerea pe SD și înapoi pe HD?
+- Încearcă și un canal HD fără variantă SD, tot cel puțin 2 ore și jumătate.
+- Cât de mult în urmă ești față de altă sursă (alt televizor, radio, aplicație de scoruri)?
+- Este sunetul normal și sincron cu imaginea, mai ales la muzică? Canalul rulează uneori cu 1% mai lent sau mai repede.
+- Pe un canal cu mai multe limbi: rămâne limba aleasă după trecerea pe SD și înapoi?
+- Încearcă un canal 4K dacă ai.
+- Merg bine schimbarea canalelor, filmele și înregistrările?
+
+DACĂ APARE O PROBLEMĂ, TRIMITE
+Versiunea (test28), canalul, ora exactă, ce ai văzut, de cât timp era pornit canalul și modelul de TV sau stick. O poză ajută.
+Pentru teste mai lungi de 4 ore pe Fire TV, oprește întrebarea "Still Watching": Settings > Preferences > Data Usage Monitoring > Still Watching > Off.
+
+
+==================================================================
+
+DINBOX REBORN 2.6.1-fix13 (test28) - WHAT'S NEW SINCE FIX12
+Test version, not published.
+
+INTERRUPTIONS
+- The SD version stands in for the HD channel (NEW in test28). Every 2 hours the provider refuses the HD channel for a short time. Dinbox carries on with the SD version at once, with no message and no stop, then returns to HD by itself. You only notice a softer picture for about a minute.
+- Less delay: HD channels that have an SD version, including sport, stay about 25 seconds behind the real broadcast.
+- Channels without an SD version collect a reserve of up to 65 seconds (32 for sport, more in the last hour before an interruption). It grows slowly, with the channel playing 1% slower.
+- If an HD channel stops working altogether, Dinbox tells you, switches to its SD version and returns to HD by itself.
+- If the picture stands still for 5 seconds although there is a reserve, the channel restarts by itself.
+
+PICTURE
+- Fixed: the picture could freeze for good after an interruption, on channels with several sound languages.
+- Fixed: when the stream stopped, the last picture was covered by a black screen. Now you can see it.
+- Less black when changing channel: the last picture stays until the new channel appears.
+- The TV switches to the right frame rate earlier, so there are fewer black screens after starting.
+
+CHANNELS AND ACCOUNT
+- Channels that were missing from every category have been added: AMC, Diva, Film Cafe, Film Cafe HD, FILMBOX+love&crime, DW HD ENG, Maria TV.
+- When the message says that the authorization key has expired, Dinbox presses Refresh by itself. (We haven't seen it appear for a user yet, so this isn't proven in real use.)
+
+GOOD TO KNOW
+- Channels without an SD version end up about 70 seconds behind the real broadcast after an hour.
+- If you use the second sound language, the picture may stop for a few seconds at an interruption, because the SD version may not carry that language.
+- If the provider's servers are down completely, the picture can stop after about 20 seconds. The last picture and the message stay on screen until the stream returns.
+- 4K channels have not been tested.
+- Installs over fix12. Your login and favourites stay. To go back to fix12 you have to uninstall and log in again.
+
+WHAT TO LOOK OUT FOR
+- Leave an HD channel on (sport if you can) for at least 2 and a half hours. Does the picture stop? Do you notice the change to SD and back to HD?
+- Also try an HD channel without an SD version, again for at least 2 and a half hours.
+- How far behind another source are you (another TV, radio, a scores app)?
+- Is the sound normal and in sync with the picture, especially with music? The channel sometimes plays 1% slower or faster.
+- On a channel with several languages: does your chosen language stay after the change to SD and back?
+- Try a 4K channel if you have one.
+- Do changing channels, films and recordings work well?
+
+IF SOMETHING GOES WRONG, SEND
+The version (test28), the channel, the exact time, what you saw, how long the channel had been on, and your TV or stick model. A photo helps.
+For tests longer than 4 hours on a Fire TV, switch off the "Still Watching" question: Settings > Preferences > Data Usage Monitoring > Still Watching > Off.
