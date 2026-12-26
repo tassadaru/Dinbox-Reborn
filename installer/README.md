@@ -2,7 +2,7 @@
 
 # Cum instalezi Dinbox Reborn: ghid pas cu pas pentru începători
 
-Acest ghid instalează **Dinbox Reborn** (Dinbox 2.6.1-fix12, cea mai nouă versiune) pe:
+Acest ghid instalează **Dinbox Reborn** (Dinbox 2.6.1-fix13, cea mai nouă versiune) pe:
 
 * un **Fire TV Stick**, **Fire TV Cube** sau un **televizor Fire TV** de la Amazon (Toshiba,
   Insignia, Omni, ...), sau
@@ -39,12 +39,12 @@ ca să intri în Dinbox).
   se înlocuiește doar aplicația de pe televizor.
 * Ai deja o versiune *Dinbox Reborn* mai veche? Cea nouă se pune peste ea și rămâi autentificat.
 
-**Codul Downloader** (îl tastezi la Calea A sau B): **4686929**
+**Codul Downloader** (îl tastezi la Calea A sau B): **4476252**
 E un număr, ușor de tastat cu telecomanda (sau îl poți spune cu telecomanda vocală). În Downloader,
 codul deschide acest link de descărcare. Dacă un cod nu merge, tastează linkul întreg:
 
 ```
-https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk
+https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk
 ```
 
 Codurile versiunilor mai vechi sunt în [tabelul de descărcare](../README.md#descarcare).
@@ -87,7 +87,7 @@ Ai deja Dinbox Reborn sau n-ai deloc Dinbox? Sari peste acest pas.
 ### A5. Descarcă și instalează Dinbox Reborn
 
 1. Deschide **Downloader**. Dacă cere voie să acceseze fișierele, alege **Allow**.
-2. În caseta de adresă tastează codul **4686929** (din [Înainte de a începe](#inainte-de-a-incepe)),
+2. În caseta de adresă tastează codul **4476252** (din [Înainte de a începe](#inainte-de-a-incepe)),
    apoi apasă **Go**. (Sau tastează linkul întreg.)
 3. Așteaptă descărcarea (cam 53 MB). Apare ecranul de instalare: alege **Install**.
 4. La *App installed* alege **Done**. Downloader se oferă să șteargă fișierul descărcat: alege
@@ -134,7 +134,7 @@ all apps > Dinbox > Uninstall**).
 ### B4. Descarcă și instalează Dinbox Reborn
 
 1. Deschide **Downloader**. Dacă cere voie să acceseze fișierele, alege **Allow**.
-2. Tastează codul **4686929** (din [Înainte de a începe](#inainte-de-a-incepe)), apoi apasă
+2. Tastează codul **4476252** (din [Înainte de a începe](#inainte-de-a-incepe)), apoi apasă
    **Go**. (Sau tastează linkul întreg.)
 3. După descărcare (cam 53 MB), alege **Install**, apoi **Done**. Lasă Downloader să șteargă
    fișierul descărcat, ca să eliberezi spațiu.
@@ -193,7 +193,7 @@ Google. Data viitoare e deja acolo.
        platform-tools\
          adb.exe        <- trebuie să fie aici
      releases\
-       Dinbox-2.6.1-fix12.apk
+       Dinbox-2.6.1-fix13.apk
    ```
 </details>
 
@@ -331,8 +331,8 @@ IP-ul și răspunde **y**; apoi deschide Dinbox.
 ## A funcționat?
 
 * Dinbox se deschide și redă canalele și filmele.
-* **Versiunea:** apare pe ecranul de start, sub ID-ul de utilizator: **Dinbox Reborn 2.6.1-fix12
-  (2060128)**. O vezi și în Fire TV **Settings > Applications > Manage Installed Applications >
+* **Versiunea:** apare pe ecranul de start, sub ID-ul de utilizator: **Dinbox Reborn 2.6.1-fix13
+  (2060170)**. O vezi și în Fire TV **Settings > Applications > Manage Installed Applications >
   Dinbox** sau în Google TV / Android TV **Settings > Apps > Dinbox**.
 * Nu mai apar încetiniri sau blocări după vizionări lungi.
 * **Mișcarea e fluidă:** când pornește un canal, televizorul trece singur pe rata potrivită (de
@@ -360,13 +360,13 @@ IP-ul și răspunde **y**; apoi deschide Dinbox.
 | **App not installed** când revii la o versiune mai veche | Android nu instalează o versiune mai mică peste una mai mare. Dezinstalează întâi Dinbox, apoi instalează versiunea mai veche. |
 | **There was a problem parsing the package** (Downloader) | Descărcarea a fost incompletă. Șterge fișierul și descarcă din nou. |
 | Downloader spune că **nu poate instala aplicații** | Permite-i: A3 (Fire TV) sau B2 (Google TV / Android TV). |
-| Downloader arată **404** sau o pagină web în loc să descarce | Linkul are o greșeală (literele mari contează: `Dinbox-Reborn`, `Dinbox-2.6.1-fix12.apk`). Sau folosește codul **4686929**. |
+| Downloader arată **404** sau o pagină web în loc să descarce | Linkul are o greșeală (literele mari contează: `Dinbox-Reborn`, `Dinbox-2.6.1-fix13.apk`). Sau folosește codul **4476252**. |
 | Imaginea se oprește și apare *Imaginea s-a oprit… Reconectez…* | Furnizorul a întrerupt transmisia sau legătura a căzut. Nu trebuie să faci nimic: Dinbox cere singur un link nou și reîncearcă la fiecare 3 secunde, timp de un minut. Dacă tot nu merge, alege alt canal sau revino mai târziu. |
 | Un canal arată o numărătoare și apoi *nu e disponibil acum* | Furnizorul trimite un flux gol pe acel canal. Încearcă mai târziu sau alt canal. |
 | **Could not connect** (programul de pe PC) | Verifică dacă depanarea e pornită (C3), dacă IP-ul e corect (C4) și dacă PC-ul și televizorul sunt în aceeași rețea. Pornește din nou programul și **uită-te la televizor** după întrebarea *Allow debugging*; dacă o ratezi, programul renunță după cam 30 de secunde. |
 | **Download failed** (adb) | PC-ul nu are internet sau un firewall ori antivirus a blocat `dl.google.com`. Fă pașii de mână de la C2. |
 | **adb.exe is not validly signed by Google** | Descărcarea a fost deteriorată sau modificată, așa că programul a refuzat-o. Pornește din nou programul; dacă se repetă, fă pașii de mână de la C2. |
-| **Not found: ...Dinbox-2.6.1-fix12.apk** | Păstrează folderele `installer` și `releases` împreună, cum au venit în ZIP. Sau pune `Dinbox-2.6.1-fix12.apk` lângă `Install-Dinbox.bat`. |
+| **Not found: ...Dinbox-2.6.1-fix13.apk** | Păstrează folderele `installer` și `releases` împreună, cum au venit în ZIP. Sau pune `Dinbox-2.6.1-fix13.apk` lângă `Install-Dinbox.bat`. |
 | Fereastra clipește și se închide imediat | Verifică dacă ai extras ZIP-ul (C1) și nu pornești programul din interiorul ZIP-ului. Dacă tot se închide: deschide folderul `installer`, dă clic în bara de adresă de sus, tastează `cmd`, apasă **Enter**, apoi tastează `Install-Dinbox.bat` și apasă **Enter**. Așa fereastra rămâne deschisă și poți citi eroarea. |
 | Mesaj roșu **WARNING: native MediaPlayer session(s)** | Închide complet Dinbox (Fire TV: **Settings > Applications > Manage Installed Applications > Dinbox > Force stop**; Google TV: **Settings > Apps > Dinbox > Force stop**), deschide-l din nou, pornește un canal și verifică din nou. |
 | Mișcarea nu e fluidă pe un canal TV | Te rog semnalează (ce canal, ce dispozitiv). Dinbox ar trebui să treacă televizorul singur pe rata canalului. |
@@ -416,10 +416,10 @@ folosești pe propriul risc.
 <a name="dictionar"></a>
 ## Mic dicționar
 
-* **APK:** un fișier de aplicație Android, ca un `.exe` pe Windows. *Dinbox-2.6.1-fix12.apk* este
+* **APK:** un fișier de aplicație Android, ca un `.exe` pe Windows. *Dinbox-2.6.1-fix13.apk* este
   aplicația.
 * **Downloader:** o aplicație gratuită care descarcă un fișier de la un link și îl instalează.
-* **Cod Downloader:** un număr scurt (de exemplu **4686929**) care, tastat în Downloader, deschide un
+* **Cod Downloader:** un număr scurt (de exemplu **4476252**) care, tastat în Downloader, deschide un
   link lung. Codurile sunt făcute cu serviciul AFTVnews (aftv.news).
 * **Sideloading:** instalarea unei aplicații dintr-un fișier, nu din magazinul de aplicații. Asta
   face Downloader aici.

@@ -11,11 +11,15 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 
 **Dinbox Reborn 2.6.1-fix13: Întreruperile furnizorului rămân ascunse** · versionCode 2060170 · 26 dec. 2026 · stare: cea mai nouă
 
+## Cod Downloader / Downloader code: **4476252**
+
 **Limba / Language:** [Română](#ro-fix13) · [English](#en-fix13)
 
 <a name="ro-fix13"></a>
 
 ## Română
+
+Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **4476252** și apasă **Go**, apoi **Install**.
 
 ### Nou în fix13
 
@@ -84,7 +88,7 @@ Generated from one list by `scripts/release-notes.py`; one file per release is i
 
 ### Instalare
 * **E prima dată?** Urmează [ghidul pas cu pas pentru începători](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows).
-* Pe televizor, în aplicația **Downloader**, tastează:
+* Pe televizor, în aplicația **Downloader**, tastează codul **4476252** și apasă **Go**. Sau tastează adresa completă:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk
   ```
@@ -102,6 +106,8 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 ## English
 
 **Dinbox Reborn 2.6.1-fix13: The provider's interruptions stay hidden** · 26 Dec 2026 · status: latest
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4476252** and press **Go**, then **Install**.
 
 ### New in fix13
 
@@ -170,7 +176,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.en.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **4476252** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk
   ```

@@ -18,13 +18,12 @@ singură.
 2. Permite aplicației Downloader să instaleze aplicații (setarea *Install unknown apps*).
 3. Ai Dinbox **oficial** pe televizor? Dezinstalează-l. După instalare te autentifici din nou;
    contul și abonamentul nu se schimbă.
-4. Deschide Downloader, tastează codul **4686929**, apasă **Go**, apoi **Install**.
+4. Deschide Downloader, tastează codul **4476252**, apasă **Go**, apoi **Install**.
    Codul deschide acest link (îl poți tasta și pe tot, dacă vrei):
    ```
-   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk
+   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk
    ```
-5. Deschide Dinbox și autentifică-te. Gata. Codul instalează fix12; la pornire, aplicația îți oferă singură versiunea cea
-   mai nouă, **fix13** (apasă **Actualizează**).
+5. Deschide Dinbox și autentifică-te. Gata.
 
 Fiecare pas, cu fiecare buton de apăsat, pentru **Fire TV**, pentru **Google TV / Android TV /
 Nvidia Shield** și pentru **un PC cu Windows**, e în
@@ -42,7 +41,7 @@ salvezi fișierul APK.
 
 | Versiune | Cod Downloader | Descărcare | Pe scurt |
 |---|---|---|---|
-| **2.6.1-fix13: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix13.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) | Întreruperile furnizorului rămân ascunse: varianta SD ține locul canalului HD fără mesaj și fără oprire; rezervă de până la 65 de secunde pe celelalte canale; reparată imaginea care se putea bloca de tot; mai puțin ecran negru; plus tot din fix12 |
+| **2.6.1-fix13: cea mai nouă** | **4476252** | [**⬇ Dinbox-2.6.1-fix13.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) | Întreruperile furnizorului rămân ascunse: varianta SD ține locul canalului HD fără mesaj și fără oprire; rezervă de până la 65 de secunde pe celelalte canale; reparată imaginea care se putea bloca de tot; mai puțin ecran negru; plus tot din fix12 |
 | 2.6.1-fix12: versiunea anterioară | **4686929** | [⬇ Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | Playere noi (ExoPlayer Media3 1.11.1 și VLC 3.0.25); fără sacadări (rata exactă, de ex. 23,976 diferit de 24); filmele merg; când transmisia se oprește, imaginea rămâne pe ecran cu un mesaj clar și Dinbox cere imediat un link nou; plus tot din fix11 |
 | 2.6.1-fix11 | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favoritele rămân pe televizor; OK ținut apăsat adaugă sau elimină; ordinea ta; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
 | 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Formatul imaginii funcționează (Fit, Zoom, Fill, 16:9, 4:3), Fit implicit; fără acces la fișierele media; plus tot din fix9 |

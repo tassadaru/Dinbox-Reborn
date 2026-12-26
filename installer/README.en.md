@@ -2,7 +2,7 @@
 
 # How to install Dinbox Reborn: a step-by-step guide for beginners
 
-This guide installs **Dinbox Reborn** (Dinbox 2.6.1-fix12, the latest version) on:
+This guide installs **Dinbox Reborn** (Dinbox 2.6.1-fix13, the latest version) on:
 
 * an Amazon **Fire TV Stick**, **Fire TV Cube** or **Fire TV television** (Toshiba, Insignia, Omni,
   ...), or
@@ -33,12 +33,12 @@ into Dinbox).
   don't change; only the app on the TV is replaced.
 * Already have an older *Dinbox Reborn*? The new one goes on top of it and you stay logged in.
 
-**The Downloader code** (you'll type it in Way A or B): **4686929**
+**The Downloader code** (you'll type it in Way A or B): **4476252**
 It's a number, easy to type with the remote (or say it with the voice remote). In Downloader, the
 code opens this download link. If a code doesn't work, type the whole link:
 
 ```
-https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk
+https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk
 ```
 
 Codes for older versions are in the [download table](../README.en.md#download).
@@ -80,7 +80,7 @@ Already have Dinbox Reborn, or no Dinbox at all? Skip this step.
 ### A5. Download and install Dinbox Reborn
 
 1. Open **Downloader**. If it asks for permission to access files, choose **Allow**.
-2. In the address box, type the code **4686929** (from [Before you start](#before-you-start-read-this)),
+2. In the address box, type the code **4476252** (from [Before you start](#before-you-start-read-this)),
    then press **Go**. (Or type the whole link.)
 3. Wait for the download (about 53 MB). The install screen appears: choose **Install**.
 4. At *App installed*, choose **Done**. Downloader offers to delete the downloaded file: choose
@@ -125,7 +125,7 @@ apps > Dinbox > Uninstall**).
 ### B4. Download and install Dinbox Reborn
 
 1. Open **Downloader**. If it asks for permission to access files, choose **Allow**.
-2. Type the code **4686929** (from [Before you start](#before-you-start-read-this)), then press
+2. Type the code **4476252** (from [Before you start](#before-you-start-read-this)), then press
    **Go**. (Or type the whole link.)
 3. After the download (about 53 MB), choose **Install**, then **Done**. Let Downloader delete the
    downloaded file to free up space.
@@ -181,7 +181,7 @@ Just press **Enter**. It downloads Google's official *platform-tools* (about 8 M
        platform-tools\
          adb.exe        <- must be here
      releases\
-       Dinbox-2.6.1-fix12.apk
+       Dinbox-2.6.1-fix13.apk
    ```
 </details>
 
@@ -310,8 +310,8 @@ Dinbox.
 ## Did it work?
 
 * Dinbox opens and plays channels and films.
-* **The version** shows on the start screen, under the user ID: **Dinbox Reborn 2.6.1-fix12
-  (2060128)**. You can also see it in Fire TV **Settings > Applications > Manage Installed
+* **The version** shows on the start screen, under the user ID: **Dinbox Reborn 2.6.1-fix13
+  (2060170)**. You can also see it in Fire TV **Settings > Applications > Manage Installed
   Applications > Dinbox** or Google TV / Android TV **Settings > Apps > Dinbox**.
 * No more slowdowns or freezes after long viewing.
 * **Motion is smooth:** when a channel starts, the TV switches to the right rate by itself (for
@@ -338,13 +338,13 @@ Dinbox.
 | **App not installed** when going back to an older version | Android won't install a lower version over a higher one. Uninstall Dinbox first, then install the older version. |
 | **There was a problem parsing the package** (Downloader) | The download was incomplete. Delete the file and download it again. |
 | Downloader says it **can't install apps** | Allow it: A3 (Fire TV) or B2 (Google TV / Android TV). |
-| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix12.apk`). Or use the code **4686929**. |
+| Downloader shows **404** or a web page instead of downloading | The link has a typo (capital letters matter: `Dinbox-Reborn`, `Dinbox-2.6.1-fix13.apk`). Or use the code **4476252**. |
 | The picture stops and *The picture paused… Reconnecting…* appears | The provider interrupted the broadcast or the connection dropped. Nothing to do: Dinbox asks for a fresh link by itself and retries every 3 seconds for a minute. If it still doesn't work, pick another channel or try later. |
 | A channel shows a countdown, then *not available right now* | The provider is sending an empty stream on that channel. Try later or another channel. |
 | **Could not connect** (PC installer) | Check that debugging is on (C3), the IP is right (C4) and the PC and TV are on the same network. Run the installer again and **look at the TV** for the *Allow debugging* question; if you miss it, the installer gives up after about 30 seconds. |
 | **Download failed** (adb) | The PC has no internet, or a firewall or antivirus blocked `dl.google.com`. Do the by-hand steps in C2. |
 | **adb.exe is not validly signed by Google** | The download was damaged or changed, so the installer refused it. Run the installer again; if it happens again, do the by-hand steps in C2. |
-| **Not found: ...Dinbox-2.6.1-fix12.apk** | Keep the `installer` and `releases` folders together, as they came in the ZIP. Or put `Dinbox-2.6.1-fix12.apk` next to `Install-Dinbox.bat`. |
+| **Not found: ...Dinbox-2.6.1-fix13.apk** | Keep the `installer` and `releases` folders together, as they came in the ZIP. Or put `Dinbox-2.6.1-fix13.apk` next to `Install-Dinbox.bat`. |
 | The window flashes and closes at once | Check that you extracted the ZIP (C1) and aren't running the installer from inside the ZIP. If it still closes: open the `installer` folder, click the address bar at the top, type `cmd`, press **Enter**, then type `Install-Dinbox.bat` and press **Enter**. The window then stays open and you can read the error. |
 | Red message **WARNING: native MediaPlayer session(s)** | Close Dinbox completely (Fire TV: **Settings > Applications > Manage Installed Applications > Dinbox > Force stop**; Google TV: **Settings > Apps > Dinbox > Force stop**), open it again, start a channel and check again. |
 | Motion isn't smooth on a TV channel | Please report it (which channel, which device). Dinbox should switch the TV to the channel's rate by itself. |
@@ -392,9 +392,9 @@ your own risk.
 
 ## Little dictionary
 
-* **APK:** an Android app file, like an `.exe` on Windows. *Dinbox-2.6.1-fix12.apk* is the app.
+* **APK:** an Android app file, like an `.exe` on Windows. *Dinbox-2.6.1-fix13.apk* is the app.
 * **Downloader:** a free app that downloads a file from a link and installs it.
-* **Downloader code:** a short number (e.g. **4686929**) that, typed in Downloader, opens a long
+* **Downloader code:** a short number (e.g. **4476252**) that, typed in Downloader, opens a long
   link. The codes are made with the AFTVnews service (aftv.news).
 * **Sideloading:** installing an app from a file instead of from the app store. That's what
   Downloader does here.
