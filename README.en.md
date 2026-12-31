@@ -22,7 +22,8 @@ your favourites stay on the TV, and the app updates itself.
    ```
    https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk
    ```
-5. Open Dinbox and log in. Done.
+5. Open Dinbox and log in. Done. The code installs fix13; when it starts, the app offers you the latest version,
+   **fix14**, by itself (press **Update**).
 
 Every step, with every button to press, for **Fire TV**, for **Google TV / Android TV / Nvidia
 Shield** and for **a Windows PC**, is in the
@@ -39,8 +40,9 @@ On the TV, the **Downloader code** is easiest. On a computer, click the link to 
 
 | Version | Downloader code | Download | In short |
 |---|---|---|---|
-| **2.6.1-fix13: latest** | **4476252** | [**⬇ Dinbox-2.6.1-fix13.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) | The provider's interruptions stay hidden: the SD version stands in for the HD channel with no message and no stop; a reserve of up to 65 seconds on the other channels; fixed the picture that could freeze for good; less black screen; plus everything in fix12 |
-| 2.6.1-fix12: previous version | **4686929** | [⬇ Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | New players (ExoPlayer Media3 1.11.1 and VLC 3.0.25); no stutter (the exact rate, e.g. 23.976 is not 24); films play; when the stream stops, the picture stays with a clear message and Dinbox asks for a fresh link at once; plus everything in fix11 |
+| **2.6.1-fix14: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix14.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk) | Interruptions stay hidden on 4K channels too; the programme goes on at the same moment; every channel remembers its audio track; "From the beginning" and "Back to live"; pause and rewind fixed; plus everything in fix13 |
+| 2.6.1-fix13: previous version | **4476252** | [⬇ Dinbox-2.6.1-fix13.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) | The provider's interruptions stay hidden: the SD version stands in for the HD channel with no message and no stop; a reserve of up to 65 seconds on the other channels; fixed the picture that could freeze for good; less black screen; plus everything in fix12 |
+| 2.6.1-fix12 | **4686929** | [⬇ Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | New players (ExoPlayer Media3 1.11.1 and VLC 3.0.25); no stutter (the exact rate, e.g. 23.976 is not 24); films play; when the stream stops, the picture stays with a clear message and Dinbox asks for a fresh link at once; plus everything in fix11 |
 | 2.6.1-fix11 | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites stay on the TV; hold OK to add or remove; your own order; countdown on an empty stream; version on the start screen; automatic updates from GitHub; plus everything in fix10 |
 | 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Aspect ratio works (Fit, Zoom, Fill, 16:9, 4:3), Fit by default; no media access; plus everything in fix9 |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Every audio track in the menu, sound on Eurosport 4K; aspect ratio broken (fixed in fix10) |
@@ -52,8 +54,8 @@ On the TV, the **Downloader code** is easiest. On a computer, click the link to 
 | 2.6.1-fix3 | **6545975** | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Superseded: on live channels the TV stayed at 60 Hz |
 | 2.6.1-fix2: fallback | **4700553** | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | The basic fixes only: auto-reconnect, no memory leak |
 
-**Which one should I install?** The latest, **fix13**. If it gives you trouble, go back to
-**fix12** (the previous version) or **fix2** (the longest-tested fallback). To install an **older**
+**Which one should I install?** The latest, **fix14**. If it gives you trouble, go back to
+**fix13** (the previous version) or **fix2** (the longest-tested fallback). To install an **older**
 version, Android makes you uninstall Dinbox first and log in again. You can save your favourites
 from a PC first (see [Favourites](#favourites)).
 
@@ -113,14 +115,88 @@ sound setting as it is: Dinbox then plays stereo.
 | The picture **freezes for good** on channels with several sound languages | fix13 |
 | Black screen when changing channel and after starting | fix13 (much less) |
 | Channels that appear in no category (AMC, Diva, Film Cafe…) | fix13 |
+| **The picture stops** every 2 hours on **4K** channels too | fix14 (an HD channel with the same programme stands in, or the reserve) |
+| Seconds repeat or go missing when another channel stands in | fix14 |
+| The audio language picked on one channel changes the others too | fix14 |
+| **Pause and rewind** on live TV jump too far or give *Backend request error* | fix14 |
+| The recording of a programme still on air stops | fix14 |
 
 <a name="version-history"></a>
 ## Version history
 
 Newest first. Each version contains everything in the ones below it.
 
+<a name="fix14"></a>
+### fix14 (latest): interruptions hidden on 4K too, every channel remembers its language
+
+**Interruptions you don't see**
+
+* **4K channels too.** The provider cuts every channel off for up to a minute or so, about 2 hours after you
+  opened it. If an HD channel of the same brand shows the same programme according to the TV guide (*Eurosport
+  1 HD* for *Eurosport 4K*, for example), it now stands in for the 4K channel, usually for less than a minute.
+* **The programme goes on at the same moment.** The two channels don't run at the same time, so parts used to
+  repeat or go missing, up to 30 seconds on some channels. Now Dinbox compares the sound of the two and joins
+  them where they match. Usually less than a second is skipped or repeated.
+* **SD versions that run late.** On some channels (*TVR 1 HD*, for example) the SD version is about 15 seconds
+  behind. Dinbox now builds a slightly bigger reserve there and waits for it, so this change stays hidden too.
+* **When no channel can stand in** (*Digi 4K*, for example): Dinbox leaves the channel alone for a while,
+  loads another one in the background and then asks for a new link. If the reserve is full, the picture plays
+  on without stopping; about 18 seconds of the programme are skipped.
+* **Fixed: Eurosport 4K had no protection in fix13.** Its link works differently from the others and we had
+  missed that.
+* **Fixed: the picture could freeze if you were listening to a second language** (English on *Eurosport 4K*,
+  for example), because the channel standing in often has only one. Now the picture plays on: the sound may be
+  Romanian for about 40 seconds, then your language is back.
+
+**Fewer stops**
+
+* **A channel that gets stuck at the provider** without any error: Dinbox notices after 13 seconds, while the
+  picture still plays from the reserve, and gets a new link or the channel that can stand in.
+* **A piece of video that loads too slowly** is asked for again after 8 seconds. Pieces the provider has
+  already deleted are skipped instead of stopping the picture.
+
+**Sound**
+
+* **Every channel remembers its own audio track.** Before, choosing English on Eurosport also changed your
+  other channels. A channel you have never opened starts in the language most of your channels use; films keep
+  one common choice.
+
+**Pause and rewind**
+
+* **New: "From the beginning" and "Back to live".** While you watch a channel with recordings in full screen,
+  hold **OK**: start the programme from its beginning, or go back to live.
+* **Resume goes on from the picture you paused on.** Before, part of the programme could be skipped.
+* **Fixed: Rewind jumping too far** (once it was 79 minutes) or answering *Backend request error*. The
+  original app took the wrong programme as the one on air.
+* **Recordings of programmes still on air keep going** instead of stopping where the recording ended when you
+  opened it. At the end, the next programme starts by itself.
+
+**How it was tested** (Fire TV Stick 4K, Fire OS 8)
+
+* **9 real interruptions in two days, 7 of them hidden.** The other two were on 4K channels with nothing to
+  stand in: the picture stood still for 29 and 4 seconds. That was then improved, and the next two
+  interruptions of this kind were hidden.
+* **Staged 60-second interruptions** on 9 HD channels and *Eurosport 4K*: with the reserve ready, less than a
+  second skipped or repeated on each.
+* **The sound was recorded and checked:** no gaps at the changes, and picture and sound stay together.
+* Pause, rewind, recordings, favourites, fast channel changes and a film: all worked.
+
+**Good to know**
+
+* **The reserve needs time.** Without a channel to stand in, about 25 minutes on 4K and up to 75 on other
+  channels; with a late SD version, 10 to 25 minutes. An interruption before that can still stop the picture
+  or repeat a few seconds.
+* **Channels with a late SD version** play about 10 seconds further behind the real broadcast than the other
+  HD channels.
+* **No TV guide, no stand-in on 4K.** *Digi 4K* has no guide, so nothing can stand in, and pause doesn't work
+  there. If the provider's guide is wrong, the HD channel may show another programme for a moment.
+* **Tested on one device so far**, a Fire TV Stick 4K. If something looks wrong on yours, please report it;
+  fix13 stays available.
+* These changes need Android 8 or newer (Fire OS 7 or 8). Older devices keep working as in fix12.
+* Updates itself from the app; login, settings and favourites stay.
+
 <a name="fix13"></a>
-### fix13 (latest): the provider's interruptions stay hidden
+### fix13: the provider's interruptions stay hidden
 
 **In one sentence:** the provider cuts every channel off for up to a minute about 2 hours after you opened it, and
 on most HD channels you no longer notice.
@@ -264,7 +340,7 @@ on most HD channels you no longer notice.
 * **A channel that sends an empty stream:** instead of an endless *Connection error*, a countdown
   retries every 10 seconds, 6 times, then says that channel isn't available right now.
 * **The version shows on the start screen**, under the user ID, for example
-  *Dinbox Reborn 2.6.1-fix13 (2060170)*.
+  *Dinbox Reborn 2.6.1-fix14 (2060208)*.
 * **On start**, Dinbox: 1. checks GitHub for a new version; 2. loads the channel list and sees what
   changed; 3. refreshes the favourites. If your favourites were affected, a short message tells you.
 * **Automatic updates from GitHub.** On start (and every 12 hours while the app is open), Dinbox

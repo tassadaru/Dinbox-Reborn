@@ -649,3 +649,21 @@ and `media3-1.11.1-dinbox.diff` still match `patch/media3/classes2.dex`, which i
 Log (`adb logcat -s DinboxFix`): `silent: ...` (refusals and seams), `reserve: ...`, `stuck: ...`, `quality: ...`, `switch: ...`. Links are never logged.
 
 Tests: `node tests/fix13-sim.js`; `javac -d /tmp/t patch/ListBridge.java patch/Sessions.java tests/ListBridgeTest.java tests/SessionsTest.java`, then `java -cp /tmp/t dinboxfix.ListBridgeTest` and `java -cp /tmp/t dinboxfix.SessionsTest`.
+
+## 20. fix14: the same moment in another channel, audio per channel (`patch/0015-same-moment-audio-memory.diff`)
+
+Sources: `patch/Fix13.java`, `ListBridge.java`, `Seam.java`, `Grow.java`, `AudioMemory.java`, `AudioTee.java`, the "fix14" parts of `patch/favs.js`. Applied last (build step 3e). The only change to
+Media3 is in `HlsSampleStreamWrapper`: three hooks for `AudioTee` (`track`, `endTracks`, `onNewExtractor`), in the patch only.
+
+* **`Seam`** (pure Java): reads the transport stream (PES times, ADTS frames, H.264/HEVC keys), and matches two pieces of mono sound at 4 kHz with an FFT; the answer is the offset and the likeness.
+* **`Fix13.look`** loads the newest pieces of the stand-in while the channel plays, decodes the first seconds of AAC with `MediaCodec`, and keeps the difference of the two clocks (`ListBridge.exact`) and how late the
+  stand-in is (`Link.late`). `listen` does the same at a cut if it isn't known yet (3-5 s of work while the reserve plays).
+* **`ListBridge`** starts the other source at the piece that holds the player's end moment; `#dfxcut=<ms>` on its address makes `Src` leave out everything before the nearest picture key.
+* **`Src.visit`**: without a stand-in, an SD channel that is not PIN-locked is opened and a few of its pieces are read and thrown away; after `QUIET_MS` the refused channel is asked with a fresh link only.
+* **`Link.frozen` / `Src.thaw` / `Src.slow` / `ListBridge.gone`**: lists that stand still, pieces that hang, pieces that are gone.
+* **`AudioTee`**: a `TrackOutput` that writes one track to several queues; it ends as soon as a second audio track appears.
+* **`AudioMemory`**: one line per channel: language, place, number of tracks, `u` (picked) or `a` (automatic). The portal's automatic choice never replaces a pick.
+* **`Grow`**: rewrites a finished recording list as an open one while the programme is on air, reads it again and adds what is new, joined by the pieces' times.
+* **favs.js**: `hdMatch`/`epgTick` (guide of the 4K channel and the HD channels of its brand), `otherLink`, `hookPause`/`fromNow`/`recTick` (pause, resume, rewind), `fromStart`/`playerLines` (menu), `hookAudio`.
+
+Tests: `node tests/fix14-sim.js`; `SeamTest`, `GrowTest`, `AudioMemoryTest`, `ListBridgeTest` like the ones in §19. `AudioTeeTest` needs Media3 and the Android classes on the class path.

@@ -40,4 +40,12 @@ public class ListBridgeTest {
     }
     ListBridge b = new ListBridge(); Player p = new Player(); String n = list("h", 100, 100, 4, T, 0, false).replaceAll("#EXT-X-PROGRAM.*\n", ""); run(b, p, n, "http://a/l.m3u8", "hd"); run(b, p, n.replace("h1", "s1").replace(":100", ":700"), "http://b/l.m3u8", "sd"); t("no times at all: newest 3" + p.err, "s101.ts".equals(p.uri.get(104L)) && p.uri.size() == 7);
     b = new ListBridge(); String k = "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-KEY:METHOD=AES-128,URI=\"k.key\"\n#EXTINF:6,\na1.ts\n#EXTINF:6,\na2.ts\n"; b.apply(k, "http://a/z/l.m3u8", "hd"); k = b.apply(k.replace(":1\n", ":9\n"), "http://a/z/l.m3u8", "hd"); t("keys stay, full address", k.contains("URI=\"http://a/z/k.key\""));
+    b = new ListBridge(); p = new Player(); for (int i = 0; i < 3; i++) run(b, p, list("h", 100, 100 + i, 4, T, 0, true), "http://a/l.m3u8", "hd"); for (int i = 0; i < 9; i++) run(b, p, list("s", 9000, 9010 + i, 4, T + 2000, 0, true), "http://b/l.m3u8", "sd"); for (int i = 0; i < 4; i++) run(b, p, list("h", 100, 122 + i, 4, T, 0, true), "http://a/l.m3u8", "hd");
+    boolean r = true; for (Map.Entry<Long,String> e : p.uri.entrySet()) { long kk = Long.parseLong(e.getValue().replaceAll("\\D", "")), w = kk >= 9000 ? T + 2000 + (kk - 9000) * 6000 : T + (kk - 100) * 6000; if (Math.abs(b.real(p.pdt.get(e.getKey()) + 3000) - w - 3000) > 5) { r = false; System.out.println("   " + e + " off " + (b.real(p.pdt.get(e.getKey()) + 3000) - w - 3000)); } } t("real programme time of every piece, over the seams", r);
+    for (int late = 0; late < 6000; late += 1500) { // 4K clock 14 s ahead of its HD stand-in: content of a piece = its time - 14 s
+      b = new ListBridge(); p = new Player(); double worst = 0; String was = null; TreeMap<Long,Long> con = new TreeMap<>();
+      for (int step = 0; step < 90; step++) { long now = T + 600000 + step * 6000 + late; boolean sd = step >= 30 && step < 45; long off = sd ? 0 : 14000, kk = (now - T) / 6000 - 4; b.at = now;
+        p.see(b.apply(list(sd ? "s" : "h", 0, kk, 4, T + off, 0, true), "http://a/l.m3u8", sd ? "sd" : "hd")); }
+      Long last = null; for (Map.Entry<Long,String> e : p.uri.entrySet()) { long c = Long.parseLong(e.getValue().replaceAll("\\D", "")); if (last != null) worst = Math.max(worst, Math.abs((c - last - 1) * 6.0)); last = c; }
+      t("clocks 14 s apart, joined by programme, worst " + worst + " s" + p.err, p.err.isEmpty() && b.bridges == 2 && worst <= 6); }
     System.out.println(ok + " ok, " + bad + " failed"); } }

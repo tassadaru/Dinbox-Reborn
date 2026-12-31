@@ -1,4 +1,4 @@
-**Dinbox Reborn 2.6.1-fix12: Playere noi, cea mai bună calitate, fără sacadări, fără ecran negru** · versionCode 2060128 · 15 dec. 2026 · stare: versiunea anterioară
+**Dinbox Reborn 2.6.1-fix12: Playere noi, cea mai bună calitate, fără sacadări, fără ecran negru** · versionCode 2060128 · 15 dec. 2026 · stare: testată pe Fire OS 8
 
 ## Cod Downloader / Downloader code: **4686929**
 
@@ -60,7 +60,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 
 > A newer version is available: **[latest release](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. This page is kept so every version stays downloadable.
 
-**Dinbox Reborn 2.6.1-fix12: New players, best quality, no stutter, no black screen** · 15 Dec 2026 · status: previous version
+**Dinbox Reborn 2.6.1-fix12: New players, best quality, no stutter, no black screen** · 15 Dec 2026 · status: tested on Fire OS 8
 
 On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4686929** and press **Go**, then **Install**.
 

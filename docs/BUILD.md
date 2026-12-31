@@ -35,17 +35,18 @@ git-ignored. Then the script:
    as `smali_classes2`, and replaces Dinbox's libVLC with libVLC 3.7.8 (`org.videolan.android:libvlc-all`,
    downloaded from Maven Central to `tools/` and SHA-256-checked; Java part `patch/libvlc/libvlc-3.7.8.dex`,
    rebuilt by `scripts/build-libvlc.sh`). Last comes `0014-hidden-interruptions.diff` (step 3d; it changes files in
-   `smali_classes2`, sources `patch/Fix13.java`, `ListBridge.java`, `Load.java`, `Sessions.java`). The Java sources of the added classes are `patch/FrameRate.java`,
+   `smali_classes2`, sources `patch/Fix13.java`, `ListBridge.java`, `Load.java`, `Sessions.java`),
+   then `0015-same-moment-audio-memory.diff` (step 3e; also `Seam.java`, `Grow.java`, `AudioMemory.java`, `AudioTee.java`). The Java sources of the added classes are `patch/FrameRate.java`,
    `patch/AudioTracks.java`, `patch/ExoPlay.java`, `patch/HlsTracks.java`, `patch/Aspect.java`,
    `patch/Favs.java`, `patch/FavsProvider.java`, `patch/Updater.java`, `patch/Dialogs.java`,
    `patch/Menus.java` and `patch/FrameCopy.java`; the page script is `patch/favs.js`
    (`assets/dinboxfix/favs.js` in the APK).
-4. Sets versionCode 2060170 and versionName 2.6.1-fix13 (fix12 was 2060124: first fix12 build, films failed; 2060125: films fixed;
+4. Sets versionCode 2060208 and versionName 2.6.1-fix14 (fix13 was 2060170; fix12 was 2060124: first fix12 build, films failed; 2060125: films fixed;
    2060126: best-resolution mode; 2060127: highest quality; 2060128: smooth 4K, no regular frame copies above 1080p).
 5. Rebuilds with apktool.
 6. Zipaligns and signs with v1, v2 and v3 signatures.
 
-Output: `Dinbox-2.6.1-fix13.apk`.
+Output: `Dinbox-2.6.1-fix14.apk`.
 
 Test the favourites logic without a TV: `node tests/favourites-sim.js` (25 simulated cases) and
 `node tests/sync-sim.js` (the TV decides, the provider follows, 12 cases) and `node tests/remote-sim.js`

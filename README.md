@@ -23,7 +23,8 @@ singură.
    ```
    https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk
    ```
-5. Deschide Dinbox și autentifică-te. Gata.
+5. Deschide Dinbox și autentifică-te. Gata. Codul instalează fix13; la pornire, aplicația îți oferă singură versiunea cea
+   mai nouă, **fix14** (apasă **Actualizează**).
 
 Fiecare pas, cu fiecare buton de apăsat, pentru **Fire TV**, pentru **Google TV / Android TV /
 Nvidia Shield** și pentru **un PC cu Windows**, e în
@@ -41,8 +42,9 @@ salvezi fișierul APK.
 
 | Versiune | Cod Downloader | Descărcare | Pe scurt |
 |---|---|---|---|
-| **2.6.1-fix13: cea mai nouă** | **4476252** | [**⬇ Dinbox-2.6.1-fix13.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) | Întreruperile furnizorului rămân ascunse: varianta SD ține locul canalului HD fără mesaj și fără oprire; rezervă de până la 65 de secunde pe celelalte canale; reparată imaginea care se putea bloca de tot; mai puțin ecran negru; plus tot din fix12 |
-| 2.6.1-fix12: versiunea anterioară | **4686929** | [⬇ Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | Playere noi (ExoPlayer Media3 1.11.1 și VLC 3.0.25); fără sacadări (rata exactă, de ex. 23,976 diferit de 24); filmele merg; când transmisia se oprește, imaginea rămâne pe ecran cu un mesaj clar și Dinbox cere imediat un link nou; plus tot din fix11 |
+| **2.6.1-fix14: cea mai nouă** | *în curând* | [**⬇ Dinbox-2.6.1-fix14.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk) | Întreruperile sunt ascunse și pe canalele 4K; programul continuă din același moment; fiecare canal își ține minte limba audio; „De la început” și „Înapoi la live”; pauza și derularea reparate; plus tot din fix13 |
+| 2.6.1-fix13: versiunea anterioară | **4476252** | [⬇ Dinbox-2.6.1-fix13.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) | Întreruperile furnizorului rămân ascunse: varianta SD ține locul canalului HD fără mesaj și fără oprire; rezervă de până la 65 de secunde pe celelalte canale; reparată imaginea care se putea bloca de tot; mai puțin ecran negru; plus tot din fix12 |
+| 2.6.1-fix12 | **4686929** | [⬇ Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | Playere noi (ExoPlayer Media3 1.11.1 și VLC 3.0.25); fără sacadări (rata exactă, de ex. 23,976 diferit de 24); filmele merg; când transmisia se oprește, imaginea rămâne pe ecran cu un mesaj clar și Dinbox cere imediat un link nou; plus tot din fix11 |
 | 2.6.1-fix11 | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favoritele rămân pe televizor; OK ținut apăsat adaugă sau elimină; ordinea ta; numărătoare la flux gol; versiunea pe ecranul de start; actualizare automată de pe GitHub; plus tot din fix10 |
 | 2.6.1-fix10 | **2480019** | [⬇ Dinbox-2.6.1-fix10.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix10/Dinbox-2.6.1-fix10.apk) | Formatul imaginii funcționează (Fit, Zoom, Fill, 16:9, 4:3), Fit implicit; fără acces la fișierele media; plus tot din fix9 |
 | 2.6.1-fix9 | **8127283** | [⬇ Dinbox-2.6.1-fix9.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix9/Dinbox-2.6.1-fix9.apk) | Toate pistele audio în meniu, sunet pe Eurosport 4K; formatul imaginii nu merge (rezolvat în fix10) |
@@ -54,8 +56,8 @@ salvezi fișierul APK.
 | 2.6.1-fix3 | **6545975** | [⬇ Dinbox-2.6.1-fix3.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix3/Dinbox-2.6.1-fix3.apk) | Înlocuită: pe canalele live televizorul rămânea la 60 Hz |
 | 2.6.1-fix2: rezervă | **4700553** | [⬇ Dinbox-2.6.1-fix2.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix2/Dinbox-2.6.1-fix2.apk) | Doar reparațiile de bază: reconectare automată, fără scurgerea de memorie |
 
-**Pe care o instalez?** Pe cea mai nouă, **fix13**. Dacă îți face probleme, întoarce-te la
-**fix12** (versiunea anterioară) sau la **fix2** (rezerva testată cel mai mult timp). Ca să instalezi
+**Pe care o instalez?** Pe cea mai nouă, **fix14**. Dacă îți face probleme, întoarce-te la
+**fix13** (versiunea anterioară) sau la **fix2** (rezerva testată cel mai mult timp). Ca să instalezi
 o versiune **mai veche**, Android te obligă să dezinstalezi întâi Dinbox și apoi să te autentifici
 din nou. Favoritele le poți salva înainte de pe un PC (vezi [Favorite](#favorite)).
 
@@ -117,14 +119,92 @@ setarea de sunet cum e: Dinbox redă atunci stereo.
 | Imaginea **se blochează de tot** pe canalele cu mai multe limbi audio | fix13 |
 | Ecran negru la schimbarea canalului și după pornire | fix13 (mult mai puțin) |
 | Canale care nu apar în nicio categorie (AMC, Diva, Film Cafe…) | fix13 |
+| **Imaginea se oprește** la fiecare 2 ore și pe canalele **4K** | fix14 (ține locul un canal HD cu același program, sau rezerva) |
+| Se repetă sau lipsesc secunde când alt canal ține locul | fix14 |
+| Limba audio aleasă pe un canal se schimbă și pe celelalte | fix14 |
+| **Pauza și derularea** la live sar prea mult sau dau *Backend request error* | fix14 |
+| Înregistrarea unui program încă în desfășurare se oprește | fix14 |
 
 <a name="istoric"></a>
 ## Istoricul versiunilor
 
 De la cea mai nouă la cea mai veche. Fiecare versiune conține tot ce au cele de sub ea.
 
+<a name="fix14"></a>
+### fix14 (cea mai nouă): întreruperi ascunse și pe 4K, fiecare canal își ține minte limba
+
+**Întreruperi pe care nu le vezi**
+
+* **Acum și pe canalele 4K.** Furnizorul oprește fiecare canal pentru aproximativ un minut, la vreo 2 ore după
+  ce l-ai deschis. Dacă un canal HD din aceeași familie are în ghidul TV același program (de exemplu
+  *Eurosport 1 HD* pentru *Eurosport 4K*), el ține acum locul canalului 4K, de obicei mai puțin de un minut.
+* **Programul continuă din același moment.** Cele două canale nu merg la aceeași secundă, așa că înainte se
+  repetau sau lipseau bucăți, pe unele canale până la 30 de secunde. Acum Dinbox compară sunetul celor două și
+  le leagă acolo unde se potrivesc. De obicei se pierde sau se repetă mai puțin de o secundă.
+* **Variante SD care vin cu întârziere.** Pe unele canale (de exemplu *TVR 1 HD*), varianta SD e cu
+  aproximativ 15 secunde în urmă. Dinbox adună acum acolo o rezervă puțin mai mare și o așteaptă, așa că nici
+  schimbarea aceasta nu se mai vede.
+* **Când niciun canal nu poate ține locul** (de exemplu *Digi 4K*): Dinbox lasă canalul în pace o vreme,
+  încarcă alt canal în fundal, apoi cere un link nou. Dacă rezerva e plină, imaginea merge mai departe fără
+  oprire; se sar aproximativ 18 secunde din program.
+* **Reparat: Eurosport 4K nu avea nicio protecție în fix13.** Linkul lui funcționează altfel decât celelalte
+  și ne-a scăpat.
+* **Reparat: imaginea se putea bloca dacă ascultai a doua limbă** (de exemplu engleza pe *Eurosport 4K*),
+  pentru că un canal care ține locul are adesea o singură limbă. Acum imaginea merge mai departe: sunetul
+  poate fi în română aproximativ 40 de secunde, apoi revine limba ta.
+
+**Mai puține opriri**
+
+* **Un canal care se blochează la furnizor** fără nicio eroare: Dinbox observă după 13 secunde, cât imaginea
+  încă rulează din rezervă, și cere un link nou sau trece pe canalul care îi poate ține locul.
+* **O bucată de transmisie care se încarcă prea greu** e cerută din nou după 8 secunde. Bucățile șterse deja
+  de furnizor sunt sărite, în loc să oprească imaginea.
+
+**Sunet**
+
+* **Fiecare canal își ține minte pista audio.** Înainte, dacă alegeai engleza pe Eurosport, se schimbau și
+  celelalte canale. Un canal pe care nu l-ai deschis niciodată pornește în limba folosită de cele mai multe
+  canale ale tale; filmele au o singură alegere comună.
+
+**Pauză și derulare**
+
+* **Nou: „De la început” și „Înapoi la live”.** Când te uiți pe tot ecranul la un canal cu înregistrări, ține
+  apăsat **OK**: pornești programul de la început sau revii la transmisia live.
+* **După pauză, continui exact de la imaginea la care ai oprit.** Înainte se putea sări o parte din program.
+* **Reparat: derularea înapoi sărea prea mult** (o dată, 79 de minute) sau răspundea cu *Backend request
+  error*. Aplicația originală lua alt program drept cel difuzat acum.
+* **Înregistrările programelor încă în desfășurare merg mai departe**, nu se mai opresc unde se termina
+  înregistrarea când ai deschis-o. La final, programul următor pornește singur.
+
+**Cum a fost testată** (Fire TV Stick 4K, Fire OS 8)
+
+* **9 întreruperi reale în două zile, dintre care 7 ascunse.** Celelalte două au fost pe canale 4K cărora
+  nimic nu le putea ține locul: imaginea a stat pe loc 29, respectiv 4 secunde. Partea aceasta a fost apoi
+  îmbunătățită, iar următoarele două întreruperi de același fel au fost ascunse.
+* **Întreruperi simulate de 60 de secunde** pe 9 canale HD și pe *Eurosport 4K*: cu rezerva pregătită, sub o
+  secundă pierdută sau repetată pe fiecare.
+* **Sunetul a fost înregistrat și verificat:** fără goluri la schimbări, iar imaginea și sunetul rămân
+  împreună.
+* Pauza, derularea, înregistrările, favoritele, schimbările rapide de canal și un film: toate au mers.
+
+**De știut**
+
+* **Rezerva are nevoie de timp.** Fără un canal care să țină locul, aproximativ 25 de minute pe 4K și până la
+  75 pe celelalte canale; cu o variantă SD întârziată, între 10 și 25 de minute. O întrerupere venită mai
+  devreme poate opri în continuare imaginea sau poate repeta câteva secunde.
+* **Canalele cu variantă SD întârziată** merg cu aproximativ 10 secunde mai în urma emisiei reale decât
+  celelalte canale HD.
+* **Fără ghid TV, nimic nu ține locul unui canal 4K.** *Digi 4K* nu are ghid, deci niciun canal nu îi poate
+  ține locul, iar pauza nu merge acolo. Dacă ghidul furnizorului e greșit, canalul HD poate arăta pentru scurt
+  timp alt program.
+* **Testată până acum pe un singur dispozitiv**, un Fire TV Stick 4K. Dacă pe al tău ceva nu arată bine, te
+  rog spune-ne; fix13 rămâne disponibilă.
+* Schimbările acestea au nevoie de Android 8 sau mai nou (Fire OS 7 sau 8). Dispozitivele mai vechi merg ca în
+  fix12.
+* Se actualizează singură din aplicație; autentificarea, setările și favoritele rămân.
+
 <a name="fix13"></a>
-### fix13 (cea mai nouă): întreruperile furnizorului rămân ascunse
+### fix13: întreruperile furnizorului rămân ascunse
 
 **Într-o propoziție:** furnizorul oprește fiecare canal pentru până la un minut, la aproximativ 2 ore după ce l-ai
 deschis, iar pe majoritatea canalelor HD nu mai observi.
@@ -270,7 +350,7 @@ deschis, iar pe majoritatea canalelor HD nu mai observi.
 * **Canal care trimite un flux gol:** în loc de *Connection error* fără sfârșit, o numărătoare
   reîncearcă la fiecare 10 secunde, de 6 ori, apoi spune că acel canal nu e disponibil acum.
 * **Versiunea apare pe ecranul de start**, sub ID-ul de utilizator, de exemplu
-  *Dinbox Reborn 2.6.1-fix13 (2060170)*.
+  *Dinbox Reborn 2.6.1-fix14 (2060208)*.
 * **La pornire**, Dinbox: 1. verifică dacă e o versiune nouă pe GitHub; 2. încarcă lista de canale și
   vede ce s-a schimbat; 3. reîmprospătează favoritele. Dacă favoritele tale au fost afectate, un mesaj
   scurt îți spune.

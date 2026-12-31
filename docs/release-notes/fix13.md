@@ -1,4 +1,4 @@
-**Dinbox Reborn 2.6.1-fix13: Întreruperile furnizorului rămân ascunse** · versionCode 2060170 · 26 dec. 2026 · stare: cea mai nouă
+**Dinbox Reborn 2.6.1-fix13: Întreruperile furnizorului rămân ascunse** · versionCode 2060170 · 26 dec. 2026 · stare: versiunea anterioară
 
 ## Cod Downloader / Downloader code: **4476252**
 
@@ -7,6 +7,8 @@
 <a name="ro"></a>
 
 ## Română
+
+> Există o versiune mai nouă: **[cea mai nouă versiune](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. Această pagină rămâne, ca toate versiunile să poată fi descărcate în continuare.
 
 Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **4476252** și apasă **Go**, apoi **Install**.
 
@@ -94,7 +96,9 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 
 ## English
 
-**Dinbox Reborn 2.6.1-fix13: The provider's interruptions stay hidden** · 26 Dec 2026 · status: latest
+> A newer version is available: **[latest release](https://github.com/tassadaru/Dinbox-Reborn/releases/latest)**. This page is kept so every version stays downloadable.
+
+**Dinbox Reborn 2.6.1-fix13: The provider's interruptions stay hidden** · 26 Dec 2026 · status: previous version
 
 On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **4476252** and press **Go**, then **Install**.
 

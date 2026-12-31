@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Dinbox 2.6.1-fix13 from the original Dinbox 2.6.1 APK (tv.dinboxtv.stb, versionCode 2060100).
+# Builds Dinbox 2.6.1-fix14 from the original Dinbox 2.6.1 APK (tv.dinboxtv.stb, versionCode 2060100).
 #
 # Usage:
 #   KS_PASS=... scripts/build.sh <original-dinbox-2.6.1.apk> <keystore.jks> <key-alias> [out.apk]
@@ -13,8 +13,8 @@
 set -euo pipefail
 
 ORIG_SHA256=301f8f5a23287a5d40c51f3c3f774768b437ceb307913f0e8f4182a739fdb0b9
-VERSION_CODE=2060170
-VERSION_NAME=2.6.1-fix13
+VERSION_CODE=2060208
+VERSION_NAME=2.6.1-fix14
 LIBVLC_VERSION=3.7.8
 LIBVLC_AAR_SHA256=ee3392ee90b8dc36bee683191aed1c77a250e8329b8688630d05f8f9486ed726
 
@@ -98,6 +98,9 @@ PY
 
 echo "== 3d/6 fix13 (needs smali_classes2 from step 3b)"
 patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0014-hidden-interruptions.diff"
+
+echo "== 3e/6 fix14"
+patch -d "$WORK/src" -p1 --forward --batch < "$ROOT/patch/0015-same-moment-audio-memory.diff"
 
 echo "== 4/6 set version $VERSION_NAME ($VERSION_CODE)"
 sed -i "s/^  versionCode: .*/  versionCode: $VERSION_CODE/; s/^  versionName: .*/  versionName: $VERSION_NAME/" "$WORK/src/apktool.yml"

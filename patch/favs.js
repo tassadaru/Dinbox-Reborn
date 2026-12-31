@@ -677,6 +677,40 @@
         var sds = all.filter(function (x) { return plain(x.name) === root || plain(x.name) === root + ' SD'; });
         return hds.length === 1 && sds.length === 1 && usable(sds[0]) ? sds[0] : null;
     }
+    // fix14: a 4K channel has no SD twin. The one HD channel of the same brand that shows the same programme right now
+    // (same title, start and end; descriptions must not differ) can stand in for it.
+    // The portal knows the programmes only of the channels it has shown, so they are asked for here (the 4K channel
+    // and the HD channels of its brand, one after the other, kept until the programme ends).
+    var EPG = {}, epgBusy = false, epgAt = 0;
+    function onAir(id) {
+        var e = EPG[+id], at = utc();
+        return e ? e.l.filter(function (x) { return x && x.name && +x.begin_time <= at && +x.end_time > at; })[0] || null : null;
+    }
+    function brandHds(id) {
+        var c = chanById(id), m = c && usable(c) && /^(.*\S)\s*\b(?:4K|UHD)\b.*$/.exec(plain(c.name));
+        return m ? realChans().filter(function (x) { var n = plain(x.name); return +x.id !== +id && usable(x) && n.indexOf(m[1] + ' ') === 0 && / HD$/.test(n); }) : null;
+    }
+    function epgTick(id) {
+        if (epgBusy || !R || now() - epgAt < 2000) return;
+        var h = brandHds(id); if (!h || !h.length || h.length > 15) return;
+        var ids = [+id].concat(h.map(function (x) { return +x.id; }));
+        var want = ids.filter(function (i) { var e = EPG[i]; return !e || now() - e.t > (onAir(i) ? 9e5 : 12e4); })[0];
+        if (!want) return;
+        epgBusy = true; epgAt = now();
+        var done = false, at = Math.round(utc()), end = function (l) { if (done) return; done = true; epgBusy = false; EPG[want] = { t: now(), l: l || [] }; };
+        setTimeout(function () { end([]); }, 10000);
+        passThrough('/tvmiddleware/api/program/list/', { cid: want, time_from: at - 21600, time_to: at + 21600 }, function (d) { end(d && !+d.error ? listOf(d, 'programs') : []); });
+    }
+    function utc() { try { return +App.data.getUtcTime() || now() / 1000; } catch (e) { return now() / 1000; } }
+    function hdMatch(id) {
+        var h = brandHds(id), s = h && onAir(id); if (!s) return null;
+        var hits = h.filter(function (x) {
+            var o = onAir(x.id), a = o && flat(o.description), b = flat(s.description);
+            return !!o && +o.begin_time === +s.begin_time && +o.end_time === +s.end_time && flat(o.name) === flat(s.name) && !(a && b && a !== b);
+        });
+        return hits.length === 1 ? hits[0] : null;
+    }
+    function standIn(id) { return sdTwin(id) || hdMatch(id); }
     function liveCid() {
         try { return App.player.getMode() === App.player.MODE_LIVETV && App.player.isActive() ? +App.player.getPlayingItemId() : 0; } catch (e) { return 0; }
     }
@@ -711,9 +745,9 @@
         ps.playChannel(false);
     }
     function hdDown(why) {
-        var id = liveCid(), sd = sdTwin(id), c = chanById(id);
+        var id = liveCid(), sd = standIn(id), c = chanById(id);
         if (!id || qBusy || !onPlayer()) return;
-        if (!sd) { if (hdDown.said !== id) { hdDown.said = id; log('quality: ' + (c ? c.name : id) + ' is down (' + why + '), no SD twin'); } return; }
+        if (!sd) { if (hdDown.said !== id) { hdDown.said = id; log('quality: ' + (c ? c.name : id) + ' is down (' + why + '), no channel to stand in'); } return; }
         qBusy = true;
         log('quality: ' + c.name + ' is down (' + why + '), checking ' + sd.name);
         checkChannel(+sd.id, function (r) {
@@ -728,18 +762,27 @@
             Q.next = now() + Q.wait;
             log('switch: ' + c.name + ' -> ' + sd.name + ', first HD check in ' + Q.wait / 1000 + ' s');
             tune(+sd.id);
-            setTimeout(function () { if (!Q.on) return; centerNote(c.name + ' nu este disponibil.\nAm trecut pe ' + sd.name + ' și revin automat când HD funcționează.\n\n'
-                + c.name + ' is not available.\nSwitched to ' + sd.name + '; HD comes back by itself when it works.', 7000, true); }, 1200);
+            setTimeout(function () { if (!Q.on) return; centerNote(c.name + ' nu este disponibil.\nAm trecut pe ' + sd.name + ' și revin automat când ' + c.name + ' funcționează.\n\n'
+                + c.name + ' is not available.\nSwitched to ' + sd.name + '; ' + c.name + ' comes back by itself when it works.', 7000, true); }, 1200);
         });
     }
     // the player asks for the SD twin's link: it stands in, unseen, while the HD channel is refused
     function twinLink(token) {
-        var sd = sdTwin(liveCid());
+        var sd = standIn(liveCid());
+        function answer(x) { try { J.freshUrl(token, x || ''); } catch (e) { } }
+        if (!sd) answer(''); else askLink(+sd.id, answer);
+    }
+    // fix14: any ordinary SD channel, to be visited while a refused channel without a stand-in is left alone
+    function otherLink(token) {
+        var id = liveCid(), sd = null;
+        realChans().some(function (c) { var t = +c.id !== id && sdTwin(c.id); if (t && +t.id !== id) sd = t; return !!sd; });
         function answer(x) { try { J.freshUrl(token, x || ''); } catch (e) { } }
         if (!sd) answer(''); else askLink(+sd.id, answer);
     }
     function stoodIn() {
         var c = chanById(liveCid()); if (!c || !onPlayer()) return;
+        var h = sdTwin(+c.id) ? null : hdMatch(+c.id);
+        if (h) { centerNote(c.name + ' nu r\u0103spunde. Vezi acela\u0219i program de pe ' + h.name + ' p\u00e2n\u0103 revine.\n\n' + c.name + ' does not answer. You are watching the same programme from ' + h.name + ' until it is back.', 6000, true); return; }
         centerNote(c.name + ' nu r\u0103spunde. Vezi varianta SD p\u00e2n\u0103 revine.\n\n' + c.name + ' does not answer. You are watching the SD version until it is back.', 6000, true);
     }
     function endWatch(why) { if (Q.on) { Q.on = false; log('quality: watching for HD ended (' + why + ')'); } }
@@ -781,8 +824,10 @@
     function isSport(id) { var c = chanById(id); return !!SPORT[+id] || !!(c && SPORTY.test(flat(c.name))); }
     function sportTick() {
         var id = liveCid(); if (!id) { sportCid = null; return; }
-        var k = id + (isSport(id) ? '+' : '-'); if (k === sportCid) return;
-        sportCid = k; f13('sport', k.slice(-1) === '+' ? '1' : '0'); f13('twin', sdTwin(id) ? '1' : '0');
+        epgTick(id);
+        var sd = sdTwin(id), h = sd ? null : hdMatch(id), k = id + (isSport(id) ? '+' : '-') + (sd ? 1 : h ? 'h' + h.id : 0) + (onAir(id) ? 'e' : ''); if (k === sportCid) return;
+        if (!sd && /\b(4K|UHD)\b/.test(plain((chanById(id) || {}).name))) log('4K: ' + (h ? h.name + ' shows the same programme and can stand in' : (onAir(id) ? 'no HD channel with the same programme' : 'its programme is not known (yet)')));
+        sportCid = k; f13('sport', isSport(id) ? '1' : '0'); f13('twin', sd ? '1' : h ? '2' : '0');
     }
     var catReq = null;                                 // the portal's own request for a category's channels
     function scanGaps() {
@@ -864,13 +909,144 @@
     }
 
     // ------------------------------------------------------------------ hooks of fix13
+    // fix14: the portal resumes a paused channel from its recording at "now - 25 s", but the picture can be up to ~70 s
+    // behind live since fix13: that part of the programme was skipped. It is told the moment that is really on screen.
+    function fromNow(l, ch, at) {
+        l = Array.isArray(l) ? l : [];
+        for (var i = 0; i < l.length; i++) if (l[i] && +l[i].begin_time <= at && +l[i].end_time > at) { if (i) log('pause: programme ' + (i + 1) + ' of ' + l.length + ' is the one on air'); return i ? l.slice(i) : l; }
+        log('pause: the answer has ' + l.length + ' programmes, none on air now - taking the channel\'s own');
+        var p = ch && +ch.program_begin_time > 0 && App.data.createProgramFromChannel ? App.data.createProgramFromChannel(ch) : null;
+        if (!p) return l;
+        p.has_record = ch.has_record;
+        return [p].concat(l.filter(function (x) { return x && +x.begin_time >= +p.end_time; }));
+    }
+    // From the beginning of the programme that is on now: like Rewind on live TV, but to its start.
+    function fromStart(ps) {
+        var P = App.player;
+        if (P.getMode() === P.MODE_LIVETV) { ps.handlePauseLiveTV(true); if (P.getMode() === P.MODE_LIVETV) return; }
+        var cur = Math.floor(P.getCurrentTime());
+        log('from the beginning: ' + cur + ' s back');
+        if (cur > 5) P.rewind(-(cur - 1), true);
+    }
+    // The portal opens the whole recording and tells the player once to skip to the right minute; with a long recording
+    // that came too early and was lost (picture at the beginning, time bar at the right place). Checked once a second.
+    var REC = null;
+    function recTick() {
+        var P = App.player, m = P.getMode();
+        if (!REC || !REC.whole || REC.n >= 6 || (m !== P.MODE_PAUSE_LIVETV && m !== P.MODE_TVARCHIVE)) return;
+        if (f13('open') === REC.open) return;              // the recording asked for isn't open yet
+        var pos = f13('pos'), want = +P.getCurrentTime();
+        if (pos === '') return;
+        // Only in the first seconds after it opened, and only while the bar shows the same programme: at the end of a
+        // programme the bar starts again at 0 for the next one, and that is right.
+        REC.since = REC.since || now();
+        var pr = App.playerScreen.getProgram && App.playerScreen.getProgram();
+        if (now() - REC.since > 25000 || !pr || +pr.begin_time !== REC.b) { REC = null; return; }
+        if (!(want >= 0) || (P.getRewindOffsetTime && P.getRewindOffsetTime()) || (P.getRewindDisplayOffsetTime && P.getRewindDisplayOffsetTime()) || Math.abs(pos / 1000 - want) < 20) { REC.off = 0; return; }
+        if (++REC.off < 2) return;
+        REC.off = 0; REC.n++; pos = pos / 1000;
+        // Right after a skip of ours the time bar can still show the old place: the bar is wrong then, not the picture.
+        if (REC.at && now() - REC.at < 20000 && Math.abs(pos - REC.to - (now() - REC.at) / 1000) < 15) {
+            log('recording: the picture is right (' + Math.round(pos) + ' s), the time bar showed ' + Math.round(want) + ' s - put right');
+            P.setCurrentTime(Math.round(pos)); return;
+        }
+        if (REC.at) return;                                // one skip for each opening
+        REC.at = now(); REC.to = Math.max(0, want);
+        log('recording: the picture is at ' + Math.round(pos) + ' s, the time bar at ' + Math.round(want) + ' s - skipping there');
+        App.device.rewind(0, REC.to);
+    }
+    function hookPause() {
+        var ps = App.playerScreen, f = ps && ps.handlePauseLiveTV;
+        if (typeof f !== 'function' || f.__f13) return;
+        ps.handlePauseLiveTV = function () {
+            var c = null, was, behind = 0;
+            try {
+                var at = +f13('at'), std = +App.clientSettings.default_pause_live_tv_shift || 25; c = ps.getChannel();
+                was = c && c.pause_live_tv_shift; if (+was < 0) std = -was;
+                behind = at > 0 ? Math.round(utc() - at / 1000) : 0;
+                if (c && !(+was > 0) && behind > std + 2 && behind < 180) { c.pause_live_tv_shift = -behind; log('pause: the picture is ' + behind + ' s behind live, the recording goes on from there (not ' + std + ' s)'); }
+                else { if (c) log('pause: ' + (behind ? 'the picture is ' + behind + ' s behind live' : 'distance from live not known') + ', the portal\'s ' + std + ' s stay'); c = null; }
+            } catch (e) { c = null; }
+            var D = App.data, real = D.requestProgramListSync, ch = null, back = behind > 0 && behind < 180 ? behind : std; try { ch = ps.getChannel(); } catch (e) { }
+            // The portal takes the FIRST programme of the provider's answer as the one on air; it can be the one before
+            // (rewind then jumped more than an hour), or the answer is empty ("Backend request error").
+            D.requestProgramListSync = function () {
+                var l = null; try { l = real.apply(this, arguments); } catch (e) { }
+                try { return fromNow(l, ch, utc() - back); } catch (e) { log('pause list ' + e); return l || []; }
+            };
+            try { return f.apply(this, arguments); } finally { D.requestProgramListSync = real; if (c) c.pause_live_tv_shift = was; }
+        };
+        ps.handlePauseLiveTV.__f13 = 1;
+        // A recording asked for with the programme's id AND a time starts at the programme's beginning (the provider
+        // ignores the time), so one press of Rewind went back to the start: the id is left out then.
+        ['requestProgramUrl', 'requestProgramUrlSync'].forEach(function (n) {
+            var g = App.data[n]; if (typeof g !== 'function') return;
+            App.data[n] = function (o) {
+                try {
+                    if (o && +o.time > 0) {
+                        var pid = 'pid' in o, pr = ps.getProgram && ps.getProgram(), in0 = pr ? Math.round(o.time - pr.begin_time) : 0;
+                        if (pid && (!pr || in0 > 5)) delete o.pid;
+                        // Resume after a pause: the portal opened the recording from the pause point but counts from the
+                        // programme's beginning, so Rewind then went wrong. Opened whole, like its own Rewind does.
+                        if (!pid && n === 'requestProgramUrlSync' && in0 > 5 && App.clientSettings.server_rewind_mode === false && App.player.getMode() === App.player.MODE_PAUSE_LIVETV) {
+                            log('recording: resume ' + in0 + ' s into the programme - opened from its beginning');
+                            o.time = +pr.begin_time; App.device.playFromPos = in0; in0 = 0;
+                        }
+                        REC = { whole: pr && Math.abs(in0) <= 5, n: 0, off: 0, open: f13('open'), b: pr ? +pr.begin_time : 0 };
+                        log('recording: asked for ' + Math.round(utc() - o.time) + ' s ago, ' + in0 + ' s into the programme' + (pid ? ', with its id' + ('pid' in o ? '' : ' (left out)') : '') + ('tv_pause' in o ? ', tv_pause ' + o.tv_pause : ''));
+                    } else if (o) { REC = null; log('recording: asked for by its id only'); }
+                } catch (e) { }
+                return g.apply(this, arguments);
+            };
+        });
+    }
+    // fix14: every channel keeps its audio track (Java: AudioMemory). Told here: which channel is opened, and who picked a track.
+    var userPick = false;
+    function hookAudio() {
+        var D = App.device, P = App.player, ps = App.playerScreen;
+        if (P && typeof P.play === 'function' && !P.play.__f14) {
+            var pl = P.play;
+            P.play = function () {
+                try {
+                    var c = ps && ps.getChannel && ps.getChannel(), film = P.getMode() === P.MODE_VIDEO;
+                    if (film) f13('cid', 'v'); else if (c && +c.id > 0) f13('cid', String(+c.id));
+                } catch (e) { }
+                return pl.apply(this, arguments);
+            };
+            P.play.__f14 = 1;
+        }
+        if (D && typeof D.setSelectedAudioTrackStream === 'function' && !D.setSelectedAudioTrackStream.__f14) {
+            var st = D.setSelectedAudioTrackStream;
+            D.setSelectedAudioTrackStream = function (index) {
+                try {
+                    if (!userPick) {
+                        var mine = f13('audioFor');                    // the portal's automatic choice gives way to this channel's track
+                        if (mine !== '' && mine !== undefined && +mine !== +index) { log('audio memory: track ' + mine + ' stays (the portal wanted ' + index + ')'); index = +mine; }
+                        f13('audio', 'a' + (+index));
+                    }
+                } catch (e) { }
+                return st.call(this, index);
+            };
+            D.setSelectedAudioTrackStream.__f14 = 1;
+        }
+        if (ps && typeof ps.setSelectedAudioTrack === 'function' && !ps.setSelectedAudioTrack.__f14) {
+            var pick = ps.setSelectedAudioTrack;
+            ps.setSelectedAudioTrack = function () {
+                userPick = true;
+                try { return pick.apply(this, arguments); }
+                finally { userPick = false; try { var i = +App.device.getIndexOfSelectedAudioTrack(); if (i >= 0) f13('audio', 'u' + i); } catch (e) { } }
+            };
+            ps.setSelectedAudioTrack.__f14 = 1;
+        }
+    }
     function start13() {
+        try { hookAudio(); } catch (e) { }
         try { hookCategories(); } catch (e) { log('fix13 categories hook ' + e); }
         try {                                              // a channel change keeps the last picture, leaving doesn't
             var st = App.player.stop;
             if (!st.__f13) { App.player.stop = function (reset) { if (reset === true) f13('keep'); return st.apply(this, arguments); }; App.player.stop.__f13 = 1; }
         } catch (e) { log('fix13 stop hook ' + e); }
-        setInterval(function () { try { sportTick(); } catch (e) { } }, 1000);
+        setInterval(function () { try { hookPause(); } catch (e) { } try { hookAudio(); } catch (e) { } try { recTick(); } catch (e) { } try { sportTick(); } catch (e) { } }, 1000);
         setInterval(function () { try { qualityTick(); } catch (e) { log('quality error ' + e); } authTick(); }, 1000);
         var n = 0, iv = setInterval(function () { if (++n > 2 && !Q.on && scanGaps()) clearInterval(iv); }, 15000);
         setInterval(function () { if (!Q.on) scanGaps(); }, 6 * 36e5);
@@ -1134,10 +1310,25 @@
         var item = sel ? sel.item : null, on = item ? (truthy(item.is_favorited) || item.is_favorited === true) : null;
         var items = ['▶  Redă / Play'];
         items.push(on === true ? '✕  Elimină din favorite / Remove from favourites' : on === false ? '♥  Adaugă la favorite / Add to favourites' : '♥  Adaugă / elimină din favorite / Add or remove');
+        var more = playerLines(screen); more.forEach(function (m) { items.push(m.t); });
         choose(item ? String(item.name || item.title || '') : 'Dinbox', items, function (i) {
             if (i === 0) playSelected(screen);
             else if (i === 1) toggle();
+            else if (more[i - 2]) { log('menu: ' + more[i - 2].t); more[i - 2].f(); }
         });
+    }
+    // fix14: full screen, a channel with recordings: from the beginning / back to live (the portal's own functions)
+    function playerLines(ps) {
+        var r = [];
+        try {
+            if (App.display.getCurrentScreenName() !== 'player') return r;
+            var P = App.player, m = P.getMode(), c = ps.getChannel && ps.getChannel(), live = m === P.MODE_LIVETV, rec = m === P.MODE_PAUSE_LIVETV || m === P.MODE_TVARCHIVE;
+            if (!c || typeof ps.handlePauseLiveTV !== 'function') return r;
+            var begun = live ? truthy(c.has_record) && +c.program_begin_time > 0 && +c.program_end_time > utc() && utc() - c.program_begin_time > 60 : rec && P.getCurrentTime() > 30;
+            if (begun) r.push({ t: '\u23ee  De la \u00eenceput / From the beginning', f: function () { fromStart(ps); } });
+            if (rec && typeof ps.key_stop === 'function') r.push({ t: '\u23ed  \u00cenapoi la live / Back to live', f: function () { ps.key_stop(); } });
+        } catch (e) { log('player menu ' + e); }
+        return r;
     }
     function chooseOrder() {
         var o = orderState();
@@ -1348,7 +1539,7 @@
                 if (!bypass && !gateOpen && /channel\/list\/?$/.test(pathOf(u)) && !(params && params.search)) {
                     held.push(args); log('startup: channel list waits for the update check'); return;
                 }
-                try { if (!bypass && /channel\/url\/?$/.test(pathOf(u)) && params && +params.cid) chanReq = { u: u, p: params }; } catch (e) { }
+                try { if (!bypass && /channel\/url\/?$/.test(pathOf(u)) && params && +params.cid) { chanReq = { u: u, p: params }; f13('cid', String(+params.cid)); } } catch (e) { }
                 try { w = wrap(u, params, cb); } catch (e) { log('request hook error ' + e); }
                 if (w && w.done) return;
                 if (w && w.forward) args[1] = w.forward;
@@ -1410,11 +1601,12 @@
         // fix12: the player asks for a fresh link for a stream that stopped; answer through DfxFav.freshUrl(token, link)
         freshLink: function (old, token) { try { freshLink(String(old), String(token)); } catch (e) { log('fresh link failed ' + e); try { J.freshUrl(String(token), ''); } catch (x) { } } },
         // fix13: an HD channel stays down (Java) / result of a stream check
+        otherLink: function (old, token) { try { otherLink(String(token)); } catch (e) { try { J.freshUrl(String(token), ''); } catch (x) { } } },
         twinLink: function (old, token) { try { twinLink(String(token)); } catch (e) { log('twin link failed ' + e); try { J.freshUrl(String(token), ''); } catch (x) { } } },
         stoodIn: function () { try { stoodIn(); } catch (e) { } },
         hdDown: function (why) { try { hdDown(String(why)); } catch (e) { qBusy = false; log('quality error ' + e); } },
         checked: function (t, r) { var cb = checkCb[t]; delete checkCb[t]; try { if (cb) cb(String(r)); } catch (e) { qBusy = false; log('quality error ' + e); } },
-        _q: function () { return { Q: Q, twin: sdTwin, gaps: GAPS, scan: scanGaps, fill: fillGaps }; },
+        _q: function () { return { Q: Q, twin: sdTwin, match: hdMatch, epg: EPG, lines: playerLines, gaps: GAPS, scan: scanGaps, fill: fillGaps }; },
         hideNote: function () { try { hideNote(); } catch (e) { } },
         // option windows (Java): the chosen line
         onChoice: function (key, i) {

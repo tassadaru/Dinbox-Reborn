@@ -77,6 +77,7 @@ public final class Fix13 {
         DefaultHttpDataSource.Factory calm = new DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(8000).setReadTimeoutMs(10000);
         final Link l = new Link(url, new DefaultDataSource.Factory(c, http), new DefaultDataSource.Factory(c, calm));
         link = l;
+        startAudio();
         MediaItem item = new MediaItem.Builder().setUri(url).setLiveConfiguration(new MediaItem.LiveConfiguration.Builder()
                 .setTargetOffsetMs(RESERVE_MS).setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build()).build();
         return new HlsMediaSource.Factory(l).setAllowChunklessPreparation(true).setLoadErrorHandlingPolicy(new Patience(l)).createMediaSource(item);
@@ -99,10 +100,41 @@ public final class Fix13 {
         volatile boolean played, failing, live;
         volatile long goodAt;                              // its last good list; 0 = none yet
         final ListBridge bridge = new ListBridge();
+        final ArrayList<Heard> heard = new ArrayList<Heard>();     // fix14: the sound of the channel's last pieces, to find the same moment in the stand-in
+        volatile int listens, looks, slows; volatile boolean visiting; volatile boolean looking; volatile long lookAt, lookEnd, late; volatile String clockOf;     // clockOf: whose clock bridge.exact is; late: its newest piece is so much later than ours (ms)
+        private String keepUri; private byte[] keep;
+        /** One whole piece, kept: its keys are read first, then the player gets it. */
+        byte[] piece(String uri) throws IOException {
+            synchronized (this) { if (uri.equals(keepUri)) return keep; }
+            int[] c = new int[1]; String[] f = { uri }; byte[] b = Fix13.get(uri, c, f, 40000000);
+            if (c[0] != 200) throw new IOException("piece: HTTP " + c[0]);
+            synchronized (this) { keepUri = uri; keep = b; }
+            return b;
+        }
+        synchronized void drop() { keepUri = null; keep = null; }
+        { bridge.keys = new ListBridge.Keys() { @Override public double[] of(ListBridge.Piece p) {
+            try { Seam.Ts t = new Seam.Ts(); byte[] b = piece(p.uri); t.feed(b, 0, b.length); return t.keyTimes(); } catch (Throwable e) { return null; }
+        } }; }
+        volatile boolean told;
+        volatile boolean direct;                           // fix14: the link is the list with the pieces itself (Eurosport 4K); everything below must work for it too
+        volatile Grow grow;                                // the recording of a programme that is still on air
         volatile String inner, swapped;                    // the inner list's new address after a recovery
         volatile int code, tries, swaps, lastHttp = 200;
         volatile long since, asked, quiet;                 // quiet: until then the provider is not asked
         volatile String twin; volatile long twinAt, hdAt; volatile int rests; volatile boolean twinTried, wantTwin; volatile long twinNext; volatile int twinTries;      // the SD channel's list while it stands in; when HD is asked again
+        // fix14: the list answers, but the channel stands still at the provider (TVR 1 HD, 30 Dec): no error, and the picture stopped when the reserve was empty
+        volatile boolean froze; private long newSeq = -1, newAt, thawAt;
+        private static long newest(String text) { ArrayList<ListBridge.Piece> ps = new ListBridge().read(text, null); return ps.isEmpty() ? -1 : ps.get(ps.size() - 1).seq; }
+        void news(String text) { long z = newest(text); if (z >= 0 && z != newSeq) { newSeq = z; newAt = SystemClock.elapsedRealtime(); } }
+        /** This list has at least so many pieces more than the last one we had (or was numbered afresh). */
+        boolean moved(String text, int by) { long z = newest(text); return z >= 0 && (z < newSeq || z >= newSeq + by); }
+        /** Nothing new for 13 s, and it is getting tight. */
+        boolean frozen() {
+            long now = SystemClock.elapsedRealtime();
+            if (!played || grow != null || twin != null || failing || !twins && !match || newAt == 0 || now - newAt < 13000 || reserveNow() > 16000 || now - thawAt < 5000) return false;
+            thawAt = now; return true;
+        }
+        static String text(String in) { try { int[] c = new int[1]; String[] f = { in }; String t = new String(get(in, c, f, 4000000), "UTF-8"); return c[0] == 200 ? t : ""; } catch (IOException e) { return ""; } }
         Link(String m, DataSource.Factory b, DataSource.Factory k) { master = m; base = b; calm = k; }
         @Override public DataSource createDataSource() { return new Src(base.createDataSource(), calm.createDataSource(), this); }
 
@@ -125,42 +157,145 @@ public final class Fix13 {
         private DataSource d;
         final Link l;
         private byte[] buf; private int at; private Uri from;              // a list, read whole and bridged
+        private Heard hear;                                                // a piece of the channel itself, listened to while the player reads it
         Src(DataSource q, DataSource c, Link l) { quick = q; calm = c; d = c; this.l = l; }
         @Override public void addTransferListener(TransferListener t) { quick.addTransferListener(t); calm.addTransferListener(t); }
         @Override public int read(byte[] b, int o, int n) throws IOException {
-            if (buf == null) return d.read(b, o, n);
+            if (buf == null) {
+                int r = d.read(b, o, n);
+                if (t0 > 0 && r > 0) slow(r);
+                if (hear != null) {
+                    if (r > 0) hear.ts.feed(b, o, r);
+                    else if (r == C.RESULT_END_OF_INPUT) { synchronized (l.heard) { l.heard.add(hear); if (l.heard.size() > 4) l.heard.remove(0); } hear = null; }
+                }
+                return r;
+            }
             if (n == 0) return 0;
             if (at >= buf.length) return C.RESULT_END_OF_INPUT;
             n = Math.min(n, buf.length - at);
             System.arraycopy(buf, at, b, o, n); at += n;
             return n;
         }
-        private long bridged(boolean sd) throws IOException {
-            from = d.getUri();
+        private long t0, total, got;                                       // the piece being read: since when, how much, how far
+        /** fix14: a piece that takes 8 s and isn't nearly there is asked for again (the rest of it, on a new connection). It once took 30 s while the network was fine: the next pieces had left the list by then. */
+        private void slow(int r) throws IOException {
+            got += r;
+            long el = SystemClock.elapsedRealtime() - t0;
+            if (el < 8000 || total <= 0 || el * (total - got) / got < 3000 || l.slows > 2) return;
+            l.slows++; t0 = 0;
+            log("silent: a piece is slow (" + got / 1000 + " of " + total / 1000 + " kB in " + el / 1000 + " s) - the rest on a new connection");
+            throw new IOException("slow piece");
+        }
+        private long pieceOpen(DataSpec s, String u) throws IOException {
+            if (l.live) l.bridge.asked(u);
+            if (s.position == 0) l.slows = 0;
+            long n;
+            try { n = d.open(s); }
+            catch (HttpDataSource.InvalidResponseCodeException e) {
+                if (!l.live || e.responseCode != 404 && e.responseCode != 410 || !l.bridge.gone(u)) throw e;
+                log("silent: a piece had left the provider's list before it could be loaded - playing on after it");
+                try { d.close(); } catch (IOException x) { }
+                from = Uri.parse(u); buf = new byte[0]; at = 0;
+                return 0;
+            }
+            t0 = l.live && l.played ? SystemClock.elapsedRealtime() : 0; total = n; got = 0;
+            return n;
+        }
+        private String body() throws IOException {
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             byte[] b = new byte[8192];
             for (int n; (n = d.read(b, 0, b.length)) != C.RESULT_END_OF_INPUT && o.size() < 4000000; ) o.write(b, 0, n);
             try { d.close(); } catch (IOException e) { }
+            return o.toString("UTF-8");
+        }
+        /** One line in the log about a recording's list (numbers only). */
+        private static void shape(Link l, String text, String base) {
+            if (l.told || !text.contains("#EXTINF")) return;
+            l.told = true;
+            java.util.ArrayList<ListBridge.Piece> ps = new ListBridge().read(text, base);
+            if (ps.isEmpty() || (ps.size() < 10 && !text.contains("#EXT-X-ENDLIST"))) return;
+            double t = 0; for (ListBridge.Piece p : ps) t += p.dur;
+            ListBridge.Piece z = ps.get(ps.size() - 1);
+            log("recording: list of " + ps.size() + " pieces, " + Math.round(t) + " s, " + (text.contains("#EXT-X-ENDLIST") ? "finished" : "open") + (z.pdt > 0 ? ", its end is " + (System.currentTimeMillis() - z.pdt - Math.round(z.dur * 1000)) / 1000 + " s ago" : ", no times"));
+        }
+        private long bridged(boolean sd) throws IOException {
+            from = d.getUri();
             int k = l.bridge.bridges;
-            String text = o.toString("UTF-8");
+            String text = body();
+            if (!sd) shape(l, text, from == null ? null : from.toString());
+            if (!sd && (l.grow != null || Grow.fits(text, from == null ? null : from.toString(), System.currentTimeMillis()))) return growing(text);
             l.live = !text.contains("#EXT-X-ENDLIST");
+            if (sd && l.bridge.exact == null && l.listens < 2 && "hd".equals(l.bridge.source())) { l.listens++; listen(l, text, from == null ? null : from.toString()); }
+            l.bridge.reserve = reserveNow();
+            l.bridge.at = System.currentTimeMillis();
             buf = l.bridge.apply(text, from == null ? null : from.toString(), sd ? "sd" : "hd").getBytes("UTF-8"); at = 0;
             if (l.bridge.bridges != k) log("silent: seam to " + (sd ? "the SD channel" : "the channel's own list") + ", " + (l.bridge.lost < 0 ? -l.bridge.lost + " s of programme twice" : l.bridge.lost + " s of programme left out"));
-            if (!sd) listOk(l);
+            if (!sd) { l.news(text); listOk(l); }
+            return buf.length;
+        }
+        /** fix14: the recording of a programme that is still on air stays open and grows. */
+        private long growing(String text) throws IOException {
+            Grow g = l.grow;
+            if (g == null) { l.grow = g = new Grow(); log("recording: its programme is still on air - playing on as it grows"); }
+            l.live = true;
+            long now = System.currentTimeMillis();
+            if (!g.done) g.add(text, from == null ? null : from.toString());
+            if (g.stale(now)) {
+                String in = innerOf(askFresh(l.master), false);
+                if (l != link) throw new IOException("another channel");
+                boolean news = false;
+                if (in != null) try {
+                    int[] c = new int[1]; String[] f = { in };
+                    String t = new String(get(in, c, f, 4000000), "UTF-8");
+                    if (c[0] == 200 && t.startsWith("#EXTM3U") && g.add(t, f[0])) { news = true; l.swapped = in; l.swaps++; }
+                } catch (IOException e) { }
+                if (!news) { g.finish(); log("recording: complete, " + g.added + " pieces came while it played"); }
+            }
+            buf = g.list().getBytes("UTF-8"); at = 0;
+            l.goodAt = SystemClock.elapsedRealtime();
             return buf.length;
         }
         @Override public Uri getUri() { return buf != null ? from : d.getUri(); }
         @Override public Map<String, List<String>> getResponseHeaders() { return d.getResponseHeaders(); }
-        @Override public void close() throws IOException { buf = null; d.close(); }
+        @Override public void close() throws IOException { buf = null; hear = null; t0 = 0; d.close(); }
+        /** The first piece after a change of source, from the moment where the last one ended. */
+        private long cut(DataSpec s, String u) throws IOException {
+            int i = u.indexOf(ListBridge.CUT); String uri = u.substring(0, i); double t = Double.parseDouble(u.substring(i + ListBridge.CUT.length()));
+            byte[] b = l.piece(uri), z = Seam.cut(b, t);
+            log("silent: the first piece starts " + t + " s in" + (z == null ? " - could not be cut, played whole" : ""));
+            if (z == null) z = b;
+            l.drop(); from = Uri.parse(uri); buf = z; at = (int) Math.min(s.position, z.length);
+            return z.length - at;
+        }
         static IOException refused(DataSpec s) { return new HttpDataSource.InvalidResponseCodeException(402, "refused", null, new HashMap<String, List<String>>(), s, new byte[0]); }
 
         @Override public long open(DataSpec s) throws IOException {
             String u = s.uri.toString();
             d = l.live && l.played ? quick : calm;
-            if (isList(u) && !key(u).equals(key(l.master))) l.inner = u;
-            if (!isList(u)) return d.open(s);
-            if (key(u).equals(key(l.master))) {                                 // the first list: as it is
-                try { return d.open(s); } catch (HttpDataSource.InvalidResponseCodeException e) { if (e.responseCode == 402) refusedAt = SystemClock.elapsedRealtime(); throw e; }
+            if (isList(u) && (l.direct || !key(u).equals(key(l.master)))) l.inner = u;
+            if (!isList(u)) {
+                if (u.contains(ListBridge.CUT)) return cut(s, u);
+                long n = pieceOpen(s, u), t = buf == null && l.live && l.twin == null && s.position == 0 && (twins || match) ? l.bridge.timeOf(u) : 0;
+                hear = t > 0 ? new Heard(t) : null;
+                return n;
+            }
+            if (!l.direct && key(u).equals(key(l.master))) {                                 // the first list: as it is
+                try {
+                    d.open(l.grow != null && l.swapped != null ? s.withUri(Uri.parse(l.swapped)) : s);
+                    from = d.getUri();
+                    String text = body(), at0 = from == null ? null : from.toString();   // a recording's link can be the list with the pieces itself
+                    shape(l, text, at0);
+                    if (l.grow != null || Grow.fits(text, at0, System.currentTimeMillis())) return growing(text);
+                    if (text.contains("#EXTINF") && !text.contains("#EXT-X-ENDLIST")) {
+                        l.direct = true; l.inner = u; l.live = true;
+                        log("silent: this channel's link is the list itself");
+                        l.bridge.at = System.currentTimeMillis();
+                        text = l.bridge.apply(text, at0, "hd");
+                        listOk(l);
+                    }
+                    buf = text.getBytes("UTF-8"); at = 0;
+                    return buf.length;
+                } catch (HttpDataSource.InvalidResponseCodeException e) { if (e.responseCode == 402) refusedAt = SystemClock.elapsedRealtime(); throw e; }
             }
             if (l.twin != null) return stoodIn(s);
             String use = l.swapped != null ? l.swapped : u;
@@ -172,10 +307,23 @@ public final class Fix13 {
                 if (l.wantTwin) throw refused(s);
             }
             if (l.failing && l.code == 402 && now < l.quiet) throw refused(s);   // asking all the time seems to make a refusal longer
+            if (l.failing && l.code == 402 && l.quiet > 0) {            // fix14: rested: ask as after a stand-in, only with a fresh link (the old one belongs to the viewing that has ended)
+                l.asked = now; l.tries++;
+                String in = innerOf(askFresh(l.master), true);
+                if (l != link) throw new IOException("another channel");
+                if (in == null) { l.quiet = now + QUIET_MS; visit(l); throw refused(s); }
+                l.quiet = now + 2500;
+                d.open(s.withUri(Uri.parse(in)));
+                l.swapped = in; l.swaps++;
+                l.ok();
+                log("silent: the channel answers again, after it was left alone");
+                return bridged(false);
+            }
             try {
                 d.open(use.equals(u) ? s : s.withUri(Uri.parse(use)));
                 l.ok();
-                return bridged(false);
+                long n = bridged(false);
+                return l.frozen() ? thaw(s, n) : n;
             } catch (IOException e) {
                 int c = e instanceof HttpDataSource.InvalidResponseCodeException ? ((HttpDataSource.InvalidResponseCodeException) e).responseCode : 0;
                 if (c == 402) refusedAt = SystemClock.elapsedRealtime();
@@ -194,7 +342,7 @@ public final class Fix13 {
                         if (twin(now)) return stoodIn(s);
                         if (l.wantTwin) throw e;
                     }
-                    if (c == 402) l.quiet = now + QUIET_MS;
+                    if (c == 402) { l.quiet = now + QUIET_MS; visit(l); }
                     throw e;
                 }
                 d.open(s.withUri(Uri.parse(inner)));               // still refused: Media3 asks again in a second
@@ -205,19 +353,58 @@ public final class Fix13 {
                 return bridged(false);
             }
         }
+        /** No stand-in: another channel is watched in the background meanwhile. Whenever another channel really played, the refused one answered at the first question; without that it was refused for 60-90 s. */
+        private static void visit(final Link l) {
+            if (l.visiting) return;
+            l.visiting = true;
+            Thread t = new Thread("dfx-visit") { @Override public void run() {
+                int n = 0;
+                try {
+                    String in = innerOf(askPage("otherLink", l.master), false); String last = "";
+                    while (in != null && l == link && l.failing && SystemClock.elapsedRealtime() < l.quiet - 2000) {
+                        Pl p = list(in); int k = p.pieces.size();
+                        if (p.http != 200 || k == 0) break;
+                        if (!p.pieces.get(k - 1).equals(last)) { last = p.pieces.get(k - 1); int[] c = new int[1]; String[] f = { last }; get(last, c, f, 8000000); n++; }
+                        Thread.sleep(3000);
+                    }
+                } catch (Throwable e) { }
+                log("silent: another channel was visited meanwhile (" + n + " pieces)");
+                l.visiting = false;
+            } };
+            t.setDaemon(true); t.start();
+        }
+        /** The channel stands still: a fresh link, and if that stands still too, the other channel. n = the list we have, for when nothing helps. */
+        private long thaw(DataSpec s, long n) {
+            byte[] have = buf; Uri was = from;
+            log("silent: the list answers, but nothing new has come for " + (SystemClock.elapsedRealtime() - l.newAt) / 1000 + " s (" + reserveNow() / 1000 + " s left)");
+            try {
+                String in = innerOf(askFresh(l.master), false);
+                if (in != null && l == link && l.moved(Link.text(in), 1)) {
+                    d.open(s.withUri(Uri.parse(in))); l.swapped = in; l.swaps++;
+                    log("silent: a fresh link goes on");
+                    return bridged(false);
+                }
+                if (l == link && twin(SystemClock.elapsedRealtime())) { l.froze = true; return stoodIn(s); }
+                l.wantTwin = false;
+            } catch (IOException e) { try { d.close(); } catch (Throwable t) { } l.twin = null; l.froze = false; }
+            buf = have; at = 0; from = was;
+            return n;
+        }
         /** Asks the page for the SD channel's link (up to 6 times, 1.5 s apart, when the channel has one). */
         private boolean twin(long now) {
             String a = askPage("twinLink", l.master), t = innerOf(a, false);
             if (l != link) return false;
             now = SystemClock.elapsedRealtime();
             if (t != null) {
+                if (!key(t).equals(l.clockOf)) l.bridge.exact = null;     // measured against another channel
+                l.listens = 0;
                 l.wantTwin = false; l.twin = t; l.twinAt = now; l.hdAt = now + REST_MS;
                 log("silent: playing on with the SD channel, the HD channel is left alone for " + REST_MS / 1000 + " s");
                 return true;
             }
-            l.wantTwin = twins && ++l.twinTries < 6;
+            l.wantTwin = (twins || match) && ++l.twinTries < 6;
             l.twinNext = now + 1500;
-            log("silent: no SD channel to go on with" + (!twins ? "" : a == null || a.length() == 0 ? " (no link from the page)" : " (its list does not answer)") + (l.wantTwin ? ", asking again" : ""));
+            log("silent: no SD channel to go on with" + (!twins && !match ? "" : a == null || a.length() == 0 ? " (no link from the page)" : " (its list does not answer)") + (l.wantTwin ? ", asking again" : ""));
             return false;
         }
         /** The SD channel stands in: its pieces go to the player; the HD channel gets a rest and is then asked again. */
@@ -226,12 +413,13 @@ public final class Fix13 {
             if (now >= l.hdAt) {
                 String hd = innerOf(askFresh(l.master), false);
                 if (l != link) throw new IOException("another channel");
+                if (hd != null && l.froze && !l.moved(Link.text(hd), 2)) hd = null;                        // it still stands still
                 if (hd != null) try {
                     d.open(s.withUri(Uri.parse(hd)));
                     l.swapped = hd; l.swaps++;
                     log("silent: the HD channel answers again after " + (now - l.twinAt) / 1000 + " s with the SD channel");
                     long n = bridged(false);
-                    l.twin = null; l.ok();
+                    l.twin = null; l.froze = false; l.ok();
                     return n;
                 } catch (IOException e) { try { d.close(); } catch (Throwable t) { } }
                 l.rests++;
@@ -247,7 +435,7 @@ public final class Fix13 {
             }
         }
         /** The address of the list with the pieces, when the link answers and has some. */
-        private static String innerOf(String link, boolean say) {
+        static String innerOf(String link, boolean say) {
             if (link == null) return null;
             try {
                 Pl m = list(link); String in = link;
@@ -258,7 +446,125 @@ public final class Fix13 {
             return null;
         }
     }
-    static final int REST_MS = 35000, QUIET_MS = 30000;
+    static final int REST_MS = 35000, QUIET_MS = 38000;       // left alone for 35 s it has always answered at the first question; asked after 30 s it refused twice more (31 Dec: 91 s)
+
+    // ---------------------------------------------------------------- fix14: the same moment in the other channel, by the sound
+    static final class Heard { final long pdt; final Seam.Ts ts = new Seam.Ts(); float[] x; Heard(long t) { pdt = t; } }
+    /** The newest pieces of the other channel as sound. */
+    static final class Other { long start, end; float[] y; long load, decode; }
+    static Other other(Link l, String text, String base, long most) throws Exception {
+        long t0 = SystemClock.elapsedRealtime(); Other r = new Other();
+        ArrayList<ListBridge.Piece> ps = new ListBridge().read(text, base);
+        ByteArrayOutputStream all = new ByteArrayOutputStream();
+        if (!ps.isEmpty()) { ListBridge.Piece z = ps.get(ps.size() - 1); r.end = z.pdt + Math.round(z.dur * 1000); }
+        for (int i = Math.max(0, ps.size() - 5); i < ps.size() && SystemClock.elapsedRealtime() - t0 < most && l == link; i++) {
+            ListBridge.Piece p = ps.get(i); int[] c = new int[1]; String[] f = { p.uri };
+            byte[] b; try { b = get(p.uri, c, f, 40000000); } catch (IOException e) { b = null; }
+            Seam.Ts t = new Seam.Ts(); if (b != null && c[0] == 200) t.feed(b, 0, b.length);
+            if (t.adts.size() == 0 || p.pdt <= 0) { if (r.start != 0) break; else continue; }      // the oldest one may be gone already
+            if (r.start == 0) r.start = p.pdt + t.lead();
+            t.adts.writeTo(all);
+        }
+        r.load = SystemClock.elapsedRealtime() - t0;
+        if (r.start != 0) r.y = pcm(all.toByteArray(), 60);
+        r.decode = SystemClock.elapsedRealtime() - t0 - r.load;
+        return r;
+    }
+    static ArrayList<Heard> heard(Link l) { synchronized (l.heard) { return new ArrayList<Heard>(l.heard); } }
+    /** One of these pieces in the other channel's sound: the other clock against ours (ms); null = not found. best: the likeness. */
+    static Long find(Link l, ArrayList<Heard> mine, Other o, long until, double[] best) throws Exception {
+        if (o.y == null) return null;
+        int n = mine.size();
+        for (int k : new int[] { n - 3, n - 1, n - 4, n - 2 }) {               // from 6 s ahead to 13 s late is found with the first one
+            if (k < 0 || l != link || SystemClock.elapsedRealtime() > until) continue;
+            Heard h = mine.get(k);
+            if (h.x == null) h.x = pcm(h.ts.adts.toByteArray(), 5);
+            double[] m = Seam.match(java.util.Arrays.copyOf(h.x, Math.min(h.x.length, 5 * Seam.RATE)), o.y);
+            best[0] = Math.max(best[0], m[1]);
+            if (Seam.sure(m)) { best[0] = m[1]; return o.start + Math.round(m[0] * 1000) - h.pdt - h.ts.lead(); }
+        }
+        return null;
+    }
+    static void known(Link l, long clock, String of, long late, String how) {
+        l.bridge.exact = clock; l.clockOf = of; l.late = late;
+        log("silent: the stand-in's clock is " + Math.abs(clock) / 1000.0 + (clock < 0 ? " s behind" : " s ahead") + ", its programme " + Math.abs(late) / 1000 + (late < 0 ? " s earlier" : " s later") + ", by the sound (" + how + ")");
+    }
+    /** At the cut, when it isn't known yet: 3-5 s of work while the reserve plays. */
+    static void listen(Link l, String text, String base) {
+        long t0 = SystemClock.elapsedRealtime();
+        try {
+            long left = reserveNow(), most = Math.min(4000, left - 3500);     // downloading; decoding and comparing take about a second more
+            if (most < 700) { log("silent: no time to compare the sound (" + left + " ms in reserve)"); return; }
+            Other o = other(l, text, base, most); double[] best = { 0 };
+            Long k = find(l, heard(l), o, t0 + most + 1500, best); long all = SystemClock.elapsedRealtime() - t0;
+            if (k != null) known(l, k, l.twin == null ? null : key(l.twin), l.bridge.lastEnd() - (o.end - k), "likeness " + Math.round(best[0] * 100) + " %, " + o.load + " + " + o.decode + " + " + (all - o.load - o.decode) + " ms, " + reserveNow() / 1000 + " s left");
+            else log("silent: the sound was not found in the other channel (likeness " + Math.round(best[0] * 100) + " %, " + all + " ms)");
+        } catch (Throwable t) { Log.w(TAG, "compare the sound", t); }
+    }
+    /** While everything is fine (40 s after the start, then every 45 min): how the stand-in's clock and programme differ, so that a cut finds it known. */
+    static void look(final Link l) {
+        l.looking = true;
+        Thread t = new Thread("dfx-look") { @Override public void run() {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            boolean ok = false; double[] best = { 0 };
+            try {
+                String in = Src.innerOf(askPage("twinLink", l.master), false);
+                if (in != null && l == link) {
+                    ArrayList<Heard> a = heard(l); long mine = l.bridge.lastEnd();
+                    Other o = newest(l, in); Long k = find(l, a, o, Long.MAX_VALUE, best); int s = 0;
+                    if (k == null && l == link) {                              // far ahead: our next pieces are in what we have; far behind: ours are in its next ones
+                        Thread.sleep(20000); s = 20;
+                        if (l == link && !l.failing) k = find(l, heard(l), o, Long.MAX_VALUE, best);
+                        if (k == null && l == link && !l.failing) { mine = l.bridge.lastEnd(); o = newest(l, in); k = find(l, a, o, Long.MAX_VALUE, best); }
+                        else if (k != null) mine = 0;
+                    }
+                    if (k != null && l == link && l.twin == null) { long late = (mine == 0 ? l.lookEnd : mine) - (o.end - k); known(l, k, key(in), late, "likeness " + Math.round(best[0] * 100) + " %" + (s > 0 ? ", second look" : "")); ok = true; }
+                }
+            } catch (Throwable e) { Log.w(TAG, "look", e); }
+            l.looks++; l.lookAt = SystemClock.elapsedRealtime() + (ok || l.looks > 2 ? 2700000L : 180000L);
+            if (!ok && l == link) log("silent: the stand-in's sound was not found while the channel plays (likeness " + Math.round(best[0] * 100) + " %)");
+            l.looking = false;
+        } };
+        t.setDaemon(true); t.start();
+    }
+    private static Other newest(Link l, String in) throws Exception {
+        int[] c = new int[1]; String[] f = { in }; l.lookEnd = l.bridge.lastEnd();
+        return other(l, new String(get(in, c, f, 4000000), "UTF-8"), f[0], 15000);
+    }
+    /** The first seconds of AAC (ADTS) as sound, Seam.RATE mono. */
+    static float[] pcm(byte[] a, int seconds) throws Exception {
+        Seam.Mono out = new Seam.Mono();
+        int p = 0; while (p + 7 < a.length && !((a[p] & 255) == 0xff && (a[p + 1] & 0xf6) == 0xf0)) p++;
+        if (p + 7 >= a.length) return out.all();
+        int[] rates = { 96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350 };
+        int obj = (a[p + 2] >> 6 & 3) + 1, ri = a[p + 2] >> 2 & 15, ch = (a[p + 2] & 1) << 2 | a[p + 3] >> 6 & 3, rate = rates[Math.min(ri, 12)];
+        android.media.MediaFormat f = android.media.MediaFormat.createAudioFormat("audio/mp4a-latm", rate, Math.max(1, ch));
+        f.setByteBuffer("csd-0", java.nio.ByteBuffer.wrap(new byte[] { (byte) (obj << 3 | ri >> 1), (byte) (ri << 7 | ch << 3) }));
+        android.media.MediaCodec c = android.media.MediaCodec.createDecoderByType("audio/mp4a-latm");
+        try {
+            c.configure(f, null, null, 0); c.start();
+            android.media.MediaCodec.BufferInfo bi = new android.media.MediaCodec.BufferInfo(); boolean fed = false; long us = 0, t0 = SystemClock.elapsedRealtime();
+            while (SystemClock.elapsedRealtime() - t0 < 3000) {
+                for (int i; !fed && (i = c.dequeueInputBuffer(0)) >= 0; ) {
+                    int len = p + 7 <= a.length ? (a[p + 3] & 3) << 11 | (a[p + 4] & 255) << 3 | (a[p + 5] & 255) >> 5 : 0;
+                    boolean good = us < seconds * 1000000L && len > 7 && p + len <= a.length && (a[p] & 255) == 0xff && (a[p + 1] & 0xf0) == 0xf0;
+                    if (!good) { c.queueInputBuffer(i, 0, 0, us, android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM); fed = true; }
+                    else { int h = (a[p + 1] & 1) != 0 ? 7 : 9; java.nio.ByteBuffer b = c.getInputBuffer(i); b.clear(); b.put(a, p + h, len - h); c.queueInputBuffer(i, 0, len - h, us, 0); us += 1024000000L / rate; p += len; }
+                }
+                boolean end = false;
+                for (int o, w = 3000; !end && (o = c.dequeueOutputBuffer(bi, w)) != android.media.MediaCodec.INFO_TRY_AGAIN_LATER; w = 0) if (o >= 0) {
+                    android.media.MediaFormat g = c.getOutputFormat(); java.nio.ByteBuffer b = c.getOutputBuffer(o); b.position(bi.offset); b.limit(bi.offset + bi.size);
+                    out.add(b.order(java.nio.ByteOrder.nativeOrder()).asShortBuffer(), g.getInteger("sample-rate"), g.getInteger("channel-count"));
+                    c.releaseOutputBuffer(o, false);
+                    if ((bi.flags & android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) end = true;
+                }
+                if (end) break;
+            }
+        } finally { try { c.stop(); } catch (Throwable t) { } c.release(); }
+        return out.all();
+    }
+    private static volatile long resMs, resAt;      // what the player has in reserve, and when that was looked at
+    static long reserveNow() { return resAt == 0 ? 0 : resMs - (SystemClock.elapsedRealtime() - resAt); }
 
     static boolean isList(String u) { return key(u).toLowerCase(Locale.ROOT).endsWith(".m3u8"); }
     static String key(String u) { return u.split("#")[0].split("\\?")[0]; }
@@ -345,8 +651,10 @@ public final class Fix13 {
     /** Sports and 4K channels fill their reserve at 3 %, the others at 1 %. */
     static float slow() { return sport || uhd ? SPORT_SLOWEST : SLOWEST; }
     static volatile boolean twins;                  // the channel has an SD twin that can stand in: the reserve of the start is enough
+    static volatile boolean match;                  // fix14: a 4K channel, and an HD channel shows the same programme now: it can stand in, the reserve still grows
     static float full() {
-        if (twins) return 0f;
+        Link l = link;
+        if (twins) return l != null && l.late > 6000 ? Math.min(45f, l.late / 1000f + 10f) : 0f;      // the SD twin comes late: long enough to wait for it
         if (!sport) return WANT_S;
         long now = System.currentTimeMillis(), end = SESSIONS.next(now - 60000);
         return end > 0 && end - now < NEAR_MS ? SPORT_MAX_S : SPORT_S;
@@ -374,8 +682,10 @@ public final class Fix13 {
         Link l = link;
         if (x == null) return;
         float want = 1f;
-        if (l != null && l.played && x.getPlaybackState() == 3 && x.getPlayWhenReady() && x.isCurrentMediaItemLive()) {
-            RES[resNo++ % RES.length] = x.getTotalBufferedDuration() / 1000f;
+        if (l != null && l.played && l.grow == null && x.getPlaybackState() == 3 && x.getPlayWhenReady() && x.isCurrentMediaItemLive()) {
+            resMs = x.getTotalBufferedDuration(); resAt = SystemClock.elapsedRealtime();
+            if ((twins || match) && l.live && !l.looking && !l.failing && l.twin == null && resAt >= l.lookAt && resMs > 10000 && l.heard.size() > 3) look(l);
+            RES[resNo++ % RES.length] = resMs / 1000f;
             if (resNo >= RES.length) {
                 float low = 999f; for (float f : RES) low = Math.min(low, f);     // the reserve goes up and down by one piece (6 s)
                 float f = full();
@@ -403,6 +713,7 @@ public final class Fix13 {
     static float wanted(float low, float goal, float now, float slow) { return goal - low <= (now < 1f ? 0f : 3f) ? 1f : slow; }
 
     // ================================================================ 2. HD <-> SD: stream checks for favs.js
+    static volatile int openings;
     static long openedAt, downAsked;
     static boolean ready, stopped = true;
     private static final HashMap<String, Long> SEQ = new HashMap<String, Long>();
@@ -415,11 +726,31 @@ public final class Fix13 {
                 MAIN.post(new Runnable() { @Override public void run() { sport = on; } });
                 return "1";
             }
-            if ("twin".equals(what)) {
-                final boolean on = "1".equals(arg);
-                MAIN.post(new Runnable() { @Override public void run() { if (twins != on) { twins = on; log("reserve: " + (on ? "an SD channel can stand in, the reserve stays as it is" : "no SD channel to stand in, the reserve grows")); } } });
+            if ("twin".equals(what)) {                                       // 1 = an SD twin, 2 = an HD channel with the same programme (4K), 0 = none
+                final boolean on = "1".equals(arg), hd = "2".equals(arg);
+                MAIN.post(new Runnable() { @Override public void run() {
+                    if (link != null && (match != hd || twins != on)) link.lookAt = 0;
+                    if (match != hd) { match = hd; log("reserve: " + (hd ? "an HD channel shows the same programme and can stand in" : "no HD channel with the same programme any more")); }
+                    if (twins != on) { twins = on; log("reserve: " + (on ? "an SD channel can stand in, the reserve stays as it is" : "no SD channel to stand in, the reserve grows")); }
+                } });
                 return "1";
             }
+            if ("at".equals(what)) {                                         // fix14: the programme time (ms) of the picture on screen, "" = not known
+                long a = shownAt, up = SystemClock.elapsedRealtime() - shownUp;
+                return a > 0 && !stopped && up < 3000 ? String.valueOf(a + up) : "";
+            }
+            if ("open".equals(what)) return String.valueOf(openings);        // fix14: how many links were opened so far
+            if ("pos".equals(what)) {                                        // fix14: how far into the opened recording the picture is (ms), "" = not playing
+                long a = posAt, up = SystemClock.elapsedRealtime() - shownUp;
+                return a >= 0 && !stopped && up < 3000 ? String.valueOf(a + up) : "";
+            }
+            if ("cid".equals(what)) { audioCid = arg == null ? "" : arg.replaceAll("[^0-9v]", ""); return "1"; }      // fix14: the channel (v = a film) that is opened next
+            if ("audio".equals(what)) {                                      // u3 = the user picked track 3, a3 = the portal did
+                final boolean user = arg.startsWith("u"); final int i = Integer.parseInt(arg.substring(1)); final String cid = audioCid;
+                MAIN.post(new Runnable() { @Override public void run() { try { keepAudio(cid, i, user); } catch (Throwable t) { Log.w(TAG, "audio memory", t); } } });
+                return "1";
+            }
+            if ("audioFor".equals(what)) return audioWant >= 0 ? String.valueOf(audioWant) : "";                   // this channel's track, against the portal's automatic choice
             if ("keep".equals(what)) { keepAt = SystemClock.elapsedRealtime(); return "1"; }
             if ("down".equals(what)) return !stopped && (ExoPlay.Reconnect.active || !ready || ExoPlay.Empty.url != null) ? "1" : "0";
             if ("test".equals(what)) {              // arg = {t: token, u: link, k: name of the check}
@@ -463,6 +794,8 @@ public final class Fix13 {
     /** M3Player.i: a link is about to be opened. */
     public static void opening(Object p, String url) {
         player = p; stopped = false;
+        posAt = -1;
+        if (!ExoPlay.Reconnect.busy) openings++;
         resNo = 0;
         if (speed != 1f) { speed = 1f; try { exo().setPlaybackParameters(androidx.media3.common.PlaybackParameters.DEFAULT); } catch (Throwable t) { } }
         if (!ExoPlay.Reconnect.busy) { openedAt = SystemClock.elapsedRealtime(); ready = false; }
@@ -533,6 +866,7 @@ public final class Fix13 {
             }
             if (!stopped) reserve();
             if (!stopped) stands();
+            shown();
         } catch (Throwable t) { }
     }
     private static long offWas; private static int still;
@@ -546,6 +880,20 @@ public final class Fix13 {
         still = 0; offWas = C.TIME_UNSET;
         log("stuck: the picture has not moved for 5 s with " + sec(x.getTotalBufferedDuration()) + " s in reserve - starting the channel afresh");
         ExoPlay.Reconnect.start(ExoPlay.Reconnect.STUCK, 0);
+    }
+    private static volatile long shownAt, shownUp, posAt = -1;
+    private static final androidx.media3.common.Timeline.Window WIN = new androidx.media3.common.Timeline.Window();
+    /** Notes which moment of a live programme is on screen: up to ~70 s behind live since fix13. */
+    static void shown() throws Exception {
+        ExoPlayer x = exo();
+        Link l = link;
+        long at = 0;
+        if (x != null && l != null && l.grow == null && l.played && !stopped && x.getPlayWhenReady() && x.getPlaybackState() == 3 && x.isCurrentMediaItemLive() && !x.getCurrentTimeline().isEmpty()) {
+            long w = x.getCurrentTimeline().getWindow(x.getCurrentMediaItemIndex(), WIN).windowStartTimeMs;
+            if (w != C.TIME_UNSET && w > 0) at = l.bridge.real(w + x.getCurrentPosition());
+        }
+        posAt = x != null && l != null && l.played && !stopped && x.getPlayWhenReady() && x.getPlaybackState() == 3 ? x.getCurrentPosition() : -1;
+        shownUp = SystemClock.elapsedRealtime(); shownAt = at;
     }
     private static Field xf;
     static ExoPlayer exo() throws Exception {
@@ -649,6 +997,84 @@ public final class Fix13 {
     static void early(SurfaceView v, float fps) {
         inEarly = true;
         try { FrameRate.apply(v, fps); } catch (Throwable t) { } finally { inEarly = false; }
+    }
+    // ================================================================ 4. fix14: the audio track of each channel
+    // The player started with the track in the TV's language and the portal changed it ~1.5 s later, at every opening.
+    // Now a channel starts with the track it had last time (AudioMemory), a new one with the language of most channels.
+    // A track picked on one channel changes that channel only (the portal keeps one language for all).
+    static volatile String audioCid = "";
+    static volatile int audioWant = -1;
+    private static boolean audioSet; private static ExoPlayer audioOn;
+    private static String mainLang() {
+        ArrayList<String> l = new ArrayList<String>();
+        if (prefs != null) for (Map.Entry<String, ?> e : prefs.getAll().entrySet()) if (e.getKey().startsWith("snd_") && !e.getKey().equals("snd_v")) l.add(String.valueOf(e.getValue()));
+        return AudioMemory.main(l);
+    }
+    private static AudioMemory audio(String cid) { return prefs == null || cid.length() == 0 ? null : AudioMemory.load(prefs.getString("snd_" + cid, null)); }
+    private static List<androidx.media3.common.Tracks.Group> audioTracks(ExoPlayer x) {
+        List<androidx.media3.common.Tracks.Group> l = new ArrayList<androidx.media3.common.Tracks.Group>();
+        for (androidx.media3.common.Tracks.Group g : x.getCurrentTracks().getGroups()) if (g.getType() == C.TRACK_TYPE_AUDIO) l.add(g);
+        return l;
+    }
+    private static String[] langs(List<androidx.media3.common.Tracks.Group> l) {
+        String[] r = new String[l.size()];
+        for (int i = 0; i < r.length; i++) { String s = l.get(i).getTrackFormat(0).language; r[i] = s == null || "und".equals(s) ? "" : s; }
+        return r;
+    }
+    /** Main thread, before a link is opened. */
+    static void startAudio() {
+        audioWant = -1; audioSet = false;
+        try {
+            final ExoPlayer x = exo();
+            if (x == null || prefs == null) return;
+            if (audioOn != x) {
+                audioOn = x;
+                // a proxy: this Media3 copy's Listener has no default methods, only onTracksChanged matters here
+                x.addListener((androidx.media3.common.Player.Listener) java.lang.reflect.Proxy.newProxyInstance(Fix13.class.getClassLoader(),
+                        new Class<?>[] { androidx.media3.common.Player.Listener.class }, new java.lang.reflect.InvocationHandler() {
+                    @Override public Object invoke(Object me, java.lang.reflect.Method m, Object[] a) {
+                        String n = m.getName();
+                        if ("equals".equals(n)) return me == a[0];
+                        if ("hashCode".equals(n)) return System.identityHashCode(me);
+                        if ("toString".equals(n)) return "audio memory";
+                        if ("onTracksChanged".equals(n) && audioOn == x) try { tracks(x); } catch (Throwable e) { Log.w(TAG, "audio memory", e); }
+                        return null;
+                    }
+                }));
+            }
+            AudioMemory m = audio(audioCid);
+            String lang = m != null ? m.lang : mainLang();
+            if (m == null && lang.length() == 0) lang = "ro";                  // the very first channel: the provider's own language
+            x.setTrackSelectionParameters(x.getTrackSelectionParameters().buildUpon().clearOverridesOfType(C.TRACK_TYPE_AUDIO)
+                    .setPreferredAudioLanguages(lang.length() > 0 ? new String[] { lang } : new String[0]).build());
+        } catch (Throwable t) { Log.w(TAG, "audio memory", t); }
+    }
+    /** The channel's tracks are known: the remembered one plays from the first sound. */
+    private static void tracks(ExoPlayer x) {
+        List<androidx.media3.common.Tracks.Group> l = audioTracks(x);
+        if (audioSet || l.size() == 0) return;
+        audioSet = true;
+        if (l.size() < 2) return;
+        AudioMemory m = audio(audioCid);
+        int i = m != null ? m.find(langs(l)) : "v".equals(audioCid) ? -1 : AudioMemory.first(mainLang(), langs(l));
+        if (i < 0 || !l.get(i).isTrackSupported(0, true)) return;
+        audioWant = i;                                                         // the portal knows only one language for all channels: it doesn't change this one
+        if (l.get(i).isSelected()) return;
+        x.setTrackSelectionParameters(x.getTrackSelectionParameters().buildUpon()
+                .setOverrideForType(new androidx.media3.common.TrackSelectionOverride(l.get(i).getMediaTrackGroup(), 0)).build());
+        log("audio memory: track " + i + (m != null ? " as last time" : ", the language of most channels"));
+    }
+    static void keepAudio(String cid, int i, boolean user) throws Exception {
+        ExoPlayer x = exo();
+        if (x == null || prefs == null || cid.length() == 0) return;
+        List<androidx.media3.common.Tracks.Group> l = audioTracks(x);
+        if (i < 0 || i >= l.size() || (l.size() < 2 && !user)) return;
+        AudioMemory was = audio(cid), now = new AudioMemory(langs(l)[i], i, l.size(), user);
+        if (!AudioMemory.replaces(was, now)) return;
+        if (user) audioWant = i;
+        SharedPreferences.Editor e = prefs.edit();
+        if (was == null || !was.save().equals(now.save())) { e.putString("snd_" + cid, now.save()); log("audio memory: channel " + cid + " keeps track " + i + (now.lang.length() > 0 ? " (" + now.lang + ")" : "") + (user ? ", picked by the user" : "")); }
+        e.apply();
     }
     static Activity activity(Context c) {
         for (int i = 0; i < 10 && c != null; i++) {

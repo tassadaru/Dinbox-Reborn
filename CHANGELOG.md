@@ -11,8 +11,9 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix13 | 2060170 | **4476252** | 26 Dec 2026 | **latest** (the SD version stands in, reserves) | ExoPlayer, VLC fallback |
-| fix12 | 2060128 | **4686929** | 15 Dec 2026 | previous version (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
+| fix14 | 2060208 | *soon* | 31 Dec 2026 | **latest** (4K stand-in, joined by sound, audio per channel) | ExoPlayer, VLC fallback |
+| fix13 | 2060170 | **4476252** | 26 Dec 2026 | previous version (the SD version stands in, reserves) | ExoPlayer, VLC fallback |
+| fix12 | 2060128 | **4686929** | 15 Dec 2026 | tested on Fire OS 8 (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
 | fix11 | 2060122 | **9482754** | 11 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix10 | 2060110 | **2480019** | 5 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
 | fix9 | 2060109 | **8127283** | 1 Dec 2026 | superseded (aspect ratio broken) | ExoPlayer, VLC fallback |
@@ -25,7 +26,52 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix2 | 2060102 | **4700553** | 30 Nov 2026 | **long-tested fallback** | ExoPlayer |
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
-## 2.6.1-fix13 (versionCode 2060170) - 26 Dec 2026 - latest release
+## 2.6.1-fix14 (versionCode 2060208) - 31 Dec 2026 - latest release
+Download: [Dinbox-2.6.1-fix14.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk) · Downloader code: *soon*
+Also contains everything from fix1 to fix13 (below). In plain words: [README](README.en.md#fix14). Code: `patch/0015-same-moment-audio-memory.diff`,
+`patch/Fix13.java`, `ListBridge.java`, `Seam.java`, `Grow.java`, `AudioMemory.java`, `AudioTee.java`, `favs.js`; explained in [TECHNICAL §20](docs/TECHNICAL.md).
+
+### What the provider does (measured 28-31 Dec)
+* The 402 comes about 2 hours after a channel was opened, as in fix13's tests. A channel left alone for 35 s or more while **another channel was really loaded**, and then asked only
+  with a **fresh link**, answered at the first question every time. Left alone for 30 s or 38 s without that, it was still refused.
+* Each channel has its own clock: `EXT-X-PROGRAM-DATE-TIME` of two versions of the same broadcast differ by up to about 17 s, in both directions. How early a piece arrives says little about it.
+* Some lists stop moving for a while but keep answering 200.
+* A programme that is still on air is delivered as a finished recording (`EXT-X-ENDLIST`).
+
+### Added
+* **HD stand-in for 4K channels** (`hdMatch` in favs.js): the one HD channel of the same brand whose guide entry has the same title, start and end. 4K still grows its reserve meanwhile.
+* **Joined by sound** (`Seam`, `Fix13.look/listen/cut`, `ListBridge.exact/keys`): the AAC of both channels as 4 kHz mono, compared by FFT; the other channel starts at the picture key (every 2 s)
+  nearest to that moment. Measured 25-40 s after opening, 20 s later once more, then every 45 min, so it is known at a cut. Below 45% likeness: joined by programme time as in fix13.
+* **Late SD versions** (more than 6 s): reserve of the delay + 10 s (at most 45 s, at 0.99), and the running reserve is used down to 7 s before the switch.
+* **Cut without a stand-in** (`Src.visit`, `DfxFavs.otherLink`): 38 s rest (`QUIET_MS`, 30 s in fix13), a few pieces of an ordinary SD channel are loaded and thrown away meanwhile, then only a fresh link is asked.
+* **A list that stands still** (`Link.frozen`, `Src.thaw`): nothing new for 13 s and less than 16 s in reserve = a fresh link, else the stand-in; back when the channel has 2 new pieces.
+* **Slow and lost pieces** (`Src.slow`, `ListBridge.gone`): a piece that isn't nearly there after 8 s is asked for again on a new connection (the rest of it); pieces that answer 404 are skipped.
+* **Audio track per channel** (`AudioMemory`, prefs `snd_<channel id>`). A pick in the audio menu changes only that channel; the portal's own single language no longer overrides it.
+* **"From the beginning" / "Back to live"** in the hold-OK menu in full screen, on channels with recordings.
+* **`Grow`**: recordings of programmes still on air stay open and grow.
+
+### Fixed
+* **Eurosport 4K had no protection in fix13:** its link is the media playlist itself, and the recovery only started below a master playlist (`Link.direct`).
+* **A stand-in with one audio track froze the picture** when the second track was selected. `AudioTee` feeds the only track to every audio queue until the channel's own pieces are back.
+* **Pause / rewind on live TV** (a fault of the portal): it took the first programme of the provider's answer as the one on air, or got an empty answer. One press went back 79 min on one channel.
+* **Resume** goes on from the moment on screen (the portal assumed 25 s behind live; it can be about 70 s since fix13). Rewind after a resumed pause works.
+* A lost seek after opening a long recording is repeated once; the time bar is put right.
+
+### Tested (Fire TV Stick 4K, Fire OS 8)
+* **9 real 2-hour cuts** (30-31 Dec): Eurosport 4K x4, Digi 4K x3, TVR 1 HD, one more HD channel with a late SD version. 7 hidden: 0.3-0.9 s skipped at the change and repeated on the way back, or
+  18 s skipped without a stand-in. The two that showed (29 s and 4 s, both without a stand-in) came before `Src.visit`; the two after it were hidden, with about 27 s of reserve left.
+* Staged 60 s cuts on 9 HD channels and Eurosport 4K: 0.3-0.9 s with the reserve ready; 6-10 s repeated when cut 90 s after opening a channel with a late SD version.
+* The decoded sound was recorded and checked (language, gaps, repeats): no underruns, picture against sound about 25 ms.
+* Pause, resume, rewind, from the beginning, back to live, end of a recording, a film, favourites, 20 fast channel changes (144 MB).
+* `tests/`: fix14 page logic 61, fix13 30, favourites 25, remote 32, sync 12, fresh link 6, `ListBridge` 39, `Seam` 17, `Grow` 15, `AudioMemory` 15, `Sessions` 15, `AudioTee` 8, all passed.
+
+### Known limits
+* The reserve needs time: about 25 min on 4K, up to 75 min on other channels without a stand-in, 10-25 min with a late SD version. An earlier cut can still show.
+* Digi 4K has no guide: no stand-in, no pause. A wrong guide entry can bring in an HD channel with another programme.
+* Channels with a late SD version play about 10 s further behind live.
+* Not tested: Dolby channels, the VLC fallback, and other devices than the one above.
+
+## 2.6.1-fix13 (versionCode 2060170) - 26 Dec 2026
 Download: [Dinbox-2.6.1-fix13.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) · Downloader code **4476252**
 Also contains everything from fix1 to fix12 (below). In plain words: [README](README.en.md#fix13). Code: `patch/0014-hidden-interruptions.diff`,
 `patch/Fix13.java`, `ListBridge.java`, `Load.java`, `Sessions.java`, `favs.js`; explained in [TECHNICAL §19](docs/TECHNICAL.md).
