@@ -17,13 +17,12 @@ your favourites stay on the TV, and the app updates itself.
 2. Allow Downloader to install apps (the *Install unknown apps* setting).
 3. Is the **official** Dinbox on the TV? Uninstall it. You'll log in again afterwards; your account
    and subscription don't change.
-4. Open Downloader, type the code **4476252**, press **Go**, then **Install**.
+4. Open Downloader, type the code **8762180**, press **Go**, then **Install**.
    The code opens this link (you can type it in full if you prefer):
    ```
-   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk
+   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk
    ```
-5. Open Dinbox and log in. Done. The code installs fix13; when it starts, the app offers you the latest version,
-   **fix14**, by itself (press **Update**).
+5. Open Dinbox and log in. Done.
 
 Every step, with every button to press, for **Fire TV**, for **Google TV / Android TV / Nvidia
 Shield** and for **a Windows PC**, is in the
@@ -40,7 +39,7 @@ On the TV, the **Downloader code** is easiest. On a computer, click the link to 
 
 | Version | Downloader code | Download | In short |
 |---|---|---|---|
-| **2.6.1-fix14: latest** | *soon* | [**⬇ Dinbox-2.6.1-fix14.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk) | Interruptions stay hidden on 4K channels too; the programme goes on at the same moment; every channel remembers its audio track; "From the beginning" and "Back to live"; pause and rewind fixed; plus everything in fix13 |
+| **2.6.1-fix14: latest** | **8762180** | [**⬇ Dinbox-2.6.1-fix14.apk**](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk) | Interruptions stay hidden on 4K channels too; the programme goes on at the same moment; every channel remembers its audio track; "From the beginning" and "Back to live"; pause and rewind fixed; plus everything in fix13 |
 | 2.6.1-fix13: previous version | **4476252** | [⬇ Dinbox-2.6.1-fix13.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix13/Dinbox-2.6.1-fix13.apk) | The provider's interruptions stay hidden: the SD version stands in for the HD channel with no message and no stop; a reserve of up to 65 seconds on the other channels; fixed the picture that could freeze for good; less black screen; plus everything in fix12 |
 | 2.6.1-fix12 | **4686929** | [⬇ Dinbox-2.6.1-fix12.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix12/Dinbox-2.6.1-fix12.apk) | New players (ExoPlayer Media3 1.11.1 and VLC 3.0.25); no stutter (the exact rate, e.g. 23.976 is not 24); films play; when the stream stops, the picture stays with a clear message and Dinbox asks for a fresh link at once; plus everything in fix11 |
 | 2.6.1-fix11 | **9482754** | [⬇ Dinbox-2.6.1-fix11.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix11/Dinbox-2.6.1-fix11.apk) | Favourites stay on the TV; hold OK to add or remove; your own order; countdown on an empty stream; version on the start screen; automatic updates from GitHub; plus everything in fix10 |

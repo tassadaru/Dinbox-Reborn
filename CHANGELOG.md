@@ -11,7 +11,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | versionCode | Downloader code | Date | Status | Main player |
 |---|---|---|---|---|---|
-| fix14 | 2060208 | *soon* | 31 Dec 2026 | **latest** (4K stand-in, joined by sound, audio per channel) | ExoPlayer, VLC fallback |
+| fix14 | 2060208 | **8762180** | 31 Dec 2026 | **latest** (4K stand-in, joined by sound, audio per channel) | ExoPlayer, VLC fallback |
 | fix13 | 2060170 | **4476252** | 26 Dec 2026 | previous version (the SD version stands in, reserves) | ExoPlayer, VLC fallback |
 | fix12 | 2060128 | **4686929** | 15 Dec 2026 | tested on Fire OS 8 (Media3 1.11.1, libVLC 3.7.8) | ExoPlayer, VLC fallback |
 | fix11 | 2060122 | **9482754** | 11 Dec 2026 | tested on Fire OS 8 | ExoPlayer, VLC fallback |
@@ -27,7 +27,7 @@ for every version are in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 | fix1 | 2060100 | - | 30 Nov 2026 | not published | ExoPlayer |
 
 ## 2.6.1-fix14 (versionCode 2060208) - 31 Dec 2026 - latest release
-Download: [Dinbox-2.6.1-fix14.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk) · Downloader code: *soon*
+Download: [Dinbox-2.6.1-fix14.apk](https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk) · Downloader code **8762180**
 Also contains everything from fix1 to fix13 (below). In plain words: [README](README.en.md#fix14). Code: `patch/0015-same-moment-audio-memory.diff`,
 `patch/Fix13.java`, `ListBridge.java`, `Seam.java`, `Grow.java`, `AudioMemory.java`, `AudioTee.java`, `favs.js`; explained in [TECHNICAL §20](docs/TECHNICAL.md).
 

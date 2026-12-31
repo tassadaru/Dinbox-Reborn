@@ -1,10 +1,14 @@
 **Dinbox Reborn 2.6.1-fix14: Întreruperi ascunse și pe 4K, limba audio ținută minte pe fiecare canal** · versionCode 2060208 · 31 dec. 2026 · stare: cea mai nouă
 
+## Cod Downloader / Downloader code: **8762180**
+
 **Limba / Language:** [Română](#ro) · [English](#en)
 
 <a name="ro"></a>
 
 ## Română
+
+Pe un Fire TV / Fire Stick sau Google TV / Android TV: deschide aplicația **Downloader**, tastează **8762180** și apasă **Go**, apoi **Install**.
 
 ### Nou în fix14
 
@@ -66,7 +70,7 @@
 
 ### Instalare
 * **E prima dată?** Urmează [ghidul pas cu pas pentru începători](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.md) (Fire TV, Google TV / Android TV / Nvidia Shield sau un PC cu Windows).
-* Pe televizor, în aplicația **Downloader**, tastează:
+* Pe televizor, în aplicația **Downloader**, tastează codul **8762180** și apasă **Go**. Sau tastează adresa completă:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk
   ```
@@ -84,6 +88,8 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 ## English
 
 **Dinbox Reborn 2.6.1-fix14: Hidden interruptions on 4K too, audio remembered for every channel** · 31 Dec 2026 · status: latest
+
+On a Fire TV / Fire Stick or Google TV / Android TV: open the **Downloader** app, type **8762180** and press **Go**, then **Install**.
 
 ### New in fix14
 
@@ -145,7 +151,7 @@ Istoricul complet: [Istoricul versiunilor](https://github.com/tassadaru/Dinbox-R
 
 ### Install
 * **New to this?** Follow the [step-by-step guide for beginners](https://github.com/tassadaru/Dinbox-Reborn/blob/main/installer/README.en.md) (Fire TV, Google TV / Android TV / Nvidia Shield, or a Windows PC).
-* On the TV, in the **Downloader** app, type:
+* On the TV, in the **Downloader** app, type the code **8762180** and press **Go**. Or type the full address:
   ```
   https://github.com/tassadaru/Dinbox-Reborn/releases/download/v2.6.1-fix14/Dinbox-2.6.1-fix14.apk
   ```
